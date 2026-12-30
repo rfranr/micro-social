@@ -28,16 +28,6 @@ def run_node(source, cwd=HERE.parent):
     return json.loads(result.stdout)
 
 
-def run_node_file(path, cwd=HERE.parent):
-    result = subprocess.run(
-        ["node", str(path.resolve())], cwd=cwd,
-        capture_output=True, text=True, timeout=30,
-    )
-    if result.returncode != 0:
-        raise AssertionError(result.stderr)
-    return json.loads(result.stdout)
-
-
 def validate_scenarios(feature_path, test_path, minimum_steps=None):
     feature = Parser().parse(feature_path.read_text())
     scenarios = [child["scenario"] for child in feature["feature"]["children"]]

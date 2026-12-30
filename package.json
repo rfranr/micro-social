@@ -4,8 +4,12 @@
   "type": "module",
   "scripts": {
     "test": "node --test domain/*.test.ts",
-    "test:spec": ".venv/bin/python specification/validate.py",
+    "test:spec": "npm run test:spec:native && .venv/bin/python specification/validate.py",
+    "test:spec:native": "node --test specification/conformance/event-removal.test.ts && node --test specification/conformance/cel.test.ts",
     "typecheck": "npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json",
     "verify": "npm test && npm run test:spec && npm run typecheck"
+  },
+  "devDependencies": {
+    "@bufbuild/cel": "^0.6.2"
   }
 }
