@@ -10,19 +10,33 @@ from gherkin.parser import Parser
 import yaml
 
 HERE = Path(__file__).resolve().parent
-UIDS = {"RF-014", "RN-009", "RN-012", "DD-003"}
+UIDS = {"RF-014", "RN-009", "RN-010", "RN-011", "RN-012", "DD-003"}
 
 
 class SpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["reject"]))
+        for operation in ["inspect", "change"]:
+            before = [dict(id="", parent=None, configured=[])]
+            state = dict(operation=operation, error="Error", target="missing", before=before, after=before)
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"error": "none"}, {"target": ""}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     def test_gherkin_syntax(self):
         feature = Parser().parse((HERE / "capabilities.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        self.assertEqual(len(scenarios), 2)
+        self.assertEqual(len(scenarios), 3)
         self.assertTrue(all(len(scenario["steps"]) >= 5 for scenario in scenarios))
+        tests = (HERE.parent / "domain" / "capabilities.test.ts").read_text()
+        for scenario in scenarios:
+            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_yaml_and_cel_postconditions(self):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
-        self.assertEqual(set(document), {"constraint"})
+        self.assertEqual(set(document), {"constraint", "reject"})
         env = Environment()
         program = env.program(env.compile(document["constraint"]))
         cases = [

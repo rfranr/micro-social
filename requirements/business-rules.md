@@ -89,7 +89,7 @@ Trace: DD-003
 **UID**: RN-009 \
 **Status**: Accepted
 
-**Implementation:** Implemented for valid bounded hierarchies; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for bounded hierarchies, including RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity and external eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
 
 Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
 
@@ -100,7 +100,7 @@ Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#inv
 **UID**: RN-010 \
 **Status**: Accepted
 
-**Implementation:** Implemented for admissible local selection edits only; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for admissible local selection edits and missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
 
 Nodes may compose a local selection of available capabilities.
 
@@ -111,7 +111,7 @@ Trace: DD-003
 **UID**: RN-011 \
 **Status**: Accepted
 
-**Implementation:** Implemented for existing sibling nodes; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for existing sibling nodes and RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/README.md#work-and-verification-record).
 
 Sibling spaces can have distinct capability selections.
 
@@ -122,7 +122,7 @@ Trace: DD-003
 **UID**: RN-012 \
 **Status**: Accepted
 
-**Implementation:** Implemented for configuration preservation and effective-set suspension/restoration, not runtime effects; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for configuration preservation, effective-set suspension/restoration and RF-014 missing-target Error rejection with entire input preservation, not runtime effects. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
 
 Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
 

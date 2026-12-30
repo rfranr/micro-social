@@ -7,6 +7,8 @@
 # The same intersection at every edge gives the transitive ancestor bound.
 # @relation(RF-014, scope=range_start)
 # @relation(RN-009, scope=range_start)
+# @relation(RN-010, scope=range_start)
+# @relation(RN-011, scope=range_start)
 # @relation(RN-012, scope=range_start)
 # @relation(DD-003, scope=range_start)
 constraint: >-
@@ -14,7 +16,14 @@ constraint: >-
   state.local.all(c, !(c in state.parent_effective) || c in state.effective) &&
   state.local.all(c, c in state.local_before) &&
   state.local_before.all(c, c in state.local)
+# Rejection uses complete {id,parent,configured} node lists, captured in input order.
+# Only target existence is checked; this does not express a hierarchy validator/OQ-005 policy.
+reject: >-
+  state.operation in ['inspect', 'change'] && state.error == 'Error' &&
+  !state.before.exists(n, n.id == state.target) && state.after == state.before
 # @relation(DD-003, scope=range_end)
 # @relation(RN-012, scope=range_end)
+# @relation(RN-011, scope=range_end)
+# @relation(RN-010, scope=range_end)
 # @relation(RN-009, scope=range_end)
 # @relation(RF-014, scope=range_end)

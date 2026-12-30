@@ -35,11 +35,11 @@ Configuration preservation is a **transition** invariant for nodes not being edi
 
 ### Operation contracts
 
-These are domain transformations on valid snapshots, not APIs. All contracts assume the fixed finite single-parent hierarchy above and use set semantics. They describe capability composition only: caller authority and lifecycle eligibility are external preconditions, not decided here. Invalid inputs, rejection behavior and concurrent edits are not specified. The two bounded operations are implemented in the linked TypeScript model; no broader application behavior is introduced.
+These are domain transformations on valid snapshots, not APIs. All contracts assume the fixed finite single-parent hierarchy above and use set semantics. They describe capability composition only: caller authority and lifecycle eligibility are external preconditions, not decided here. Both operations enforce target existence: a nonexistent target node throws a plain `Error`, preserving the entire input state. Empty/opaque node identities are valid when present. Hierarchy validity (finite, acyclic, one root, existing parents/configured sets), authority/lifecycle eligibility and otherwise admissible edits remain caller obligations with no implemented/verified production guarantor. No full-hierarchy validation or additional rejection policy is approved; other invalid-input and concurrency outcomes remain unspecified. The two bounded operations are implemented in the linked TypeScript model; no broader application behavior is introduced.
 
 #### Inspect capability composition
 
-- **Inputs:** a valid snapshot and an existing node `n`.
+- **Inputs:** an otherwise valid snapshot and node `n`; nonexistent target rejection is enforced.
 - **Preconditions:** every node on its root path has a configured set.
 - **Output:** its configured and effective sets `(C(n), E(n))`; the suspended subset can be derived if needed.
 - **Postconditions:** the returned effective set satisfies the invariants; no state changes.
@@ -47,7 +47,7 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 
 #### Change a local capability selection
 
-- **Inputs:** a valid before-snapshot, an existing target node `t`, and the requested replacement set `S`. Replacement is a specification notation for the resulting local choice, not a chosen interaction design.
+- **Inputs:** an otherwise valid before-snapshot, target node `t` (nonexistent target rejection is enforced), and the requested replacement set `S`. Replacement is a specification notation for the resulting local choice, not a chosen interaction design.
 - **Preconditions:** the hierarchy stays fixed; the change is otherwise permitted by the domain. For a non-root node, requests that newly select a capability currently ineffective at its parent are **outside this contract pending OQ-005**. Keeping an already-selected suspended capability is not a new selection. Root catalog membership changes and selection defaults also remain outside the reviewed contract pending clarification.
 - **Output:** an after-snapshot, exposing the resulting configured and effective sets. The before-snapshot is only a specification input for comparison.
 - **Postconditions:** `C_after(t) = S`; for all `n != t`, `C_after(n) = C_before(n)`. Re-derive all effective sets using the after-state equations. The target and descendants therefore obey every ancestor restriction without losing their own configuration. Effective sets outside the target subtree are unchanged. The hierarchy is unchanged; effects on unmodeled runtime state are not specified here (OQ-005).
