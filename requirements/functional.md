@@ -120,7 +120,7 @@ Trace: DD-002
 **UID**: RF-012 \
 **Status**: Accepted
 
-**Implementation:** Approved bounded contract is modeled; runtime implementation and RF-012 conformance verification are pending. See [contracts](../docs/domain/policies.md#social-space-creation-contract), [model](../domain/social-spaces.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and the [existing review/evidence](../specification/README.md#social-space-creation-functional-review).
+**Implementation:** Implemented and verified for bounded in-memory creation with an existing event and explicit independent creator provenance, preserving prior state without one-space-per-event restriction. See [contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [acceptance tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [conformance evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic creation means an explicit automated-actor call, not an implemented trigger or scheduler. Invalid inputs and broader RF-011/RF-013 behavior are not claimed.
 
 Social spaces can be created automatically or by human actors, with identifiable provenance.
 

@@ -1,6 +1,5 @@
 # DD-002 — Separate Event and Social Space
 
-
 ## Context
 Users may wish to interact before a concert begins, and a macrofestival may require multiple social groupings.
 

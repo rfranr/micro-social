@@ -27,12 +27,16 @@ export interface SocialSpaceSnapshot extends EventSnapshot {
  * Creation is not opening. No schedule prerequisite or automatic trigger is implied.
  * Invalid inputs and repeated identities are outside this partial contract.
  */
-export declare function createSocialSpace(
+export function createSocialSpace(
   before: SocialSpaceSnapshot,
   id: SocialSpaceId,
   eventId: EventId,
   provenance: EventProvenance,
-): SocialSpaceSnapshot;
+): SocialSpaceSnapshot {
+  const spaces = new Map(before.spaces);
+  spaces.set(id, { eventId, provenance: { ...provenance } });
+  return { communities: before.communities, events: before.events, spaces };
+}
 
 // @relation(DD-002, scope=range_end)
 // @relation(RN-007, scope=range_end)
