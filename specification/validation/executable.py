@@ -1,9 +1,9 @@
 """Run actual Node operations and check their captured outcomes with CEL."""
-import json
+from pathlib import Path
 
 from celpy import json_to_cel
 
-from .common import compile_cel, run_node
+from .common import compile_cel, run_node_file
 
 # Add an operation here when its executable conformance evidence is required.
 REGISTERED_OPERATIONS: set[str] = {"RF-007"}
@@ -18,26 +18,18 @@ def assert_registered_evidence(required=None, verified=None):
         raise AssertionError(f"Missing executable conformance evidence: {sorted(missing)}")
 
 
-def run_executable_conformance(uid, cases, node_source, constraints):
-    """Invoke a Node adapter once, then evaluate its actual captures against CEL.
-
-    Cases contain only JSON-serializable inputs and an expected contract selector
-    (remove/reject); observed before/after/result/exception data comes only from
-    the Node adapter executing the implementation.
-    """
+def run_executable_conformance(uid, adapter_path: Path, constraints):
+    """Run the typed Node adapter and evaluate its stdout observations with CEL."""
     if uid not in REGISTERED_OPERATIONS:
         raise AssertionError(f"Unregistered executable conformance operation: {uid}")
-    if not cases:
-        raise AssertionError(f"No executable conformance cases for {uid}")
-    source = f"const cases = {json.dumps(cases, allow_nan=False)};\n{node_source}"
-    observed = run_node(source)
-    if not isinstance(observed, list) or len(observed) != len(cases):
-        raise AssertionError(f"{uid}: Node returned an incomplete observation list")
+    observed = run_node_file(adapter_path)
+    if not isinstance(observed, list) or not observed:
+        raise AssertionError(f"{uid}: Node returned no observations")
     programs = {name: compile_cel(expression) for name, expression in constraints.items()}
-    for index, (case, record) in enumerate(zip(cases, observed, strict=True)):
-        if case.get("expected") not in programs:
+    for index, record in enumerate(observed):
+        if not isinstance(record, dict) or record.get("expected") not in programs:
             raise AssertionError(f"{uid} case {index}: unknown expected contract")
-        required = {"input_before", "input_after", "returned", "exception", "state"}
+        required = {"name", "expected", "input_before", "input_after", "returned", "exception", "state"}
         if not isinstance(record, dict) or set(record) != required:
             raise AssertionError(f"{uid} case {index}: incomplete actual observation")
         state = record["state"]
@@ -49,7 +41,7 @@ def run_executable_conformance(uid, cases, node_source, constraints):
         actual_exception = record["exception"]["name"] if record["exception"] is not None else ""
         if state.get("returned") != actual_return or state.get("exception") != actual_exception:
             raise AssertionError(f"{uid} case {index}: CEL state does not match returned state/exception")
-        if not bool(programs[case["expected"]].evaluate({"state": json_to_cel(state)})):
-            raise AssertionError(f"{uid} case {index} ({case.get('name', 'unnamed')}): actual outcome violates CEL")
+        if not bool(programs[record["expected"]].evaluate({"state": json_to_cel(state)})):
+            raise AssertionError(f"{uid} case {index} ({record.get('name', 'unnamed')}): actual outcome violates CEL")
     VERIFIED_OPERATIONS.add(uid)
-    return len(cases)
+    return len(observed)

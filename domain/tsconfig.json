@@ -8,5 +8,5 @@
     "lib": ["ES2022"],
     "types": []
   },
-  "files": ["capabilities.ts", "communities.ts", "subscriptions.ts", "events.ts", "social-spaces.ts", "ownership.ts"]
+  "files": ["capabilities.ts", "communities.ts", "subscriptions.ts", "events.ts", "social-spaces.ts", "ownership.ts", "event-removal.ts", "event-removal.cases.ts", "event-removal.conformance.ts"]
 }
