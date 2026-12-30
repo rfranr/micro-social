@@ -100,7 +100,7 @@ The current human request provisionally approves the bounded TypeScript model fo
 
 ## Persistent-community readiness review
 
-**Status:** RF-001/RF-003 implementation is paused for human scope approval, not completed. Branch `feature/persistent-communities` starts at latest fetched `origin/main`, `555d782`. This review follows the current Beyond Codegen Framework v0.2 provisional methodology and RF-014's separation of functional approval, bounded implementation and conformance evidence.
+**Status:** the human has approved the bounded in-memory RF-001/RF-003 scope. Domain contracts and structured specifications are recorded; implementation and conformance evidence follow separately. Branch `feature/persistent-communities` starts at latest fetched `origin/main`, `555d782`. This review follows the current Beyond Codegen Framework v0.2 provisional methodology and RF-014's separation of functional approval, bounded implementation and conformance evidence.
 
 ### Accepted behavior and boundaries
 
@@ -109,13 +109,21 @@ The current human request provisionally approves the bounded TypeScript model fo
 - [RN-001–003](../requirements/business-rules.md#rn-001) prohibit interpreting an eventless community as an independent social-interaction context. Subscriptions, discovery/notifications and event incorporation remain separate requirements (RF-002, RF-004, RF-009); SC-010 is not an acceptance scenario for this slice alone.
 - [OQ-001/OQ-002](../discovery/open-questions.md) remain open: no event deletion order, cancellation semantics, nested events or cross-community membership is adopted. Ownership/access management and defaults (OQ-003, OQ-006, OQ-007; DD-004) must not be decided implicitly by a community-creation operation.
 
-### Approval needed before implementation
+### Approved boundary and acceptance derivation
 
-[OQ-012](../discovery/open-questions.md) exposes the missing acceptance boundary: RF-014 implements in-memory domain transformations, which do not demonstrate survival across process restarts. Choosing a file store, database or repository abstraction here would introduce an unapproved storage decision; calling an in-memory collection durable would overstate the evidence.
+The human resolved [OQ-012](../discovery/open-questions.md): persistence means **functional lifecycle independent of events**, not storage durability. Proceed with an in-memory domain model. Storage, process-restart durability and infrastructure are excluded; no database, repository abstraction or adapter is approved. This clarification is recorded in [DD-001](../decisions/001-event-centric-social.md#bounded-implementation-clarification).
 
-**Proposed bounded option, not an accepted contract:** model caller-supplied community identities and thematic information with create/inspect transformations on domain snapshots. Community existence would not require event references; authorization, identity allocation/validation, ownership initialization, updates/deletion, event lifecycle and restart durability would be outside that contract. Human approval is required before adopting this boundary. If restart durability is required in this slice, agree its minimal persistence boundary before modeling and deriving executable acceptance tests.
+The [domain contracts](../docs/domain/policies.md#persistent-community-contracts) and [TypeScript model](../domain/communities.ts) define create/inspect transformations with caller-supplied identity and opaque theme. Fresh identity, existing identity and otherwise admissible creation are explicit preconditions, following RF-014's partial-contract convention. No duplicate/missing identity error policy, ownership initialization or theme-validation semantics are adopted.
 
-After approval, reuse TypeScript, Gherkin, YAML + CEL, the existing validator and npm scripts, and the existing `@relation` conventions for navigable links to RF-001/RF-003/DD-001. Derive tests before implementing operations; evaluate actual operation results against the CEL contract. No speculative executable specification, implementation or persistence mechanism is added by this review.
+| Functional source | Structured behavior / constraint | Executable acceptance derivation |
+| --- | --- | --- |
+| RF-001, RF-003, DD-001 | Gherkin: create without events; CEL `create`: exactly one fresh identity/theme added | Create in an empty snapshot; inspect its theme; input remains empty |
+| RF-001, RF-003, DD-001 | Gherkin: adding a second community preserves the eventless first one; CEL `create` frame | Distinct identities, including equal themes; all existing communities and input preserved |
+| RF-001, RF-003, DD-001 | Gherkin: external event context becomes empty; CEL `inspect`: matching theme and unchanged snapshot | Repeated actual inspection before/after changes to a test-only context; no event API or deletion policy implemented |
+
+[`communities.feature`](communities.feature) and [`communities.yaml`](communities.yaml) are the normative bounded structured contracts derived here. CEL serializes map entries as unordered `{id, theme}` lists; create checks freshness, exact size, unique after-identities, requested contents and preservation. Inspect checks state equality and the returned theme at the requested identity. The before-state must be captured before calling the implementation so accidental mutation cannot hide in the evidence.
+
+Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ranges and LSP `@relation` conventions. Gherkin remains manually derived into executable tests, not step-bound. TypeScript remains code-only under `domain/`. An external test context illustrates independence only: it is not implementation evidence for event creation/deletion, event association cardinalities, storage durability or full application behavior.
 
 ### Baseline verification evidence
 

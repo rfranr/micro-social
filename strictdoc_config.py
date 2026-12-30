@@ -9,10 +9,13 @@ def create_config() -> ProjectConfig:
             "/requirements/functional.md",
             "/requirements/business-rules.md",
             "/decisions/003-capability-composition.md",
+            "/decisions/001-event-centric-social.md",
         ],
         include_source_paths=[
             "/specification/capabilities.feature",
             "/specification/capabilities.yaml",
+            "/specification/communities.feature",
+            "/specification/communities.yaml",
         ],
         exclude_doc_paths=["/experiments/**", "/build/**", "/.venv/**"],
         exclude_source_paths=["/experiments/**", "/build/**", "/.venv/**"],
