@@ -6,6 +6,8 @@ import type { EventProvenance } from './events.ts';
 import { createSocialSpace as create } from './social-spaces.ts';
 import type { SocialSpaceSnapshot } from './social-spaces.ts';
 
+// @relation(RF-011, scope=range_start)
+// @relation(RN-006, scope=range_start)
 // @relation(RF-012, scope=range_start)
 // @relation(RN-004, scope=range_start)
 // @relation(RN-005, scope=range_start)
@@ -88,8 +90,65 @@ test('opaque space identities and same actor identity with distinct kinds retain
   assert.equal(first.spaces.size, 1);
 });
 
+test('Spaces sharing an event and creator retain distinct identities', () => {
+  for (const kind of ['user', 'automated-agent'] as const) {
+    const provenance = { actorId: 'same-creator', kind };
+    let current = snapshot();
+    const history = [{ state: current, captured: structuredClone(current) }];
+    for (const id of ['first', 'second', 'third']) {
+      current = check(current, id, 'concert', provenance);
+      history.push({ state: current, captured: structuredClone(current) });
+    }
+    assert.deepEqual([...current.spaces.keys()].sort(), ['first', 'second', 'third']);
+    for (const id of ['first', 'second', 'third'])
+      assert.deepEqual(current.spaces.get(id), { eventId: 'concert', provenance });
+    for (const prior of history) assert.deepEqual(prior.state, prior.captured);
+  }
+});
+
+test('Creating spaces preserves associations and provenance across events', () => {
+  let current = check(snapshot(true), 'first', 'concert', { actorId: 'alice', kind: 'user' });
+  current = check(current, 'other-event', 'screening', { actorId: 'agent', kind: 'automated-agent' });
+  const original = structuredClone(current);
+  const after = check(current, 'fresh', 'concert', { actorId: 'bob', kind: 'user' });
+  assert.deepEqual(after.spaces.get('first'), { eventId: 'concert', provenance: { actorId: 'alice', kind: 'user' } });
+  assert.deepEqual(after.spaces.get('other-event'), { eventId: 'screening', provenance: { actorId: 'agent', kind: 'automated-agent' } });
+  assert.deepEqual(after.spaces.get('fresh'), { eventId: 'concert', provenance: { actorId: 'bob', kind: 'user' } });
+  assert.deepEqual(current, original);
+});
+
+test('independent records and preserved history across 128 sequential creations', () => {
+  let calls = 0;
+  for (const scheduled of [false, true]) for (const eventId of ['concert', 'screening'])
+    for (const firstKind of ['user', 'automated-agent'] as const)
+      for (const nextKind of ['user', 'automated-agent'] as const)
+        for (const nextActor of ['same', 'different']) {
+          let current = snapshot(scheduled);
+          const history = [{ state: current, captured: structuredClone(current) }];
+          const otherEvent = eventId === 'concert' ? 'screening' : 'concert';
+          const requests = [
+            { id: 'other', eventId: otherEvent, provenance: { actorId: 'seed', kind: nextKind } },
+            { id: 'a:b', eventId, provenance: { actorId: 'same', kind: firstKind } },
+            { id: 'a', eventId, provenance: { actorId: nextActor, kind: nextKind } },
+            { id: 'third', eventId, provenance: { actorId: 'same', kind: firstKind } },
+          ];
+          for (const request of requests) {
+            current = check(current, request.id, request.eventId, request.provenance);
+            history.push({ state: current, captured: structuredClone(current) });
+            for (const prior of history) assert.deepEqual(prior.state, prior.captured);
+            calls++;
+          }
+          assert.equal(current.spaces.size, 4);
+          for (const request of requests)
+            assert.deepEqual(current.spaces.get(request.id), { eventId: request.eventId, provenance: request.provenance });
+        }
+  assert.equal(calls, 128);
+});
+
 // @relation(DD-002, scope=range_end)
 // @relation(RN-007, scope=range_end)
 // @relation(RN-005, scope=range_end)
 // @relation(RN-004, scope=range_end)
 // @relation(RF-012, scope=range_end)
+// @relation(RN-006, scope=range_end)
+// @relation(RF-011, scope=range_end)
