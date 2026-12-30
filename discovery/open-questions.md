@@ -47,4 +47,21 @@ May this iteration define sufficient independence as **distinct space identities
 
 The human approved distinct space identities even when event and creator are shared, per-space retention of event association and creator provenance, and preservation of all existing state during creation. Reuse `SocialSpaceSnapshot`, `createSocialSpace` and the existing CEL `create` contract with extended Gherkin, executable acceptance coverage and RF-011/RN-006 traceability. Independence of participation, capabilities, ownership and lifecycle remains subject to future functional iterations. No authorization, opening, storage, concurrency or arbitrary-caller-mutation behavior is added. Readonly callers remain responsible for not directly mutating snapshots. Subsequent RF-012 v0.3 identity rejection applies to the reused operation; otherwise valid snapshots and eligibility remain unverified caller obligations. Other open questions are not resolved.
 
+## OQ-017 — RF-005/RF-017 event-interest contract
+
+**Status:** Pending human approval. Functional review against beyond-codegen-framework v0.3, commit `f79f253b8f1804ff051c8698409542d38dc01ec0`.
+
+[DD-006](../decisions/006-independent-user-relations.md), [RF-005](../requirements/functional.md#rf-005), [RF-017](../requirements/functional.md#rf-017) and [RN-020–022](../requirements/business-rules.md#rn-020) establish independent event following, but do not define repeated requests, pair uniqueness or missing-event outcomes. OQ-013 approves idempotence only for community subscriptions; it is not approval for event interest.
+
+Proposed bounded contract, requiring explicit approval:
+
+1. Treat expressing interest and event-specific following as one relation, not two relations or operations. Provide a pure add-interest transformation and read-only pair inspection, reusing existing `Event`, `EventId` and `UserId` conventions. Do not require a schedule, social space, community subscription or participation.
+2. Each user-event pair has at most one interest. Explicitly approve idempotence: repeating an existing pair succeeds with unchanged domain state. Distinct users may follow the same event, and one user may follow multiple events.
+3. Both add and inspection throw a plain `Error` for a nonexistent event, preserving the entire input state. Inspection of an absent pair on an existing event returns `false`. Opaque identities, including empty strings, are accepted when the event exists; no user lookup is introduced.
+4. Successful addition creates only the requested pair and preserves all previous interests, complete event/community/social-space/subscription data and input snapshots. Inspection is read-only; rejected calls preserve all input state. Participation remains unimplemented; do not claim verified participation behavior.
+5. The domain operations guarantee event existence checks and pair uniqueness preservation from otherwise valid snapshots. Callers remain responsible for otherwise valid snapshots (including existing interest references and unique pairs), readonly use and external eligibility; there is no implemented or verified production guarantor for these obligations. Do not add full-snapshot validation or claim invalid snapshots are rejected.
+6. Exclude unfollow/removal, notifications (OQ-008/RF-019), participation (OQ-009), event deletion and cleanup (RN-023/OQ-001), authentication, authorization and storage. Temporary following does not imply an implemented expiry mechanism.
+
+After approval, derive Gherkin, YAML + CEL, TypeScript and executable acceptance checks for new/duplicate/absent pairs, multiple users/events, scheduled and unscheduled events, opaque/empty identities, actual missing-event rejection, independence and complete state preservation. Reuse existing verification tooling; update authoritative Implementation metadata only from actual conformance evidence. No implementation or new functional approval is claimed by this review.
+
 Do not silently close questions while modeling, specifying, testing or implementing behavior. Record decisions and trace them to their human approval. Questions may remain open across iterations; identify which unresolved decisions affect the functional scope being implemented and resolve material ambiguities for that scope. No question is closed by this guidance.
