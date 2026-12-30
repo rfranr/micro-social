@@ -25,7 +25,7 @@ Trace: DD-001, DD-002
 **UID**: RN-003 \
 **Status**: Accepted
 
-**Implementation:** Partial at application scope; verified for the bounded subscription projection, including RF-002 missing-community rejection and complete input preservation. It establishes only thematic subscription, not interaction authority. No application-level social-interaction enforcement is claimed. [Contracts](../docs/domain/policies.md#community-subscription-contracts), [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence).
+**Implementation:** Partial at application scope; verified for the bounded subscription projection, including RF-002 missing-community rejection and complete input preservation. It establishes only thematic subscription, not interaction authority. No application-level social-interaction enforcement is claimed. [Contracts](../specification/subscriptions.md#community-subscription-contracts), [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/subscriptions.md#subscription-implementation-and-conformance-evidence).
 
 A community subscription alone does not enable social interaction.
 
@@ -36,7 +36,7 @@ Trace: DD-001
 **UID**: RN-004 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for bounded creation: RF-012 rejects missing events/duplicate spaces with Error and entire input preservation, retaining an existing event reference on success. Otherwise valid snapshots and eligibility remain unverified caller obligations; deletion enforcement is not claimed. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence).
+**Implementation:** Implemented and verified for bounded creation: RF-012 rejects missing events/duplicate spaces with Error and entire input preservation, retaining an existing event reference on success. Otherwise valid snapshots and eligibility remain unverified caller obligations; deletion enforcement is not claimed. [Contracts](../specification/social-spaces.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/social-spaces.md#social-space-implementation-and-conformance-evidence).
 
 Every Social Space is associated with an Event.
 
@@ -47,7 +47,7 @@ Trace: DD-002
 **UID**: RN-005 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for bounded creation, including RF-012 identity rejection and entire input preservation. It retains explicit creator identity/kind independently of event provenance, without ownership or authority. Actor-kind validity and eligibility remain unverified caller obligations. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). No actor registry, organizer verification or provenance display is implemented.
+**Implementation:** Implemented and verified for bounded creation, including RF-012 identity rejection and entire input preservation. It retains explicit creator identity/kind independently of event provenance, without ownership or authority. Actor-kind validity and eligibility remain unverified caller obligations. [Contracts](../specification/social-spaces.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/social-spaces.md#social-space-implementation-and-conformance-evidence). No actor registry, organizer verification or provenance display is implemented.
 
 Every Social Space has an identifiable creator.
 
@@ -58,7 +58,7 @@ Trace: DD-002
 **UID**: RN-006 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified with RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/README.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). RF-012 now also enforces duplicate-space/missing-event Error rejection with entire input preservation. Otherwise valid state, actor kind and eligibility remain unverified caller obligations; independence of participation, capabilities, ownership and lifecycle is not claimed.
+**Implementation:** Implemented and verified with RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/social-spaces.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). RF-012 now also enforces duplicate-space/missing-event Error rejection with entire input preservation. Otherwise valid state, actor kind and eligibility remain unverified caller obligations; independence of participation, capabilities, ownership and lifecycle is not claimed.
 
 An Event may have multiple Social Spaces.
 
@@ -69,7 +69,7 @@ Trace: DD-002
 **UID**: RN-007 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for both human and automated actors using the same bounded create transformation, including RF-012 identity rejection and entire input preservation. Otherwise valid snapshots, actor-kind domain and eligibility remain unverified caller obligations. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic triggers, authorization, opening and lifecycle behavior remain outside scope.
+**Implementation:** Implemented and verified for both human and automated actors using the same bounded create transformation, including RF-012 identity rejection and entire input preservation. Otherwise valid snapshots, actor-kind domain and eligibility remain unverified caller obligations. [Contracts](../specification/social-spaces.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/social-spaces.md#social-space-implementation-and-conformance-evidence). Automatic triggers, authorization, opening and lifecycle behavior remain outside scope.
 
 Social Space creation may be automatic or human-initiated.
 
@@ -89,18 +89,18 @@ Trace: DD-003
 **UID**: RN-009 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for bounded hierarchies, including RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity and external eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for bounded hierarchies, including RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity and external eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/capabilities.md#work-and-verification-record).
 
 Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
 
-Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
+Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/capabilities.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RN-010
 
 **UID**: RN-010 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for admissible local selection edits and missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for admissible local selection edits and missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/capabilities.md#work-and-verification-record).
 
 Nodes may compose a local selection of available capabilities.
 
@@ -111,7 +111,7 @@ Trace: DD-003
 **UID**: RN-011 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for existing sibling nodes and RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for existing sibling nodes and RF-014 missing-target Error rejection with entire input preservation. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/capabilities.md#work-and-verification-record).
 
 Sibling spaces can have distinct capability selections.
 
@@ -122,18 +122,18 @@ Trace: DD-003
 **UID**: RN-012 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for configuration preservation, effective-set suspension/restoration and RF-014 missing-target Error rejection with entire input preservation, not runtime effects. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+**Implementation:** Implemented and verified for configuration preservation, effective-set suspension/restoration and RF-014 missing-target Error rejection with entire input preservation, not runtime effects. Hierarchy validity, edit admissibility and eligibility remain unverified caller obligations; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/capabilities.md#work-and-verification-record).
 
 Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
 
-Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
+Trace: DD-003. Derived [selection-change contract](../specification/capabilities.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/capabilities.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RN-013
 
 **UID**: RN-013 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for explicit multiple composite actor owners and set semantics in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). Nonempty direct-owner sets are an unverified caller obligation, not enforced validation. [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Owner management remains excluded.
+**Implementation:** Implemented and verified for explicit multiple composite actor owners and set semantics in the [bounded RF-015 contract](../specification/ownership.md#bounded-ownership-contract). Nonempty direct-owner sets are an unverified caller obligation, not enforced validation. [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/ownership.md#ownership-implementation-and-conformance-evidence). Owner management remains excluded.
 
 A node can have one or multiple direct owners.
 
@@ -144,7 +144,7 @@ Trace: DD-004
 **UID**: RN-014 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for root-to-target authority union, composite actor membership and bounded owner-aware local configuration in the [RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Otherwise valid hierarchy/nonempty owner data remain unverified caller obligations; the RF-015 evidence covers bounded local configuration. The separately approved [RF-018 contract](../docs/domain/policies.md#restricted-access-contract) also reuses effective ownership for invitation management, not access bypass.
+**Implementation:** Implemented and verified for root-to-target authority union, composite actor membership and bounded owner-aware local configuration in the [RF-015 contract](../specification/ownership.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/ownership.md#ownership-implementation-and-conformance-evidence). Otherwise valid hierarchy/nonempty owner data remain unverified caller obligations; the RF-015 evidence covers bounded local configuration. The separately approved [RF-018 contract](../specification/restricted-access.md#restricted-access-contract) also reuses effective ownership for invitation management, not access bypass.
 
 Owners have authority over their node and its descendants.
 
@@ -155,7 +155,7 @@ Trace: DD-004
 **UID**: RN-015 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for no upward/sibling authority and actual rejection of corresponding edit attempts with entire input preservation in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Hierarchy/owner data validity remain unverified caller obligations; no application-wide authorization is claimed.
+**Implementation:** Implemented and verified for no upward/sibling authority and actual rejection of corresponding edit attempts with entire input preservation in the [bounded RF-015 contract](../specification/ownership.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/ownership.md#ownership-implementation-and-conformance-evidence). Hierarchy/owner data validity remain unverified caller obligations; no application-wide authorization is claimed.
 
 Authority does not propagate upward or to siblings outside the owned subtree.
 
@@ -166,7 +166,7 @@ Trace: DD-004
 **UID**: RN-016 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for bounded subscribe/inspect, including RF-002 missing-community rejection and entire input preservation; no participation input or state is required. The separately implemented RF-006 participation operations do not alter subscriptions. See [subscription evidence](../specification/README.md#subscription-implementation-and-conformance-evidence) and [participation evidence](../specification/README.md#rf-006-participation-conformance). Otherwise valid snapshots and eligibility remain unverified caller obligations.
+**Implementation:** Implemented and verified for bounded subscribe/inspect, including RF-002 missing-community rejection and entire input preservation; no participation input or state is required. The separately implemented RF-006 participation operations do not alter subscriptions. See [subscription evidence](../specification/subscriptions.md#subscription-implementation-and-conformance-evidence) and [participation evidence](../specification/social-space-participation.md#rf-006-participation-conformance). Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Subscription does not require social participation.
 
@@ -177,7 +177,7 @@ Trace: DD-006
 **UID**: RN-017 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified by RF-006: join does not inspect or require community subscriptions, and all participation transitions preserve subscription state. See [contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/README.md#rf-006-participation-conformance).
+**Implementation:** Implemented and verified by RF-006: join does not inspect or require community subscriptions, and all participation transitions preserve subscription state. See [contract](../specification/social-space-participation.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/social-space-participation.md#rf-006-participation-conformance).
 
 Participation does not require thematic subscription.
 
@@ -188,7 +188,7 @@ Trace: DD-006, RF-006
 **UID**: RN-018 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified by RF-006: joining creates only a user-space participation pair; subscription state is preserved unchanged. See [contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/README.md#rf-006-participation-conformance).
+**Implementation:** Implemented and verified by RF-006: joining creates only a user-space participation pair; subscription state is preserved unchanged. See [contract](../specification/social-space-participation.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/social-space-participation.md#rf-006-participation-conformance).
 
 Participation does not automatically subscribe the user.
 
@@ -208,7 +208,7 @@ Trace: DD-006
 **UID**: RN-020 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for the [RF-005 approved bounded relation](functional.md#rf-005), including unique pairs, idempotence and actual missing-event Error rejection with entire input preservation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). Otherwise valid snapshots and eligibility remain unverified caller obligations.
+**Implementation:** Implemented and verified for the [RF-005 approved bounded relation](functional.md#rf-005), including unique pairs, idempotence and actual missing-event Error rejection with entire input preservation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/event-interest.md#event-interest-implementation-and-conformance-evidence). Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Users may express interest in events.
 
@@ -219,7 +219,7 @@ Trace: DD-006
 **UID**: RN-021 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified by [RF-005/RF-017's single relation](functional.md#rf-005) without requiring or creating participation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). Participation itself is not implemented; caller obligations remain unverified.
+**Implementation:** Implemented and verified by [RF-005/RF-017's single relation](functional.md#rf-005) without requiring or creating participation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/event-interest.md#event-interest-implementation-and-conformance-evidence). Participation itself is not implemented; caller obligations remain unverified.
 
 Event interest enables event following without social participation.
 
@@ -230,7 +230,7 @@ Trace: DD-006
 **UID**: RN-022 \
 **Status**: Accepted
 
-**Implementation:** Partial: verified subscription operations establish only the requested thematic relation ([RF-002 evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)); event-interest add/inspect establish only the requested event relation ([RF-005 evidence](../specification/README.md#event-interest-implementation-and-conformance-evidence)); RF-006 participation establishes only the requested user-space pair, requires neither relation, and preserves both as supplied state. All three are independently represented; this is bounded domain-level evidence, not full bidirectional application-level independence or application-wide enforcement. See [RF-006 contract and evidence](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use). Otherwise valid snapshots and eligibility remain unverified caller obligations.
+**Implementation:** Partial: verified subscription operations establish only the requested thematic relation ([RF-002 evidence](../specification/subscriptions.md#subscription-implementation-and-conformance-evidence)); event-interest add/inspect establish only the requested event relation ([RF-005 evidence](../specification/event-interest.md#event-interest-implementation-and-conformance-evidence)); RF-006 participation establishes only the requested user-space pair, requires neither relation, and preserves both as supplied state. All three are independently represented; this is bounded domain-level evidence, not full bidirectional application-level independence or application-wide enforcement. See [RF-006 contract and evidence](../specification/social-space-participation.md#social-space-participation-and-contextual-capability-use). Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Subscription, event interest and participation are independent.
 
@@ -250,7 +250,7 @@ Trace: DD-002, DD-006
 **UID**: RN-024 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for identical admissible capability edits by direct and inherited composite owners, retaining ancestor capability constraints and complete frames in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Nonempty owner data, otherwise valid hierarchy and capability-edit admissibility remain unverified caller obligations; OQ-005 remains open.
+**Implementation:** Implemented and verified for identical admissible capability edits by direct and inherited composite owners, retaining ancestor capability constraints and complete frames in the [bounded RF-015 contract](../specification/ownership.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/ownership.md#ownership-implementation-and-conformance-evidence). Nonempty owner data, otherwise valid hierarchy and capability-edit admissibility remain unverified caller obligations; OQ-005 remains open.
 
 Direct and inherited owners have equal local configuration authority.
 
@@ -270,7 +270,7 @@ Trace: DD-005
 **UID**: RN-026 \
 **Status**: Accepted
 
-**Implementation:** Implemented for optional local Social Space access; [RF-018 bounded conformance and limitations](../specification/README.md#restricted-access-conformance).
+**Implementation:** Implemented for optional local Social Space access; [RF-018 bounded conformance and limitations](../specification/restricted-access.md#restricted-access-conformance).
 
 Restricted access is optional. For the [approved RF-018 slice](../docs/restricted-access-review.md), local Social Space policies are open or invitation-only; no policy means open. This does not approve ancestor policy composition (RN-027).
 

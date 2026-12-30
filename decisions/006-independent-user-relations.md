@@ -5,7 +5,7 @@
 **UID**: DD-006 \
 **Status**: Accepted
 
-**Implementation:** Partial: bounded in-memory community subscription ([evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)), event interest/following ([contract](../docs/domain/policies.md#event-interest-contract), [evidence](../specification/README.md#event-interest-implementation-and-conformance-evidence)) and RF-006 participation/contextual capability eligibility ([contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use), [evidence](../specification/README.md#rf-006-participation-conformance)) are implemented and verified for their approved bounded contracts. Full application-level independence/enforcement, relation removal beyond approved leave, and concrete capability behavior remain unimplemented.
+**Implementation:** Partial: bounded in-memory community subscription ([evidence](../specification/subscriptions.md#subscription-implementation-and-conformance-evidence)), event interest/following ([contract](../specification/event-interest.md#event-interest-contract), [evidence](../specification/event-interest.md#event-interest-implementation-and-conformance-evidence)) and RF-006 participation/contextual capability eligibility ([contract](../specification/social-space-participation.md#social-space-participation-and-contextual-capability-use), [evidence](../specification/social-space-participation.md#rf-006-participation-conformance)) are implemented and verified for their approved bounded contracts. Full application-level independence/enforcement, relation removal beyond approved leave, and concrete capability behavior remain unimplemented.
 
 Use Subscription for persistent thematic interest, Event Interest for temporary event following, and Participation for contextual social interaction. Establishing one relationship does not inherently establish the others.
 
@@ -13,7 +13,7 @@ Use Subscription for persistent thematic interest, Event Interest for temporary 
 
 The human explicitly approved idempotent subscription in this iteration: subscribing an already subscribed user to the same community succeeds without changing domain state. A user-community pair has at most one subscription. The subsequent human-approved v0.3 clarification requires both subscribe and membership inspection to throw a plain `Error` for a nonexistent community, preserving the entire input state. An absent pair in an existing community returns `false`; repeated subscription still succeeds unchanged. This does not approve unsubscribe, user management, notifications or access-policy behavior.
 
-Bounded [domain contracts](../docs/domain/policies.md#community-subscription-contracts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml) and [review/evidence](../specification/README.md#community-subscription-functional-review) trace this clarification to RF-002 and OQ-013.
+Bounded [domain contracts](../specification/subscriptions.md#community-subscription-contracts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml) and [review/evidence](../specification/subscriptions.md#community-subscription-functional-review) trace this clarification to RF-002 and OQ-013.
 
 ## Event-interest clarification
 

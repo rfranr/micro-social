@@ -1,0 +1,31 @@
+# Social Space Participation
+
+## RF-006 participation conformance
+
+**Approval and trace:** The bounded contract was explicitly approved in [OQ-009](../discovery/open-questions.md#oq-009--rf-006-participation-and-capability-use-clarification) and recorded in [DD-006](../decisions/006-independent-user-relations.md#social-space-participation-clarification). [RF-006](../requirements/functional.md#rf-006), RN-016/RN-017/RN-018/RN-022 and DD-002/DD-003/DD-006/DD-007 link bidirectionally to the [domain contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use), [Gherkin](social-space-participation.feature), [YAML + CEL](social-space-participation.yaml), [TypeScript](../domain/social-space-participation.ts) and [acceptance tests](../domain/social-space-participation.test.ts). Validator checks nested ranges, parsed scenarios/names and CEL results from actual Node operations. StrictDoc includes both new source files.
+
+**Coverage:** Six Gherkin scenarios and six executable Node acceptance tests cover join, repeated join, missing/closed/inaccessible rejection, leave and repeat, capability eligibility, participation/access/effective-capability failures, no owner bypass, immediate denial after access revocation with participation retained, and subscription/event-interest independence. Rejections are actual calls with plain Error checks and full-input preservation. An independent CEL oracle evaluates **96 actual calls** across operation × space-existence × open-state × access × participation × effective-capability combinations; it checks success/rejection and complete frames. This finite matrix is evidence, not proof over all states.
+
+**Verification:** `npm run verify` passed **71 Node tests**, **36 specification tests** and TypeScript 5.9.3 compilation. `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v` passed all **10** existing protocol tests. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` passed with **8 authoritative documents and 20 source files**. `git diff --check` passed. No editor/browser integration is claimed.
+
+**Status and limits:** RF-006 and the bounded RN-017/RN-018 participation-independence outcomes are Implemented. Callers supply otherwise valid typed snapshots, readonly use and the correspondence between a space identity and its contextual capability hierarchy target; no production boundary validates malformed snapshots or authenticates users. The guard checks current access at each invocation but is not application-wide authentication/authorization. No concrete capability behavior, automatic joining, storage or lifecycle automation is implemented. OQ-009 remains open for moderation, reporting, consent, location sharing and other concrete interactions. No merge is performed.
+
+## Social-space participation and contextual capability use
+
+Human-approved [RF-006](../requirements/functional.md#rf-006) and bounded [OQ-009 clarification](../discovery/open-questions.md#oq-009--rf-006-participation-and-capability-use-clarification), traced to DD-002/DD-003/DD-006/DD-007 and RN-016/RN-017/RN-018/RN-022. See [model and operations](../domain/social-space-participation.ts), [Gherkin](social-space-participation.feature), [YAML + CEL](social-space-participation.yaml), [acceptance tests](../domain/social-space-participation.test.ts) and [conformance evidence/limits](README.md#rf-006-participation-conformance).
+
+`ParticipationSnapshot` extends the existing local access/ownership/social-space snapshot and adds `participation: Map<SocialSpaceId, Set<UserId>>`. The nested set represents unique user-space pairs. The Space ID is also the contextual capability hierarchy target; callers supply otherwise valid snapshots where this correspondence holds. No user registry or new identity type is introduced.
+
+`joinSocialSpace(before, space, user)` requires an existing space whose `openedAt` is set and current `inspectAccessEligibility` to be true. It throws plain `Error` for a missing, unopened or currently inaccessible space, with the entire input unchanged. An eligible existing pair succeeds with the original snapshot unchanged; otherwise exactly that pair is added. No owner bypass is applied. Opened means the existing explicit RF-013 state; this operation does not inspect a clock or add lifecycle rules.
+
+`leaveSocialSpace(before, space, user)` requires an existing space, throws plain `Error` for a missing space without mutation, and removes only the requested pair. An absent pair is a successful unchanged no-op. Leave does not require the space to remain open or access to remain eligible. Empty per-space participant sets are removed from the map.
+
+`assertContextualCapabilityUse(snapshot, space, user, capability)` is a generic guard, not a concrete capability implementation. It succeeds only if the space exists, the user currently participates, current local access eligibility is true and the capability belongs to `inspectCapabilityComposition(snapshot.hierarchy, space).effective`. A failed condition throws plain `Error` without state change. It rechecks current access on every call: revocation immediately blocks subsequent use while leaving the participation pair intact. Ownership never bypasses participation, access or effective capability restrictions. Concrete capability effects remain outside this model.
+
+All successful changes preserve unrelated fields, complete snapshot data and input snapshots. Subscription and event-interest state is neither required nor changed; joining does not create either relation. Leave does not remove either. Callers remain responsible for otherwise valid snapshots, readonly use, valid identities/status data, and the space-to-hierarchy target correspondence; arbitrary malformed-state validation, authentication and application-wide authorization are not provided. This is bounded in-memory behavior only; automatic joining, storage, lifecycle automation and concrete capability behavior are excluded. Moderation, reporting, consent, location sharing and broader concrete interaction requirements remain open under OQ-009.
+
+
+
+## Functional artifacts
+
+[social-space-participation.feature](social-space-participation.feature) · [social-space-participation.yaml](social-space-participation.yaml)
