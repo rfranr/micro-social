@@ -15,3 +15,5 @@ Free selection from any ancestor; transitive restriction. On removal: Restrict, 
 DP-004–005, RF-014, RN-008–012.
 
 Human approved transitive composition and explicitly selected Suspend.
+
+DD-003 structured specification: [traceability and original excerpt](../specification/requirements.md).

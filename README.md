@@ -26,4 +26,22 @@ These are iterative, mutually informing activities, not sequential project-wide 
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
-No DSL, architecture, infrastructure or implementation has been selected.
+The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition slice, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
+
+## Install, validate and generate specification documentation
+
+Tested on Linux x86_64 with Python 3.14.4. Run from the repository root; requires `python3`, `curl` and access to PyPI. The manifest pins all direct and transitive specification dependencies. Bootstrap pip explicitly because the tested Python installation lacks `ensurepip`:
+
+```sh
+python3 -m venv --without-pip .venv
+curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
+.venv/bin/python /tmp/micro-social-get-pip.py pip==25.3
+.venv/bin/python -m pip install -r specification/requirements.txt
+.venv/bin/python -m pip check
+.venv/bin/python specification/validate.py
+.venv/bin/strictdoc export specification --output-dir build/specification --no-parallelization
+```
+
+Expected: `No broken requirements found`, four passing tests (including seven CEL cases), and a successful HTML export. Validation exits nonzero on failure, including incorrect CEL results. Gherkin scenarios are parsed, not executed against an application.
+
+Open `build/specification/html/index.html`, then **Selected accepted baseline** (direct page: `build/specification/html/specification/requirements.md.html`). Each of the four UIDs links to both annotated source files; source pages link back to the requirements. Original requirement links in the Markdown files are repository navigation, not exported copies of the full baseline. Generated output and the virtual environment are ignored by Git.

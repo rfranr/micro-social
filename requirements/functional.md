@@ -25,3 +25,5 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 | RF-019 | Proposed | Send event-specific change notifications to interested users; timing and preferences pending. | DD-006, OQ-008 |
 
 Capability examples (not mandatory implementations): group chat, real-time participant map, venue floorplan, and live film comments.
+
+RF-014 structured specification: [traceability and original excerpts](../specification/requirements.md).

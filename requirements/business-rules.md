@@ -33,3 +33,5 @@ Only Accepted rules constitute the current baseline. Derived rules are plausible
 | RN-027 | Proposed | Descendants cannot relax ancestral visibility or access constraints; precise policy composition requires approval. | DD-007 |
 
 The earlier IDs RN-001–023 and RF-001–010 are retained where practical; wording reflects the latest agreed domain vocabulary. No invariant has yet been formally verified.
+
+RN-009 and RN-012 structured specification: [traceability and original excerpts](../specification/requirements.md).
