@@ -133,6 +133,8 @@ Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#ch
 **UID**: RN-013 \
 **Status**: Accepted
 
+**Implementation:** Pending for the [human-approved RF-015 bounded contract](../docs/domain/policies.md#bounded-ownership-contract). [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [tests](../domain/ownership.test.ts).
+
 A node can have one or multiple direct owners.
 
 Trace: DD-004
@@ -142,6 +144,8 @@ Trace: DD-004
 **UID**: RN-014 \
 **Status**: Accepted
 
+**Implementation:** Pending for the [human-approved RF-015 bounded contract](../docs/domain/policies.md#bounded-ownership-contract). [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [tests](../domain/ownership.test.ts).
+
 Owners have authority over their node and its descendants.
 
 Trace: DD-004
@@ -150,6 +154,8 @@ Trace: DD-004
 
 **UID**: RN-015 \
 **Status**: Accepted
+
+**Implementation:** Pending for the [human-approved RF-015 bounded contract](../docs/domain/policies.md#bounded-ownership-contract). [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [tests](../domain/ownership.test.ts).
 
 Authority does not propagate upward or to siblings outside the owned subtree.
 
@@ -239,6 +245,8 @@ Trace: DD-002, DD-006
 
 **UID**: RN-024 \
 **Status**: Accepted
+
+**Implementation:** Pending for the [human-approved RF-015 bounded contract](../docs/domain/policies.md#bounded-ownership-contract). [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [tests](../domain/ownership.test.ts).
 
 Direct and inherited owners have equal local configuration authority.
 

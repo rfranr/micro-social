@@ -1,11 +1,21 @@
-# RF-015 functional review — awaiting human approval
+# RF-015 functional review — approved bounded continuation
 
 ## Baseline and authority
 
 - Branch: `feature/hierarchical-ownership`, created from latest fetched `origin/main`, `980bb5d`.
 - Methodology: beyond-codegen-framework v0.3, commit `f79f253b8f1804ff051c8698409542d38dc01ec0`; reviewed locally at that exact commit. No framework changes.
 - Sources: [DD-004](../decisions/004-contextual-ownership.md), [RF-015](../requirements/functional.md#rf-015), [RN-013–015](../requirements/business-rules.md#rn-013), [RN-024](../requirements/business-rules.md#rn-024), [OQ-007](../discovery/open-questions.md), existing [ownership equations](domain/policies.md#ownership--accepted-dd-004) and [governance cardinalities](domain/relationships.md).
-- This document proposes a bounded contract, not approved semantics or implementation evidence. No ownership implementation has begun.
+- The proposals below are the historical review submitted in commit `49e5c27`. The human approved bounded continuation with the clarifications in the next section. Proposals inconsistent with those clarifications are superseded; approval itself is not implementation evidence.
+
+## Human-approved continuation
+
+Both human and automated actors may be explicit owners. Reuse `EventProvenance` identity and kind: ownership identity is the **pair `(kind, actorId)`**, not actorId alone. Identical IDs of different kinds never confer authority on each other. Supply direct ownership explicitly as snapshot data; creator provenance assigns nothing. No owner-management operations.
+
+Reuse the existing governance hierarchy. Effective authority is the union of direct ownership on the root-to-target path, without upward or sibling propagation. Direct and inherited owners have equal local configuration authority subject to existing capability constraints. Approve an owner-aware capability edit: reject non-owners or missing targets with plain `Error`, preserving the entire input; preserve the lower-level capability transformation.
+
+Nonempty direct-owner sets, otherwise valid finite single-parent hierarchies, readonly use and capability-edit admissibility remain explicitly documented, unverified caller obligations. The approved bounded inspection/membership and missing-target semantics below apply, with composite actor identity replacing the proposed shared actor-ID namespace. Ownership management, transfers, removal, authentication and application-wide authorization remain excluded. OQ-005 and remaining OQ-007 questions stay open. Negative acceptance must exercise actor-kind collisions, creator-without-ownership, upward and sibling attempts against actual implementation.
+
+See the [approved domain contract](domain/policies.md#bounded-ownership-contract) and [ownership specifications](../specification/ownership.feature).
 
 ## Already accepted
 
@@ -19,7 +29,7 @@ Existing identity conventions include opaque `UserId` in [subscriptions](../doma
 
 The existing capability edit is an actor-free transformation whose callers establish eligibility. Preserve its behavior and signature. A proposed owner-aware operation can reuse it rather than changing existing callers or adding an access-control framework.
 
-## Approval requested
+## Historical approval request (superseded where clarified above)
 
 1. **Owner subjects:** may owners be opaque actor IDs, reusing `EventProvenance['actorId']`, shared across human and automated actors, with no kind discriminator, registry or identity validation? This proposes a shared identity namespace, not identity inferred from provenance. Alternatively, should this iteration restrict ownership to existing `UserId` identities?
 2. **Ownership input, not management:** may direct-owner sets be explicitly supplied as snapshot data, with read-only direct/effective ownership inspection and an owner-aware local capability-selection operation? Exclude add-owner, transfer, removal and initialization operations. Supplying data establishes no public owner-assignment privilege.
@@ -31,7 +41,7 @@ These proposals do not define ownership addition, transfer, removal, last-owner 
 
 ## Proposed acceptance and traceability plan
 
-After approval, update authoritative functional contracts and record the human decision, then develop Gherkin and YAML + CEL alongside TypeScript modeling. Derive executable acceptance tests before implementation, reusing existing tooling. Extend StrictDoc with DD-004 and ownership sources; add navigable links in both directions across requirements, rules, contracts, specifications, model, tests and evidence. No new dependencies, tooling or architectural layers.
+Following the recorded approval, update authoritative functional contracts, then develop Gherkin and YAML + CEL alongside TypeScript modeling. Derive executable acceptance tests before implementation, reusing existing tooling. Extend StrictDoc with DD-004 and ownership sources; add navigable links in both directions across requirements, rules, contracts, specifications, model, tests and evidence. No new dependencies, tooling or architectural layers.
 
 | Coverage | Proposed executable evidence |
 | --- | --- |

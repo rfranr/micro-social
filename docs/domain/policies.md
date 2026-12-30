@@ -148,7 +148,23 @@ A(n) = O(n) ∪ A(parent(n))
 
 Effective owners have equivalent authority over local configuration. Authority follows descendants, not ancestors or sibling nodes. A superior owner can impose a restriction on a superior node rather than relying on local precedence. Creation, ownership and reputation are separate.
 
-Exact privileges, transfers, delegation and dispute resolution remain open.
+Privileges beyond the bounded local capability edit, transfers, delegation and dispute resolution remain open.
+
+### Bounded ownership contract
+
+Human-approved [RF-015](../../requirements/functional.md#rf-015), [RN-013–015](../../requirements/business-rules.md#rn-013), [RN-024](../../requirements/business-rules.md#rn-024) and [DD-004](../../decisions/004-contextual-ownership.md); [approval record](../hierarchical-ownership-review.md#human-approved-continuation). [Model](../../domain/ownership.ts), [Gherkin](../../specification/ownership.feature), [YAML + CEL](../../specification/ownership.yaml), [acceptance tests](../../domain/ownership.test.ts), [evidence](../../specification/README.md#ownership-implementation-and-conformance-evidence).
+
+**State:** reuse `CapabilitySnapshot` as `hierarchy`, with the existing `NodeId`, parent links and configured sets; `directOwners` maps those same node IDs to explicitly supplied owner collections. Do not duplicate parent links or derive them from community/event/space projections. `Owner` reuses `EventProvenance` identity/kind structurally: identity is exactly `(kind, actorId)`. Human and automated actors can own nodes; equal IDs across kinds are distinct. Collections have set semantics by that pair, not object identity or concatenated strings. Duplicate representations of the same pair add no authority. No owner record is inferred from provenance, subscriptions or participation.
+
+**Caller obligations:** otherwise valid finite single-parent hierarchy (one root when nonempty, existing parents, acyclicity and configured sets), explicit nonempty direct-owner collections for every node, valid actor kinds, readonly snapshot use and existing capability-edit admissibility. These are unverified obligations with no implemented or verified production guarantor. No full-snapshot validation or behavior for ownerless/malformed snapshots is claimed. Empty hierarchy inspection/edit is a missing-target case. Identity strings remain opaque, including empty strings. No owner registry or new actor-kind model.
+
+**Operations and enforced guarantees:**
+
+- `inspectOwnership(snapshot, node)` returns direct owners `O(node)` and effective owners `A(node)`, with composite set semantics and no snapshot mutation. `hasLocalConfigurationAuthority(snapshot, node, actor)` returns exact membership in `A(node)`, including `false` for absent actors on existing nodes. Both throw plain `Error` for a nonexistent node, preserving all input state. Root authority is only its own direct set. No upward/sibling authority is included.
+- `changeOwnedLocalCapabilitySelection(before, node, actor, selection)` checks requested-node existence and effective ownership, throwing plain `Error` for a missing node or non-owner before any changes. On success it reuses `changeLocalCapabilitySelection` with the same admissibility obligations; only the target's configured set changes to a copy of the selection. Direct/inherited owners have identical authority, with no precedence. Preserve hierarchy shape, all other configurations, all ownership, creator provenance, supplied unrelated snapshot fields, all input snapshots and the request. Rejection preserves the entire input state and request. Inspection is read-only. Runtime freezing and arbitrary caller mutation are not promised.
+- Effective capabilities still use the existing intersection along the ancestor path; ownership never bypasses an ancestor restriction. Root catalog edits and newly selecting unavailable capabilities retain OQ-005 exclusions. The actor-free lower-level transformation stays unchanged and is not an ownership-enforcing boundary. Only the new operation enforces ownership; no authentication or application-wide authorization is claimed.
+
+No initialization, assignment/addition, removal, transfer, last-owner, ownership-management permissions, hierarchy mutation, concurrency, storage, access policy, RBAC or other privilege is introduced. Existing creation operations remain unchanged and establish no ownership. OQ-005 and remaining OQ-007 questions stay open.
 
 ## Visibility and access — accepted feature direction (DD-007)
 

@@ -161,11 +161,13 @@ Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/pol
 **UID**: RF-015 \
 **Status**: Accepted
 
-**Implementation:** Pending. [Functional review and proposed bounded contract](../docs/hierarchical-ownership-review.md) await human approval of unresolved ownership semantics; no ownership implementation or acceptance evidence is claimed.
+**Implementation:** Pending. The [bounded contract is human-approved](../docs/hierarchical-ownership-review.md#human-approved-continuation); implementation and conformance evidence are not yet established.
 
 Nodes can have multiple owners with inherited authority.
 
-Trace: DD-004
+**Human-approved bounded clarification:** direct ownership is explicit snapshot data; identity is `(kind, actorId)` reusing existing human/automated actor identity and kind. Effective authority is the union of direct ownership on the existing root-to-target governance path; no upward or sibling propagation. Direct and inherited owners have equal local configuration authority subject to existing capability constraints. An owner-aware capability edit rejects non-owners or missing targets with plain `Error`, preserving the entire input state; the actor-free capability transformation is preserved. Creator provenance never assigns ownership. Nonempty direct-owner sets, otherwise valid hierarchies and capability-edit admissibility remain documented, unverified caller obligations. No owner management, transfer, removal, authentication or application-wide authorization. OQ-005 and remaining OQ-007 questions stay open.
+
+Trace: DD-004, RN-013–015, RN-024. [Contracts](../docs/domain/policies.md#bounded-ownership-contract), [Gherkin](../specification/ownership.feature), [YAML + CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [acceptance tests](../domain/ownership.test.ts).
 
 ## RF-016
 
