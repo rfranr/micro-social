@@ -6,10 +6,10 @@ import type { EventProvenance } from './events.ts';
 import { createSocialSpace as create, openSocialSpace as open } from './social-spaces.ts';
 import type { SocialSpaceSnapshot } from './social-spaces.ts';
 
+// @relation(RF-013, scope=range_start)
 // @relation(RF-011, scope=range_start)
 // @relation(RN-006, scope=range_start)
 // @relation(RF-012, scope=range_start)
-// @relation(RF-013, scope=range_start)
 // @relation(RN-004, scope=range_start)
 // @relation(RN-005, scope=range_start)
 // @relation(RN-007, scope=range_start)
@@ -189,13 +189,13 @@ test('Early opening accepts safe-integer temporal boundaries only before event s
     Number.MIN_SAFE_INTEGER);
   let events = incorporateEvent({ communities: before.communities, events: new Map() }, 'max', 'indie', '',
     { actorId: '', kind: 'user' });
-  events = scheduleEvent(events, 'max', { start: Number.MAX_SAFE_INTEGER, end: Number.MAX_SAFE_INTEGER },
-    Number.MAX_SAFE_INTEGER - 1);
+  events = scheduleEvent(events, 'max', { start: Number.MAX_SAFE_INTEGER - 1, end: Number.MAX_SAFE_INTEGER },
+    Number.MAX_SAFE_INTEGER - 2);
   const maxSnapshot = { ...events, spaces: new Map([["max-space", {
     eventId: 'max', provenance: { actorId: '', kind: 'user' },
   }]]) };
-  assert.equal(open(maxSnapshot, 'max-space', Number.MAX_SAFE_INTEGER - 1).spaces.get('max-space')!.openedAt,
-    Number.MAX_SAFE_INTEGER - 1);
+  assert.equal(open(maxSnapshot, 'max-space', Number.MAX_SAFE_INTEGER - 2).spaces.get('max-space')!.openedAt,
+    Number.MAX_SAFE_INTEGER - 2);
 });
 
 test('Reject missing, unscheduled, already opened and temporally invalid openings unchanged', () => {
@@ -220,6 +220,6 @@ test('Reject missing, unscheduled, already opened and temporally invalid opening
 // @relation(RN-005, scope=range_end)
 // @relation(RN-004, scope=range_end)
 // @relation(RF-012, scope=range_end)
-// @relation(RF-013, scope=range_end)
 // @relation(RN-006, scope=range_end)
 // @relation(RF-011, scope=range_end)
+// @relation(RF-013, scope=range_end)
