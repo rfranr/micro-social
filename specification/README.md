@@ -390,9 +390,9 @@ Gherkin is syntax-checked and manually derived into executable Node tests, not s
 
 ## Independent-social-spaces assessment
 
-**Status:** Existing RF-012 behavior supplies multiplicity and creation-time non-interference; full RF-011 completion is not claimed while [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces) awaits human approval of sufficient independence. Branch `feature/independent-social-spaces` starts from latest fetched main `4c5c51a` (PR #7, RF-012 implementation). This assessment reuses the [RF-012 review and conformance evidence](#social-space-creation-functional-review), rather than duplicating its analysis or changing its approved contract. No implementation insufficiency has been found for the proposed bounded interpretation.
+**Status:** The human approved [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces): bounded independence means distinct space identities even with the same event/creator, retention of each association/provenance, and preservation of all existing state during creation. Extended acceptance verification follows below; runtime behavior is reused unchanged. Branch `feature/independent-social-spaces` starts from latest fetched main `4c5c51a` (PR #7, RF-012 implementation). This assessment reuses the [RF-012 review and conformance evidence](#social-space-creation-functional-review), rather than duplicating its analysis or changing its approved contract. No implementation insufficiency has been found for the proposed bounded interpretation.
 
-### Existing support and evidence
+### Initial assessment — existing support and evidence
 
 [RF-011](../requirements/functional.md#rf-011), [RN-006](../requirements/business-rules.md#rn-006), [DD-002](../decisions/002-social-space.md) and the [accepted relationships](../docs/domain/relationships.md) allow multiple spaces on an event. DD-002's festival example establishes distinct groupings, not the complete observable meaning of independence. [DD-003](../decisions/003-capability-composition.md) and RN-011 separately address sibling capability selections; they do not require integrating capability state into this slice. No capability, participation, ownership, lifecycle or storage behavior is inferred here.
 
@@ -407,7 +407,7 @@ Gherkin is syntax-checked and manually derived into executable Node tests, not s
 
 Independence is not disconnection: spaces still share their event reference. The current model has no edit/delete/open/join operation or full governance state. Existing event incorporation/scheduling APIs return `EventSnapshot`, not a composed social-space operation contract; this assessment does not assert preservation of spaces through arbitrary other APIs. Readonly input obligations remain in force; runtime deep copies/freezing and isolation against arbitrary caller mutation are not promised.
 
-### Proposed continuation — awaiting approval
+### Initial proposed continuation — historical, superseded by approval
 
 OQ-016 asks whether distinct identity, per-space event reference/provenance and creation-time preservation of all existing state are sufficient for this iteration. This boundary follows already-approved RF-012 outcomes but must not silently become the complete interpretation of RF-011.
 
@@ -415,7 +415,20 @@ After approval, extend the **existing** social-space Gherkin/tests with explicit
 
 Add bounded RF-011/RN-006 source ranges to the reused model/DSL/tests and validator coverage once the acceptance boundary is agreed, with direct requirement links and native StrictDoc backlinks. Existing IDE/source traceability is preserved unchanged in this review. Modify runtime code only if those approved tests expose an insufficiency. No new dependency, tooling, framework or framework-repository change is needed.
 
-**Pause:** no new RF-011 normative scenario, constraint, acceptance criterion or runtime behavior is introduced pending approval. RF-011 metadata records partial existing support, not completion. RN-006 metadata records only evidenced multiplicity under existing creation preconditions. Duplicate-identity outcomes and all excluded behaviors remain outside this iteration; no open question is closed.
+The initial pause is superseded only by explicit approval of OQ-016. Duplicate-identity outcomes and all excluded behaviors remain outside this iteration; unrelated open questions remain open.
+
+### Approved contract and acceptance derivation
+
+[DD-002](../decisions/002-social-space.md#bounded-rf-011-clarification), [RF-011](../requirements/functional.md#rf-011) and the existing [creation contract](../docs/domain/policies.md#social-space-creation-contract) now record the approved bounded definition. Reuse the TypeScript model and `createSocialSpace` without changing executable implementation code. Extend the existing Gherkin and YAML/CEL source annotations to RF-011/RN-006, plus model/test ranges and validator trace checks. YAML documents how the unchanged `create` expression captures independence; neither an extra operation nor a redundant second CEL expression is needed.
+
+| Approved behavior | Derived executable acceptance coverage |
+| --- | --- |
+| Same event and identical complete creator provenance do not merge spaces | Three sequential fresh IDs for each creator kind, exact map entries, every earlier snapshot unchanged |
+| Each space retains its own association and provenance | Target and other event spaces; same/different creator IDs and kinds, preserving every prior record |
+| Every creation preserves all modeled state | 32 deterministic sequence configurations, four creations each (one other-event seed and three target-event spaces); full input/event/community/prior-space frames captured before every call |
+| CEL checks actual results independently | Evaluate all 128 sequence transitions with existing `create`; add focused positive/negative fixtures for equal provenance, longer sequences, coalescing, wrong association and overwritten provenance |
+
+Gherkin remains manually derived into executable tests, not step-bound. Valid state, fresh identity, existing event and external eligibility remain preconditions. This bounded verification claims no independence of participation, capabilities, ownership or lifecycle, nor new validation, authorization, opening, storage, concurrency or arbitrary-caller-mutation behavior. Readonly callers must not mutate returned snapshots. No new dependency, tooling, framework or framework-repository change is introduced.
 
 ### Assessment verification evidence
 

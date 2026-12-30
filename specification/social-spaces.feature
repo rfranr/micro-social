@@ -1,4 +1,6 @@
 Feature: Bounded social-space creation with identifiable provenance
+  # @relation(RF-011, scope=range_start)
+  # @relation(RN-006, scope=range_start)
   # @relation(RF-012, scope=range_start)
   # @relation(RN-004, scope=range_start)
   # @relation(RN-005, scope=range_start)
@@ -29,8 +31,26 @@ Feature: Bounded social-space creation with identifiable provenance
     Then exactly the requested space is added with its creator provenance
     And every existing space and complete event and community record is preserved
     And all input snapshots are unchanged
+
+  Scenario: Spaces sharing an event and creator retain distinct identities
+    Given an existing event concert and an eligible creator
+    And three fresh space identities first, second and third
+    When that creator creates all three spaces associated with concert
+    Then all three identities coexist even with identical creator provenance
+    And each identity retains concert and the exact requested creator provenance
+    And every earlier space, event, community and input snapshot is preserved
+
+  Scenario: Creating spaces preserves associations and provenance across events
+    Given existing events concert and screening including a scheduled event
+    And existing spaces on both events with their own creator provenance
+    When an eligible different creator creates a fresh space on concert
+    Then the new space retains concert and its requested creator provenance
+    And all earlier spaces retain their identities, event associations and creator provenance
+    And all events, communities and input snapshots are preserved
   # @relation(DD-002, scope=range_end)
   # @relation(RN-007, scope=range_end)
   # @relation(RN-005, scope=range_end)
   # @relation(RN-004, scope=range_end)
   # @relation(RF-012, scope=range_end)
+  # @relation(RN-006, scope=range_end)
+  # @relation(RF-011, scope=range_end)

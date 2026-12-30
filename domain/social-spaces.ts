@@ -1,5 +1,7 @@
 import type { EventId, EventProvenance, EventSnapshot } from './events';
 
+// @relation(RF-011, scope=range_start)
+// @relation(RN-006, scope=range_start)
 // @relation(RF-012, scope=range_start)
 // @relation(RN-004, scope=range_start)
 // @relation(RN-005, scope=range_start)
@@ -14,7 +16,7 @@ export interface SocialSpace {
   readonly provenance: EventProvenance;
 }
 
-/** Space identity is the key; there is no one-space-per-event restriction. */
+/** Distinct space IDs remain distinct even with the same event and creator. */
 export interface SocialSpaceSnapshot extends EventSnapshot {
   readonly spaces: ReadonlyMap<SocialSpaceId, SocialSpace>;
 }
@@ -43,3 +45,5 @@ export function createSocialSpace(
 // @relation(RN-005, scope=range_end)
 // @relation(RN-004, scope=range_end)
 // @relation(RF-012, scope=range_end)
+// @relation(RN-006, scope=range_end)
+// @relation(RF-011, scope=range_end)

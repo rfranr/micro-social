@@ -14,6 +14,10 @@ Separate the external occurrence (Event) from the temporary virtual context (Soc
 
 The human explicitly approved all three [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics) points: fresh caller-supplied space identity, existing event identity and explicit creator provenance; reuse of existing actor identity/kind (`user` for humans including organizers, `automated-agent` for automatic/platform actors); and valid state, freshness, existing event and external eligibility as preconditions. Organizer is a role, not an actor kind. Space creator provenance is independent of event provenance and confers neither ownership nor authority. Preserve all prior spaces, events and communities; impose no one-space-per-event restriction. Duplicate identity handling, authorization, ownership, participation, opening, automatic triggers and lifecycle semantics remain outside this iteration. RF-011/RF-013 remain separate.
 
+### Bounded RF-011 clarification
+
+The human explicitly approved [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces): spaces retain distinct identities even when sharing an event and creator; each retains its own event association and creator provenance; creating another space preserves all existing state. This is independence of the existing bounded records under creation. Independence of participation, capabilities, ownership and lifecycle remains subject to future functional iterations. Existing creation preconditions and excluded validation/authorization/storage behavior are unchanged. Reuse RF-012's model and operation; no new runtime behavior is required by this clarification.
+
 ## Alternatives
 One-to-one event/chat model; multiple spaces; event decomposition. Multiple spaces are accepted; event hierarchy is not adopted.
 

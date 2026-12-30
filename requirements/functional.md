@@ -111,9 +111,11 @@ Trace: DD-002
 **UID**: RF-011 \
 **Status**: Accepted
 
-**Implementation:** Partial existing support: RF-012's [model/operation](../domain/social-spaces.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts) already support multiple distinct spaces per event and preservation of prior records during creation. Full RF-011 completion is not claimed pending human approval of sufficient “independence” in [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). See the [assessment, evidence and proposed continuation](../specification/README.md#independent-social-spaces-assessment). No runtime change is currently justified.
+**Implementation:** Approved bounded independence is modeled using the existing [model/operation](../domain/social-spaces.ts), [creation contract](../docs/domain/policies.md#social-space-creation-contract), [Gherkin](../specification/social-spaces.feature) and [CEL](../specification/social-spaces.yaml); extended acceptance verification is pending. See [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces) and the [existing assessment/evidence](../specification/README.md#independent-social-spaces-assessment). No runtime change is currently justified.
 
 One event can support multiple independent social spaces.
+
+**Human-approved bounded clarification:** social spaces have distinct identities even when sharing the same event and creator. Each retains its own event association and creator provenance. Creating another space preserves all existing modeled state and input snapshots, under the existing valid-state, fresh-identity, existing-event and external-eligibility preconditions. Independence of participation, capabilities, ownership and lifecycle remains subject to future functional iterations. No new runtime operation, validation, authorization, opening or storage behavior is implied. See [DD-002](../decisions/002-social-space.md#bounded-rf-011-clarification).
 
 Trace: DD-002
 
