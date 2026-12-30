@@ -48,7 +48,6 @@ def validate_scenarios(feature_path, test_path, minimum_steps=None):
 class SpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
-        env = Environment()
         program = compile_cel(document["reject"])
         for operation in ["inspect", "change"]:
             before = [dict(id="", parent=None, configured=[])]
@@ -58,18 +57,12 @@ class SpecificationTests(unittest.TestCase):
                 self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
 
     def test_gherkin_syntax(self):
-        feature = Parser().parse((HERE / "capabilities.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+        scenarios = validate_scenarios(HERE / "capabilities.feature", HERE.parent / "domain" / "capabilities.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 3)
-        self.assertTrue(all(len(scenario["steps"]) >= 5 for scenario in scenarios))
-        tests = (HERE.parent / "domain" / "capabilities.test.ts").read_text()
-        for scenario in scenarios:
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_yaml_and_cel_postconditions(self):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
         self.assertEqual(set(document), {"constraint", "reject"})
-        env = Environment()
         program = compile_cel(document["constraint"])
         cases = [
             ("suspend", ["chat", "map"], ["chat"], ["chat"], True),
@@ -93,10 +86,8 @@ class SpecificationTests(unittest.TestCase):
         # @relation(DD-003)
         # Reuse the unchanged CEL source as an independent postcondition oracle.
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
-        env = Environment()
         program = compile_cel(document["constraint"])
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        actual = run_node(r"""
 import { inspectCapabilityComposition as inspect,
          changeLocalCapabilitySelection as change } from './domain/capabilities.ts';
 const both = ['chat', 'map'];
@@ -131,10 +122,7 @@ for (const community of selections) for (const event of selections)
     }
   }
 console.log(JSON.stringify({ transitions, states }));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        actual = json.loads(result.stdout)
+""")
         self.assertEqual(actual["transitions"], 452)
         self.assertEqual(len(actual["states"]), 708)
         for number, state in enumerate(actual["states"]):
@@ -207,18 +195,12 @@ class CommunitySpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "communities.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"create", "inspect", "reject"})
-        env = Environment()
         return {name: compile_cel(source)
                 for name, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "communities.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "communities.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "communities.feature", HERE.parent / "domain" / "communities.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 4)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_cel_positive_and_negative_postconditions(self):
         programs = self.programs()
@@ -256,8 +238,7 @@ class CommunitySpecificationTests(unittest.TestCase):
 
     def test_implementation_results_against_cel(self):
         programs = self.programs()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        actual = run_node(r"""
 import { createCommunity as create, inspectCommunity as inspect } from './domain/communities.ts';
 const themes = ['indie music', 'film discussion', 'jazz'];
 const entries = snapshot => [...snapshot].map(([id, community]) => ({ id, theme: community.theme }));
@@ -286,10 +267,7 @@ for (let size = 0; size <= 4; size++) for (const existingTheme of themes)
     }
   }
 console.log(JSON.stringify({ creations, inspections }));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        actual = json.loads(result.stdout)
+""")
         self.assertEqual(len(actual["creations"]), 45)
         self.assertEqual(len(actual["inspections"]), 270)
         for operation, states in (("create", actual["creations"]),
@@ -321,18 +299,12 @@ class SubscriptionSpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "subscriptions.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"subscribe", "inspect", "reject"})
-        env = Environment()
         return {name: compile_cel(source)
                 for name, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "subscriptions.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "subscriptions.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "subscriptions.feature", HERE.parent / "domain" / "subscriptions.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 4)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_cel_positive_and_negative_postconditions(self):
         programs = self.programs()
@@ -380,8 +352,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
 
     def test_implementation_results_against_cel(self):
         programs = self.programs()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        actual = run_node(r"""
 import { createCommunity } from './domain/communities.ts';
 import { subscribeToCommunity as subscribe, inspectSubscription as inspect } from './domain/subscriptions.ts';
 const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'music');
@@ -412,10 +383,7 @@ for (let mask = 0; mask < 16; mask++) for (const requested of pairs) {
   }
 }
 console.log(JSON.stringify({subscriptions, inspections}));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        actual = json.loads(result.stdout)
+""")
         self.assertEqual(len(actual["subscriptions"]), 128)
         self.assertEqual(len(actual["inspections"]), 512)
         for operation, states in (("subscribe", actual["subscriptions"]),
@@ -428,7 +396,6 @@ console.log(JSON.stringify({subscriptions, inspections}));
 class EventSpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "events.yaml").read_text())
-        env = Environment()
         program = compile_cel(document["constraints"]["reject"])
         for identity, community in [("", "c"), ("fresh", "missing"), ("", "missing")]:
             state = dict(error="Error", requested=dict(id=identity, communityId=community),
@@ -444,17 +411,11 @@ class EventSpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "events.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"incorporate", "reject"})
-        env = Environment()
         return compile_cel(document["constraints"]["incorporate"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "events.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "events.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "events.feature", HERE.parent / "domain" / "events.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 4)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_cel_positive_and_negative_postconditions(self):
         program = self.program()
@@ -500,8 +461,7 @@ class EventSpecificationTests(unittest.TestCase):
 
     def test_implementation_results_against_cel(self):
         program = self.program()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import { createCommunity } from './domain/communities.ts';
 import { incorporateEvent } from './domain/events.ts';
 const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'music');
@@ -529,10 +489,7 @@ for (let size = 0; size <= 4; size++) for (const communityId of ['indie', 'cinem
         before: prior.events, after: actual.events, requested});
     }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 120)
         for number, state in enumerate(states):
             with self.subTest(case=number):
@@ -545,24 +502,16 @@ class SchedulingSpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "scheduling.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"schedule", "reject"})
-        env = Environment()
         return compile_cel(document["constraints"]["schedule"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "scheduling.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "scheduling.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "scheduling.feature", HERE.parent / "domain" / "scheduling.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 4)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_actual_rejections_against_cel(self):
         expression = yaml.safe_load((HERE / "scheduling.yaml").read_text())["constraints"]["reject"]
-        env = Environment()
         program = compile_cel(expression)
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import assert from 'node:assert/strict';
 import { scheduleEvent } from './domain/events.ts';
 const before = {communities: new Map([['c', {theme: 'opaque'}]]), events: new Map([
@@ -589,9 +538,7 @@ for (const [id,start,end,reference] of cases) {
     communities_before:prior.communities,communities_after:actual.communities});
 }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 15)
         for state in states:
             self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
@@ -659,8 +606,7 @@ console.log(JSON.stringify(states));
     def test_implementation_results_against_cel(self):
         program = self.program()
         incorporation = EventSpecificationTests().program()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import assert from 'node:assert/strict';
 import { createCommunity } from './domain/communities.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
@@ -701,10 +647,7 @@ for (const kind of ['user', 'automated-agent'])
         communities_before: prior.communities, communities_after: actual.communities});
     }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states["schedule"]), 40)
         self.assertEqual(len(states["incorporate"]), 20)
         for operation, oracle in [("schedule", program), ("incorporate", incorporation)]:
@@ -716,7 +659,6 @@ console.log(JSON.stringify(states));
 class SocialSpaceSpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
-        env = Environment()
         program = compile_cel(document["constraints"]["reject"])
         for identity, event in [("", "e"), ("fresh", "missing"), ("", "missing")]:
             state = dict(error="Error", requested=dict(id=identity, eventId=event),
@@ -739,17 +681,11 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"create", "reject", "open", "rejectOpen"})
-        env = Environment()
         return compile_cel(document["constraints"]["create"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "social-spaces.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "social-spaces.feature", HERE.parent / "domain" / "social-spaces.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 9)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_cel_positive_and_negative_postconditions(self):
         program = self.program()
@@ -818,7 +754,6 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     # @relation(RF-013)
     def test_opening_cel_boundaries_and_negative_postconditions(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
-        env = Environment()
         success = compile_cel(document["constraints"]["open"])
         rejection = compile_cel(document["constraints"]["rejectOpen"])
         base = dict(
@@ -860,8 +795,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
 
     def test_implementation_results_against_cel(self):
         program = self.program()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import assert from 'node:assert/strict';
 import { createCommunity } from './domain/communities.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
@@ -896,10 +830,7 @@ for (let size = 0; size <= 4; size++) for (const scheduled of [false, true])
         communities_before: prior.communities, communities_after: actual.communities});
     }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 160)
         for number, state in enumerate(states):
             with self.subTest(case=number):
@@ -909,11 +840,9 @@ console.log(JSON.stringify(states));
     # @relation(RF-013)
     def test_actual_opening_successes_and_rejections_against_cel(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
-        env = Environment()
         success = compile_cel(document["constraints"]["open"])
         rejection = compile_cel(document["constraints"]["rejectOpen"])
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import assert from 'node:assert/strict';
 import { createCommunity } from './domain/communities.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
@@ -955,9 +884,7 @@ for (const [id,openedAt] of requests) {
     communities_before:before.communities,communities_after:after.communities});
 }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 10)
         for state in states:
             with self.subTest(state=state):
@@ -1008,8 +935,7 @@ console.log(JSON.stringify(states));
     # @relation(RN-006)
     def test_independent_sequence_results_against_cel(self):
         program = self.program()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import assert from 'node:assert/strict';
 import { createCommunity } from './domain/communities.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
@@ -1057,10 +983,7 @@ for (const scheduled of [false, true]) for (const eventId of ['concert', 'screen
         {eventId: requested.eventId, provenance: requested.provenance});
     }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
-        )
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 128)
         for number, state in enumerate(states):
             with self.subTest(case=number):
@@ -1075,14 +998,10 @@ class EventInterestSpecificationTests(unittest.TestCase):
     # @relation(RN-022)
     # @relation(DD-006)
     def test_scenarios_and_actual_implementation_against_cel(self):
-        feature = Parser().parse((HERE / "event-interest.feature").read_text())
-        tests = (HERE.parent / "domain/event-interest.test.ts").read_text()
-        for child in feature["feature"]["children"]:
-            self.assertIn(f"test('{child['scenario']['name']}'", tests)
-        env = Environment()
+        validate_scenarios(HERE / "event-interest.feature", HERE.parent / "domain" / "event-interest.test.ts")
         document = yaml.safe_load((HERE / "event-interest.yaml").read_text())
         programs = {key: compile_cel(value) for key, value in document["constraints"].items()}
-        result = subprocess.run(["node", "--input-type=module", "--eval", r'''
+        states = run_node(r"""
 import { expressEventInterest as add, inspectEventInterest as inspect } from './domain/event-interest.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
 import { createCommunity } from './domain/communities.ts';
@@ -1113,9 +1032,7 @@ for (const ids of [['a','b'], ['', '__proto__']]) {
   }
 }
 console.log(JSON.stringify(states));
-'''], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 320)
         self.assertEqual(sum(s["kind"] == "reject" for s in states), 64)
         for state in states:
@@ -1142,17 +1059,15 @@ class OwnershipSpecificationTests(unittest.TestCase):
     # @relation(RN-024)
     # @relation(DD-004)
     def test_scenarios_and_actual_implementation_against_cel(self):
-        feature = Parser().parse((HERE / "ownership.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+        scenarios = validate_scenarios(HERE / "ownership.feature", HERE.parent / "domain" / "ownership.test.ts")
         self.assertEqual(len(scenarios), 7)
         tests = (HERE.parent / "domain/ownership.test.ts").read_text()
         for scenario in scenarios:
             self.assertIn(f"test('{scenario['name']}'", tests)
         document = yaml.safe_load((HERE / "ownership.yaml").read_text())
-        env = Environment()
         programs = {key: compile_cel(value)
                     for key, value in document["constraints"].items()}
-        result = subprocess.run(["node", "--input-type=module", "--eval", r'''
+        states = run_node(r"""
 import {inspectOwnership, hasLocalConfigurationAuthority,
   changeOwnedLocalCapabilitySelection} from './domain/ownership.ts';
 const user = actorId => ({kind:'user', actorId});
@@ -1209,9 +1124,7 @@ for (const owners of [
   }
 }
 console.log(JSON.stringify(states));
-'''], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 1680)
         counts = {key: 0 for key in programs}
         samples = {}
@@ -1259,23 +1172,16 @@ class RestrictedAccessSpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "restricted-access.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"eligibility", "transition", "reject"})
-        env = Environment()
         return {key: compile_cel(source)
                 for key, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
-        feature = Parser().parse((HERE / "restricted-access.feature").read_text())
-        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        tests = (HERE.parent / "domain" / "restricted-access.test.ts").read_text()
+        scenarios = validate_scenarios(HERE / "restricted-access.feature", HERE.parent / "domain" / "restricted-access.test.ts", minimum_steps=5)
         self.assertEqual(len(scenarios), 4)
-        for scenario in scenarios:
-            self.assertGreaterEqual(len(scenario["steps"]), 5)
-            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_actual_implementation_against_independent_cel_oracle(self):
         programs = self.programs()
-        result = subprocess.run(
-            ["node", "--input-type=module", "--eval", r"""
+        states = run_node(r"""
 import {issueInvitation as issue, acceptInvitation as accept,
   revokeInvitation as revoke, inspectAccessEligibility as inspect} from './domain/restricted-access.ts';
 const human = actorId => ({kind: 'user', actorId});
@@ -1318,9 +1224,7 @@ for (const policy of [undefined, 'open', 'invitation-only'])
     before: original, after: encode(after), input: encode(before)});
  }
 console.log(JSON.stringify(states));
-"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        states = json.loads(result.stdout)
+""")
         self.assertEqual(len(states), 2160)
         counts = {key: 0 for key in programs}
         samples = {}
