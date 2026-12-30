@@ -75,9 +75,13 @@ Trace: DD-002, DD-003, DD-006, DD-007, RN-016–018, RN-022
 **UID**: RF-007 \
 **Status**: Accepted
 
-Completed events are removed; exact timing is open.
+**Implementation:** Implemented and verified for explicit caller-invoked removal of an existing scheduled event at/after its end, rejecting missing, unscheduled, invalid-time, early and still-associated events with plain Error and entire-input preservation. Success removes only the target event and its interest relations while retaining all unrelated supplied state. See [contract/evidence](../specification/events.md#completed-event-removal-contract), [code](../domain/event-removal.ts), [tests](../domain/event-removal.test.ts), [Gherkin](../specification/event-removal.feature) and [CEL](../specification/event-removal.yaml). RF-008/RF-016 remain separate; OQ-001 remains open.
 
-Trace: DD-002, OQ-001
+Completed events are removed after their scheduled occurrence ends.
+
+**Human-approved bounded clarification:** removal is an explicit caller-invoked operation. An existing scheduled event is eligible when safe-integer `referenceTime >= schedule.end`. Missing/unscheduled events, invalid reference instants, events not yet ended, and events with any associated social spaces reject with plain `Error` and preserve the entire input. Success removes the event and its RF-005/RN-023 event-interest relations while preserving communities, subscriptions, unrelated events, individual history and all other unrelated state. No cascade, timer, system clock or automatic lifecycle management. RF-008 and RF-016 remain separate iterations; OQ-001 remains open for other lifecycle semantics. See [contract and evidence](../specification/events.md#completed-event-removal-contract).
+
+Trace: DD-002, OQ-001, RN-023
 
 ## RF-008
 

@@ -98,6 +98,24 @@ One existing community is referenced per event in this iteration's projection, n
 
 
 
+## Completed-event removal contract
+
+Source: [RF-007 and approved bounded clarification](../requirements/functional.md#rf-007), [RN-023](../requirements/business-rules.md#rn-023), [OQ-001](../discovery/open-questions.md#oq-001). [Operation](../domain/event-removal.ts), [acceptance tests](../domain/event-removal.test.ts), [Gherkin](event-removal.feature) and [CEL](event-removal.yaml).
+
+`removeCompletedEvent(before, id, referenceTime)` is explicitly invoked by a caller. The target must exist and have an RF-010 schedule; the reference must be a JavaScript safe integer UTC epoch millisecond and satisfy `referenceTime >= schedule.end`. No associated social-space record may reference the event. Missing/unscheduled targets, invalid reference values, early references and associated spaces throw plain `Error` before changing state. Rejections preserve the entire input.
+
+Success removes exactly the event and its associated interest pairs. It preserves communities, subscriptions, unrelated events and schedules, spaces (none may reference the removed event), any additionally supplied individual history and all other unrelated state. Input snapshots remain unchanged. The generic snapshot transformation requires the event-interest and social-space projections so it can remove interests and guard references; unrelated supplied properties are preserved. This is a bounded in-memory operation, not a full state validator. No space cascade, timers, system clock, automatic lifecycle management, persistence or dependency is introduced. RF-008 and RF-016 remain separate iterations; OQ-001 remains open outside this approved ordering/eligibility boundary.
+
+### RF-007 executable conformance evidence
+
+The shared Python/CEL/Node runner invokes `removeCompletedEvent` itself. Each test case supplies only input and expected contract selector; Node captures the complete input before and after, returned snapshot, and actual exception, and CEL evaluates those observations. The older `test_contract_and_scenarios` uses hand-built predicate examples and is synthetic-only; it is not counted as executable conformance. RF-007 is registered as requiring executable evidence, and `npm run test:spec` fails if that evidence has not run successfully.
+
+The actual implementation is checked across **10 cases**: removal at the inclusive end and at maximum safe-integer reference; missing and unscheduled targets; early, fractional, unsafe, NaN and infinite references; and an associated social space. All pass CEL against actual execution. Independent mutations were each detected by executable CEL: omit target deletion, allow early removal, and mutate the original input. The original implementation was restored after each experiment. Existing Node acceptance tests additionally check rejection/input preservation.
+
+The language-independent path is `validation/test_event_removal.py` → `validation/executable.py` → `conformance/event-removal.conformance.ts` → JSON stdout → Python CEL. Typed `conformance/event-removal.cases.ts` is shared by the adapter and `domain/event-removal.test.ts`; no case inputs or expected outcomes are duplicated in Python. `domain/tsconfig.json` typechecks both conformance TypeScript files. Production `domain/` code imports no verification infrastructure. The shared Python runner is **47 lines**, its stdout subprocess helper adds **10 lines**, and its registration-gate test is **9 lines**; the RF-007 typed adapter is **67 lines** and shared typed case definitions are **65 lines**, both under `specification/conformance/`. No JSON file is written.
+
+Limits: only RF-007 uses executable conformance; the operation-specific adapter remains responsible for correctly projecting snapshots into the established CEL state shape. The runner checks that projected input frames, return and exception agree with independently captured top-level observations, but adapter logic itself is not formally verified. Finite cases are not a proof, full-snapshot validator, or assurance about unmodeled properties. JSON serialization cannot represent NaN/Infinity as numbers; the adapter maps them to explicit string sentinels for the CEL invalid-integer boundary while invoking the operation with the actual JavaScript values. OQ-001 remains open outside RF-007's approved boundary.
+
 ## Functional artifacts
 
-[events.feature](events.feature) · [events.yaml](events.yaml)
+[events.feature](events.feature) · [events.yaml](events.yaml) · [event-removal.feature](event-removal.feature) · [event-removal.yaml](event-removal.yaml)
