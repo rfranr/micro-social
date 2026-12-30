@@ -98,9 +98,11 @@ Trace: DD-001
 **UID**: RF-010 \
 **Status**: Accepted
 
-**Implementation:** Pending human approval of temporal semantics; no scheduling implementation or conformance is claimed. See the [functional review and proposed continuation](../specification/README.md#event-scheduling-functional-review) and [OQ-014](../discovery/open-questions.md). Existing RF-004 incorporation behavior and actor provenance remain unchanged.
+**Implementation:** Approved bounded contract modeled; runtime implementation and conformance pending. See [contracts](../docs/domain/policies.md#event-scheduling-contract), [model](../domain/events.ts), [Gherkin](../specification/scheduling.feature), [CEL](../specification/scheduling.yaml), [acceptance tests](../domain/scheduling.test.ts) and [review/evidence](../specification/README.md#event-scheduling-functional-review).
 
 Events can be scheduled in the future.
+
+**Human-approved bounded clarification:** separately schedule an existing unscheduled event using required start and end instants and an explicit reference instant, all JavaScript-safe-integer UTC Unix epoch milliseconds. At scheduling time, start is strictly after reference and end strictly after start. These are call preconditions, not restrictions requiring events to remain in the future as time progresses. Required end times are local to this iteration, not mandatory for all future event types. Preserve event identity, community association, description, original actor provenance, other events, community state and input snapshots. Existing identity, valid instants/interval and external eligibility follow the approved partial-contract convention; invalid-input outcomes remain unspecified. Rescheduling, repeats, cancellation, lifecycle transitions, timers and automatic deletion are outside scope. No domain operation reads the system clock.
 
 Trace: DD-002
 

@@ -269,7 +269,7 @@ At base `9055980`, `npm run verify` **passed**: all **21 Node domain tests**, al
 
 ## Event-scheduling functional review
 
-**Status:** paused for human approval of [OQ-014](../discovery/open-questions.md#oq-014--rf-010-scheduling-semantics). Accepted RF-010 intent does not specify sufficient temporal acceptance criteria. Branch `feature/event-scheduling` starts at latest fetched `origin/main`, `2bf9440` (PR #4, RF-004). Framework v0.2 and existing project conventions apply; no framework files are modified. This review is experiment-local progress, not an adopted contract.
+**Status:** the human explicitly approved the bounded temporal contract with the clarifications in [RF-010](../requirements/functional.md#rf-010); [OQ-014](../discovery/open-questions.md#oq-014--rf-010-scheduling-semantics) is resolved for this iteration. Modeling and tests precede runtime implementation. The initial proposed continuation below is historical; only the approved clarification is normative. Branch `feature/event-scheduling` starts at latest fetched `origin/main`, `2bf9440` (PR #4, RF-004). Framework v0.2 and existing project conventions apply; no framework files are modified. This review is experiment-local progress; the linked requirement and contracts record the approved scope.
 
 ### Functional sources and change impact
 
@@ -287,6 +287,22 @@ After approval, update the authoritative requirement/temporal model and domain c
 Deterministic temporal cases should supply fixed reference instants and exercise the approved future/equality/past and interval boundaries without `Date.now()`, sleeps, ambient local time or elapsed-time assertions. Include both original actor kinds, multiple events/communities, before-snapshot capture and frame checks. Time advancing alone must not trigger background work or mutate state. Exact acceptance criteria await human decisions; no RF-010 test or conformance is claimed at this review stage.
 
 No timers, background jobs, notifications, storage, infrastructure, new dependency or tooling is introduced. No social-space lifecycle, deletion policy, recurring event, time-zone conversion, actor registry or authorization system is selected. No merge is performed.
+
+### Approved modeling and acceptance derivation
+
+The human approved a separate operation on an existing unscheduled event. All instants are JavaScript safe integer UTC epoch milliseconds; `start > reference` and `end > start` apply at scheduling time only. Both interval endpoints are required in this iteration, not for every future event type. Original provenance and all unrelated state are preserved. Invalid inputs remain outside the partial contract. No rescheduling/cancellation or lifecycle behavior is implemented.
+
+[Domain contracts](../docs/domain/policies.md#event-scheduling-contract), [model](../domain/events.ts), [Gherkin](scheduling.feature) and [CEL](scheduling.yaml) are linked bidirectionally to RF-010. The existing model remains shared with RF-004. Existing StrictDoc configuration includes the two additional DSL files; no tooling or dependency is added.
+
+| Structured contract | Executable acceptance derivation |
+| --- | --- |
+| Schedule retaining identity and provenance | Both actor kinds; exact target interval, original fields, input/community/other-event frames |
+| Future/order/safe-integer preconditions | Fixed one-millisecond intervals, negative/zero and safe-integer limits; CEL negative fixtures for equality/past, reversed/zero interval, fractional/unsafe instants |
+| No ongoing future invariant | Schedule another event using a later explicit reference after the first interval has ended; preserve the first schedule |
+| RF-004 incorporation frame | Incorporate into a snapshot with an already-scheduled event; preserve its complete data and leave the new event unscheduled |
+| CEL exact update and frames | Finite actual-result matrix, before-state captured before calling; independent requested values; negative fixtures for changed provenance/other events/communities |
+
+Gherkin is parsed and manually derived into executable Node tests, not step-bound. Invalid temporal fixtures test the CEL admissibility oracle, not runtime rejection: domain operations retain the approved partial contract. No finite matrix is a proof over all safe integers or whole-application conformance.
 
 ### Review verification evidence
 

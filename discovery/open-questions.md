@@ -20,13 +20,13 @@ These are unresolved decisions, not automatically approved requirements.
 
 ## OQ-014 — RF-010 scheduling semantics
 
-**Status:** Open; human approval required before normative modeling, acceptance criteria or implementation. See [RF-010](../requirements/functional.md#rf-010) and the [functional review](../specification/README.md#event-scheduling-functional-review).
+**Status:** Resolved for this iteration by explicit human approval of the bounded contract and clarifications recorded in [RF-010](../requirements/functional.md#rf-010). The initial questions below are historical, not remaining blockers. See [RF-010](../requirements/functional.md#rf-010) and the [functional review](../specification/README.md#event-scheduling-functional-review).
 
 1. Does a schedule require both occurrence start and end, or only start? Must end be strictly later than start?
 2. What time representation, precision and boundary define “future”? May the bounded domain use integer UTC Unix epoch milliseconds and an explicit caller-supplied reference instant, with start strictly greater than that instant (equality is not future), leaving time-zone/date-string conversion outside this slice?
 3. May scheduling be a separate transformation on an existing unscheduled RF-004 event, preserving incorporation unchanged? Are rescheduling, repeat scheduling and cancellation outside this iteration, or must any be specified now?
 4. May existing identity, valid instants, an admissible future interval and external eligibility be partial-contract preconditions, leaving invalid/missing identity and invalid-time outcomes unspecified rather than inventing validation/error policy?
 
-These are choices for approval, not adopted semantics. No clock, timer, lifecycle transition or scheduling-actor authority is inferred from event incorporation provenance. OQ-001's social-space timing and deletion questions remain open.
+The human approved the proposed bounded continuation: both start/end required for this iteration only; all instants must be JavaScript safe integers; strict future/order comparisons apply at scheduling time only. Existing event data/provenance and other events must be preserved. Rescheduling, cancellation, lifecycle transitions, timers and automatic deletion remain outside scope. No scheduling-actor authority is inferred from incorporation provenance. OQ-001's social-space timing and deletion questions remain open.
 
 Do not silently close questions while modeling, specifying, testing or implementing behavior. Record decisions and trace them to their human approval. Questions may remain open across iterations; identify which unresolved decisions affect the functional scope being implemented and resolve material ambiguities for that scope. No question is closed by this guidance.
