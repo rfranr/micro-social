@@ -7,6 +7,8 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 **UID**: RF-001 \
 **Status**: Accepted
 
+**Implementation:** Pending human approval of the bounded persistence contract; [review and baseline verification](../specification/README.md#persistent-community-readiness-review). No implementation or conformance claim yet.
+
 Support persistent thematic communities.
 
 Trace: DD-001
@@ -24,6 +26,8 @@ Trace: DD-001, DD-006
 
 **UID**: RF-003 \
 **Status**: Accepted
+
+**Implementation:** Pending the shared RF-001/RF-003 bounded contract; [review and baseline verification](../specification/README.md#persistent-community-readiness-review). The accepted zero-event requirement is unchanged.
 
 Communities can exist without events.
 

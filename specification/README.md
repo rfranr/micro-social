@@ -98,6 +98,29 @@ The current human request provisionally approves the bounded TypeScript model fo
 - `git diff --check`: **passed**. `Implementation` notes record scoped completion and link to this evidence separately from unchanged functional approval statuses. They are requirement-body metadata, not new StrictDoc grammar fields: the initial native-field representation failed export and was corrected without changing the grammar/integration. They do not establish a new framework lifecycle vocabulary or claim that open questions are resolved.
 - Framework feedback: a per-edge postcondition is useful but easy to mistake for the edited node's full transition contract. Explicit before/after roles and the unchanged-descendant precondition expose that gap without adding another DSL. No framework change is proposed here.
 
+## Persistent-community readiness review
+
+**Status:** RF-001/RF-003 implementation is paused for human scope approval, not completed. Branch `feature/persistent-communities` starts at latest fetched `origin/main`, `555d782`. This review follows the current Beyond Codegen Framework v0.2 provisional methodology and RF-014's separation of functional approval, bounded implementation and conformance evidence.
+
+### Accepted behavior and boundaries
+
+- [RF-001](../requirements/functional.md#rf-001), [RF-003](../requirements/functional.md#rf-003) and [DD-001](../decisions/001-event-centric-social.md): thematic communities are persistent and may exist with no events. No minimum event count can be a community-existence precondition.
+- The [glossary](../docs/domain/glossary.md) and [persistence boundaries](../docs/domain/conceptual-model.md#persistence-boundaries) distinguish persistent communities from temporary event contexts. [DD-005](../decisions/005-ephemerality.md) does not define a storage mechanism or community CRUD contract.
+- [RN-001–003](../requirements/business-rules.md#rn-001) prohibit interpreting an eventless community as an independent social-interaction context. Subscriptions, discovery/notifications and event incorporation remain separate requirements (RF-002, RF-004, RF-009); SC-010 is not an acceptance scenario for this slice alone.
+- [OQ-001/OQ-002](../discovery/open-questions.md) remain open: no event deletion order, cancellation semantics, nested events or cross-community membership is adopted. Ownership/access management and defaults (OQ-003, OQ-006, OQ-007; DD-004) must not be decided implicitly by a community-creation operation.
+
+### Approval needed before implementation
+
+[OQ-012](../discovery/open-questions.md) exposes the missing acceptance boundary: RF-014 implements in-memory domain transformations, which do not demonstrate survival across process restarts. Choosing a file store, database or repository abstraction here would introduce an unapproved storage decision; calling an in-memory collection durable would overstate the evidence.
+
+**Proposed bounded option, not an accepted contract:** model caller-supplied community identities and thematic information with create/inspect transformations on domain snapshots. Community existence would not require event references; authorization, identity allocation/validation, ownership initialization, updates/deletion, event lifecycle and restart durability would be outside that contract. Human approval is required before adopting this boundary. If restart durability is required in this slice, agree its minimal persistence boundary before modeling and deriving executable acceptance tests.
+
+After approval, reuse TypeScript, Gherkin, YAML + CEL, the existing validator and npm scripts, and the existing `@relation` conventions for navigable links to RF-001/RF-003/DD-001. Derive tests before implementing operations; evaluate actual operation results against the CEL contract. No speculative executable specification, implementation or persistence mechanism is added by this review.
+
+### Baseline verification evidence
+
+`npm run verify` passed on Node.js 24.16.0 at `555d782`: **11 domain tests**, **4 specification tests** (including the existing seven CEL cases and 708 actual capability-result checks), and TypeScript 5.9.3 typecheck. This is regression evidence for RF-014 only, not RF-001/RF-003 conformance. Functional `Status` values remain Accepted; their separate `Implementation` notes record the pending approval truthfully. No merge is performed.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.
