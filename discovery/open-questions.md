@@ -49,11 +49,11 @@ The human approved distinct space identities even when event and creator are sha
 
 ## OQ-017 — RF-005/RF-017 event-interest contract
 
-**Status:** Pending human approval. Functional review against beyond-codegen-framework v0.3, commit `f79f253b8f1804ff051c8698409542d38dc01ec0`.
+**Status:** Resolved for this iteration by explicit human approval of the bounded contract below, in full. Review baseline: beyond-codegen-framework v0.3, commit `f79f253b8f1804ff051c8698409542d38dc01ec0`.
 
 [DD-006](../decisions/006-independent-user-relations.md), [RF-005](../requirements/functional.md#rf-005), [RF-017](../requirements/functional.md#rf-017) and [RN-020–022](../requirements/business-rules.md#rn-020) establish independent event following, but do not define repeated requests, pair uniqueness or missing-event outcomes. OQ-013 approves idempotence only for community subscriptions; it is not approval for event interest.
 
-Proposed bounded contract, requiring explicit approval:
+Human-approved bounded contract:
 
 1. Treat expressing interest and event-specific following as one relation, not two relations or operations. Provide a pure add-interest transformation and read-only pair inspection, reusing existing `Event`, `EventId` and `UserId` conventions. Do not require a schedule, social space, community subscription or participation.
 2. Each user-event pair has at most one interest. Explicitly approve idempotence: repeating an existing pair succeeds with unchanged domain state. Distinct users may follow the same event, and one user may follow multiple events.
@@ -62,6 +62,6 @@ Proposed bounded contract, requiring explicit approval:
 5. The domain operations guarantee event existence checks and pair uniqueness preservation from otherwise valid snapshots. Callers remain responsible for otherwise valid snapshots (including existing interest references and unique pairs), readonly use and external eligibility; there is no implemented or verified production guarantor for these obligations. Do not add full-snapshot validation or claim invalid snapshots are rejected.
 6. Exclude unfollow/removal, notifications (OQ-008/RF-019), participation (OQ-009), event deletion and cleanup (RN-023/OQ-001), authentication, authorization and storage. Temporary following does not imply an implemented expiry mechanism.
 
-After approval, derive Gherkin, YAML + CEL, TypeScript and executable acceptance checks for new/duplicate/absent pairs, multiple users/events, scheduled and unscheduled events, opaque/empty identities, actual missing-event rejection, independence and complete state preservation. Reuse existing verification tooling; update authoritative Implementation metadata only from actual conformance evidence. No implementation or new functional approval is claimed by this review.
+Derive Gherkin, YAML + CEL, TypeScript and executable acceptance checks for new/duplicate/absent pairs, multiple users/events, scheduled and unscheduled events, opaque/empty identities, actual missing-event rejection, independence and complete state preservation. Reuse existing verification tooling; update authoritative Implementation metadata only from actual conformance evidence. This approval establishes functional intent, not implementation evidence.
 
 Do not silently close questions while modeling, specifying, testing or implementing behavior. Record decisions and trace them to their human approval. Questions may remain open across iterations; identify which unresolved decisions affect the functional scope being implemented and resolve material ambiguities for that scope. No question is closed by this guidance.
