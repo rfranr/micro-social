@@ -20,6 +20,8 @@ def create_config() -> ProjectConfig:
             "/specification/communities.yaml",
             "/specification/subscriptions.feature",
             "/specification/subscriptions.yaml",
+            "/specification/event-interest.feature",
+            "/specification/event-interest.yaml",
             "/specification/events.feature",
             "/specification/events.yaml",
             "/specification/scheduling.feature",

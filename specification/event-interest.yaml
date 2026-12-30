@@ -1,0 +1,46 @@
+# Approved OQ-017. Otherwise valid snapshots and eligibility are unverified caller duties.
+# before/after: interest pairs. events_*: complete event records with IDs.
+# frame_*: all snapshot fields except interests, including optional unrelated fields.
+# @relation(RF-005, scope=range_start)
+# @relation(RF-017, scope=range_start)
+# @relation(RN-020, scope=range_start)
+# @relation(RN-021, scope=range_start)
+# @relation(RN-022, scope=range_start)
+# @relation(DD-006, scope=range_start)
+constraints:
+  add: >-
+    state.frame_after == state.frame_before &&
+    state.events_before.exists(c, c.id == state.requested.eventId) &&
+    size(state.events_after) == size(state.events_before) &&
+    state.events_before.all(c, c in state.events_after) &&
+    state.events_after.all(c, c in state.events_before) &&
+    state.after.all(p, size(state.after.filter(q,
+      q.userId == p.userId && q.eventId == p.eventId)) == 1) &&
+    state.after.exists(p, p == state.requested) &&
+    state.before.all(p, p in state.after) &&
+    state.after.all(p, p in state.before || p == state.requested) &&
+    size(state.after) == size(state.before) +
+      (state.before.exists(p, p == state.requested) ? 0 : 1)
+  inspect: >-
+    state.frame_after == state.frame_before &&
+    state.events_before.exists(c, c.id == state.requested.eventId) &&
+    size(state.events_after) == size(state.events_before) &&
+    state.events_before.all(c, c in state.events_after) &&
+    state.events_after.all(c, c in state.events_before) &&
+    size(state.after) == size(state.before) &&
+    state.before.all(p, p in state.after) &&
+    state.after.all(p, p in state.before) &&
+    state.after.all(p, size(state.after.filter(q,
+      q.userId == p.userId && q.eventId == p.eventId)) == 1) &&
+    state.observed == state.before.exists(p, p == state.requested)
+  reject: >-
+    state.frame_after == state.frame_before &&
+    state.operation in ['add', 'inspect'] && state.error == 'Error' &&
+    !state.events_before.exists(c, c.id == state.requested.eventId) &&
+    state.after == state.before && state.events_after == state.events_before
+# @relation(DD-006, scope=range_end)
+# @relation(RN-022, scope=range_end)
+# @relation(RN-021, scope=range_end)
+# @relation(RN-020, scope=range_end)
+# @relation(RF-017, scope=range_end)
+# @relation(RF-005, scope=range_end)
