@@ -3,6 +3,7 @@ import type { EventInterestSnapshot } from './event-interest';
 import type { SocialSpaceSnapshot } from './social-spaces';
 
 // @relation(RF-007, scope=range_start)
+// @relation(RN-023, scope=range_start)
 
 export type EventRemovalSnapshot = EventInterestSnapshot & Pick<SocialSpaceSnapshot, 'spaces'>;
 
@@ -32,4 +33,5 @@ export function removeCompletedEvent<T extends EventRemovalSnapshot>(
   };
 }
 
+// @relation(RN-023, scope=range_end)
 // @relation(RF-007, scope=range_end)

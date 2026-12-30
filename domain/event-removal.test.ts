@@ -7,6 +7,7 @@ import { createSocialSpace } from './social-spaces.ts';
 import type { EventRemovalSnapshot } from './event-removal.ts';
 
 // @relation(RF-007, scope=range_start)
+// @relation(RN-023, scope=range_start)
 function setup(): EventRemovalSnapshot & { subscriptions: { readonly userId: string; readonly communityId: string }[] } {
   const communities = createCommunity(new Map(), 'community', 'theme');
   let events = incorporateEvent({ communities, events: new Map() }, 'done', 'community', 'completed', { actorId: 'host', kind: 'user' }).events;
@@ -51,4 +52,5 @@ test('Reject an ineligible event removal', () => {
   }
 });
 
+// @relation(RN-023, scope=range_end)
 // @relation(RF-007, scope=range_end)

@@ -112,7 +112,7 @@ console.log(JSON.stringify({ transitions, states }));
 
             **{filename: {"RF-010"} for filename in
                ("scheduling.feature", "scheduling.yaml", "../domain/scheduling.test.ts")},
-            **{filename: {"RF-007"} for filename in
+            **{filename: {"RF-007", "RN-023"} for filename in
                ("event-removal.feature", "event-removal.yaml", "../domain/event-removal.ts",
                 "../domain/event-removal.test.ts")},
 

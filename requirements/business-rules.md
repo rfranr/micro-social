@@ -241,6 +241,8 @@ Trace: DD-006
 **UID**: RN-023 \
 **Status**: Derived
 
+**Implementation:** Implemented and verified for RF-007's approved bounded explicit removal: the target event and its interest relations are removed together; rejection preserves all input state. See [contract/evidence](../specification/events.md#completed-event-removal-contract) and [code/tests](../domain/event-removal.ts).
+
 Event deletion removes its interest relationships.
 
 Trace: DD-002, DD-006

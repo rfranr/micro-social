@@ -106,9 +106,13 @@ Source: [RF-007 and approved bounded clarification](../requirements/functional.m
 
 Success removes exactly the event and its associated interest pairs. It preserves communities, subscriptions, unrelated events and schedules, spaces (none may reference the removed event), any additionally supplied individual history and all other unrelated state. Input snapshots remain unchanged. The generic snapshot transformation requires the event-interest and social-space projections so it can remove interests and guard references; unrelated supplied properties are preserved. This is a bounded in-memory operation, not a full state validator. No space cascade, timers, system clock, automatic lifecycle management, persistence or dependency is introduced. RF-008 and RF-016 remain separate iterations; OQ-001 remains open outside this approved ordering/eligibility boundary.
 
-### RF-007 acceptance evidence
+### RF-007 executable conformance evidence
 
-`node --test domain/event-removal.test.ts`: **passed**, covering exact removal and frames (including unrelated subscription/history), inclusive end boundary, and actual plain-Error rejection with entire-input preservation for missing, unscheduled, early, non-safe-integer and space-associated cases. Full verification evidence is recorded after completion.
+The shared Python/CEL/Node runner invokes `removeCompletedEvent` itself. Each test case supplies only input and expected contract selector; Node captures the complete input before and after, returned snapshot, and actual exception, and CEL evaluates those observations. The older `test_contract_and_scenarios` uses hand-built predicate examples and is synthetic-only; it is not counted as executable conformance. RF-007 is registered as requiring executable evidence, and `npm run test:spec` fails if that evidence has not run successfully.
+
+The actual implementation is checked across **10 cases**: removal at the inclusive end and at maximum safe-integer reference; missing and unscheduled targets; early, fractional, unsafe, NaN and infinite references; and an associated social space. All pass CEL against actual execution. Independent mutations were each detected by executable CEL: omit target deletion, allow early removal, and mutate the original input. The original implementation was restored after each experiment. Existing Node acceptance tests additionally check rejection/input preservation.
+
+The shared runner plus its coverage test adds **64 lines** of validation infrastructure. Limits: only RF-007 uses executable conformance; Node adapters remain operation-specific and are trusted to capture actual state correctly; finite cases are not a proof, full-snapshot validation, or assurance about unmodeled properties. The complete input frame is compared through JSON/CEL serialization, so values not faithfully serializable by that bridge require direct Node assertions. OQ-001 remains open outside RF-007's approved boundary.
 
 ## Functional artifacts
 

@@ -6,13 +6,14 @@ from celpy import json_to_cel
 from .common import compile_cel, run_node
 
 # Add an operation here when its executable conformance evidence is required.
-REGISTERED_OPERATIONS: set[str] = set()
+REGISTERED_OPERATIONS: set[str] = {"RF-007"}
 VERIFIED_OPERATIONS: set[str] = set()
 
 
-def assert_registered_evidence(required=None):
+def assert_registered_evidence(required=None, verified=None):
     registered = REGISTERED_OPERATIONS if required is None else set(required)
-    missing = registered - VERIFIED_OPERATIONS
+    evidence = VERIFIED_OPERATIONS if verified is None else set(verified)
+    missing = registered - evidence
     if missing:
         raise AssertionError(f"Missing executable conformance evidence: {sorted(missing)}")
 
@@ -39,9 +40,16 @@ def run_executable_conformance(uid, cases, node_source, constraints):
         required = {"input_before", "input_after", "returned", "exception", "state"}
         if not isinstance(record, dict) or set(record) != required:
             raise AssertionError(f"{uid} case {index}: incomplete actual observation")
-        if not isinstance(record["state"], dict):
+        state = record["state"]
+        if not isinstance(state, dict):
             raise AssertionError(f"{uid} case {index}: missing actual CEL state")
-        if not bool(programs[case["expected"]].evaluate({"state": json_to_cel(record["state"])})):
+        if state.get("input_before") != record["input_before"] or state.get("input_after") != record["input_after"]:
+            raise AssertionError(f"{uid} case {index}: CEL state does not match captured input frames")
+        actual_return = record["returned"] if record["returned"] is not None else {}
+        actual_exception = record["exception"]["name"] if record["exception"] is not None else ""
+        if state.get("returned") != actual_return or state.get("exception") != actual_exception:
+            raise AssertionError(f"{uid} case {index}: CEL state does not match returned state/exception")
+        if not bool(programs[case["expected"]].evaluate({"state": json_to_cel(state)})):
             raise AssertionError(f"{uid} case {index} ({case.get('name', 'unnamed')}): actual outcome violates CEL")
     VERIFIED_OPERATIONS.add(uid)
     return len(cases)
