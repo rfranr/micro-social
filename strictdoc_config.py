@@ -11,6 +11,7 @@ def create_config() -> ProjectConfig:
             "/decisions/003-capability-composition.md",
             "/decisions/001-event-centric-social.md",
             "/decisions/006-independent-user-relations.md",
+            "/decisions/002-social-space.md",
         ],
         include_source_paths=[
             "/specification/capabilities.feature",
@@ -23,6 +24,8 @@ def create_config() -> ProjectConfig:
             "/specification/events.yaml",
             "/specification/scheduling.feature",
             "/specification/scheduling.yaml",
+            "/specification/social-spaces.feature",
+            "/specification/social-spaces.yaml",
         ],
         exclude_doc_paths=["/experiments/**", "/build/**", "/.venv/**"],
         exclude_source_paths=["/experiments/**", "/build/**", "/.venv/**"],

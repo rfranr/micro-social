@@ -328,7 +328,7 @@ At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, 
 
 ## Social-space-creation functional review
 
-**Status:** Paused for human approval of [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics). Branch `feature/social-space-creation` starts from latest fetched `origin/main`, `544d17a` (PR #5, RF-010). This review follows Beyond Codegen Framework v0.2 and existing scoped-contract/evidence conventions. No framework file is modified. Accepted intent is not approval of the proposed details below.
+**Status:** The human approved all three [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics) points and the explicit clarifications recorded in [DD-002](../decisions/002-social-space.md#bounded-rf-012-clarification). Modeling and test derivation now proceed on `feature/social-space-creation-implementation` from latest main `ca706d7`, which merged the review before implementation. The original review branch started at `544d17a`. This is the existing review, not a second analysis. Framework v0.2 and existing scoped-contract/evidence conventions apply; no framework file is modified.
 
 ### Functional sources and affected scope
 
@@ -338,7 +338,7 @@ At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, 
 - [DD-004](../decisions/004-contextual-ownership.md) and the [relationships](../docs/domain/relationships.md) distinguish creator, owner and organizer. [DD-003](../decisions/003-capability-composition.md) does not make runtime capability initialization part of this bounded creation slice. DD-005 ephemerality and DD-007 optional access do not authorize lifecycle/storage or access defaults here.
 - [RF-013](../requirements/functional.md#rf-013), [OQ-001/OQ-003](../discovery/open-questions.md) and the [lifecycle model](../docs/domain/lifecycles.md) leave timing and permissions outside this request. Creation must not silently mean opening, joining, activation or automatic scheduled execution. Original event incorporation provenance is distinct from a new space's creator provenance and must be preserved, including when the creators differ.
 
-### Proposed bounded continuation — not normative
+### Initial proposed bounded continuation — historical, superseded by approval
 
 Request approval of OQ-015's three choices: minimal caller-supplied space identity/event reference/provenance; reuse of `EventProvenance` for humans and automation; and partial-contract preconditions for valid state, fresh identity, existing event and external eligibility. No name/description, trigger policy or validation/error policy is proposed. Alternative required data or creator classifications need human definition before implementation.
 
@@ -347,6 +347,22 @@ If approved, model a separate pure create transformation using the existing even
 Then specify approved outcomes with Gherkin and YAML + CEL, develop the code-only TypeScript domain model alongside those contracts, derive executable acceptance tests before implementation, and independently check actual results with CEL. Planned cases cover human/automatic provenance, exact association, a space creator distinct from the event actor, complete state/input frames and finite positive/negative oracle fixtures. Preserve existing tests and source-range annotations; link RF-012 and RN-004/RN-005/RN-007 to actual artifacts in both directions once they exist. Add DD-002 to the existing StrictDoc export when normative DSL ranges reference it; no tooling or dependency is needed.
 
 No normative DSL, domain model, acceptance test or implementation is added while these choices await approval. RF-011/RF-013, participation, runtime capabilities, ownership, authorization, temporal lifecycle, triggers, storage and infrastructure are excluded. Existing regression results cannot establish RF-012 conformance or resolve OQ-015.
+
+### Approved modeling and acceptance derivation
+
+The human approved fresh caller-supplied space identity, existing event identity and explicit creator provenance, reusing existing actor identity/kind. Organizers are human users, not a new actor kind. Creator provenance is independent of event incorporation provenance and implies neither ownership nor authority. Valid state, fresh identity, existing event and external eligibility are preconditions. Preserve all prior spaces, complete events and communities. Do not restrict one event to one space. Duplicate identity handling, authorization, ownership, participation, opening and lifecycle remain outside scope; RF-011/RF-013 are separate iterations.
+
+[Contracts](../docs/domain/policies.md#social-space-creation-contract), [TypeScript model](../domain/social-spaces.ts), [Gherkin](social-spaces.feature) and [CEL](social-spaces.yaml) reuse the event snapshot and actor provenance without changing existing operations. Five source UIDs (RF-012, RN-004, RN-005, RN-007, DD-002) trace both DSL files and domain artifacts in both directions. DD-002 uses existing native UID metadata and is included in StrictDoc export; no tooling or dependency is added.
+
+| Structured contract | Executable acceptance derivation |
+| --- | --- |
+| Human and automatic creation | Retain exact event reference and creator identity/kind using the same operation; creator differs from original event actor |
+| Exact addition and all frames | Empty/nonempty space maps, both event references, both actor kinds, scheduled/unscheduled events; preserve full events, communities, prior spaces and inputs |
+| No one-space-per-event restriction | Creation with an existing space on the target event preserves the earlier space; no broader RF-011 functionality is claimed |
+| Independent opaque provenance | Delimiter-like IDs, identical actor IDs with different kinds, copied request provenance; no role/authority or lifecycle state |
+| Independent CEL oracle | Positive/negative fixtures for association, provenance, cardinality and frames; evaluate serialized actual implementation results captured independently before each call |
+
+Gherkin is syntax-checked and manually derived into executable Node tests, not step-bound. Finite tests/CEL checks are not a formal proof or whole-application verification. Invalid-call fixtures check oracle admissibility, not runtime rejection.
 
 ### Review verification evidence
 

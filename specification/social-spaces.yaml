@@ -1,0 +1,33 @@
+# Valid before-state and external eligibility assumed; fresh identity/existing event
+# are call preconditions, not implemented validation or duplicate rejection policies.
+# before/after: unordered {id, eventId, provenance: {actorId, kind}} lists.
+# events_before/after and communities_before/after capture complete existing records.
+# requested: exact space entry. Actor identities are opaque strings (no nonempty rule).
+# Input immutability and request alias isolation are also checked by executable tests.
+# @relation(RF-012, scope=range_start)
+# @relation(RN-004, scope=range_start)
+# @relation(RN-005, scope=range_start)
+# @relation(RN-007, scope=range_start)
+# @relation(DD-002, scope=range_start)
+constraints:
+  create: >-
+    !state.before.exists(s, s.id == state.requested.id) &&
+    state.events_before.exists(e, e.id == state.requested.eventId) &&
+    type(state.requested.provenance.actorId) == string &&
+    state.requested.provenance.kind in ['user', 'automated-agent'] &&
+    size(state.after) == size(state.before) + 1 &&
+    state.after.all(s, size(state.after.filter(t, t.id == s.id)) == 1) &&
+    state.after.exists(s, s == state.requested) &&
+    state.before.all(s, s in state.after) &&
+    state.after.all(s, s in state.before || s == state.requested) &&
+    size(state.events_after) == size(state.events_before) &&
+    state.events_before.all(e, e in state.events_after) &&
+    state.events_after.all(e, e in state.events_before) &&
+    size(state.communities_after) == size(state.communities_before) &&
+    state.communities_before.all(c, c in state.communities_after) &&
+    state.communities_after.all(c, c in state.communities_before)
+# @relation(DD-002, scope=range_end)
+# @relation(RN-007, scope=range_end)
+# @relation(RN-005, scope=range_end)
+# @relation(RN-004, scope=range_end)
+# @relation(RF-012, scope=range_end)
