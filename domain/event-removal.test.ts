@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { removeCompletedEvent } from './event-removal.ts';
-import { EVENT_REMOVAL_CASES } from './event-removal.cases.ts';
+import { EVENT_REMOVAL_CASES } from '../specification/conformance/event-removal.cases.ts';
 
 // @relation(RF-007, scope=range_start)
 // @relation(RN-023, scope=range_start)

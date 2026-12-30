@@ -1,4 +1,4 @@
-import { removeCompletedEvent } from './event-removal.ts';
+import { removeCompletedEvent } from '../../domain/event-removal.ts';
 import { EVENT_REMOVAL_CASES, type EventRemovalTestSnapshot } from './event-removal.cases.ts';
 
 // @relation(RF-007, scope=range_start)

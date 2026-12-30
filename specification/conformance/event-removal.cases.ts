@@ -1,7 +1,7 @@
-import { createCommunity } from './communities.ts';
-import { incorporateEvent, scheduleEvent } from './events.ts';
-import { createSocialSpace } from './social-spaces.ts';
-import type { EventRemovalSnapshot } from './event-removal.ts';
+import { createCommunity } from '../../domain/communities.ts';
+import { incorporateEvent, scheduleEvent } from '../../domain/events.ts';
+import { createSocialSpace } from '../../domain/social-spaces.ts';
+import type { EventRemovalSnapshot } from '../../domain/event-removal.ts';
 
 // @relation(RF-007, scope=range_start)
 // @relation(RN-023, scope=range_start)

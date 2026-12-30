@@ -19,7 +19,7 @@ class EventRemovalSpecificationTests(unittest.TestCase):
     def test_actual_implementation_executable_cel_conformance(self):
         document = yaml.safe_load((HERE / "event-removal.yaml").read_text())
         count = run_executable_conformance(
-            "RF-007", HERE.parent / "domain" / "event-removal.conformance.ts",
+            "RF-007", HERE / "conformance" / "event-removal.conformance.ts",
             document["constraints"],
         )
         self.assertEqual(count, 10)

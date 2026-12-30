@@ -114,8 +114,9 @@ console.log(JSON.stringify({ transitions, states }));
                ("scheduling.feature", "scheduling.yaml", "../domain/scheduling.test.ts")},
             **{filename: {"RF-007", "RN-023"} for filename in
                ("event-removal.feature", "event-removal.yaml", "../domain/event-removal.ts",
-                "../domain/event-removal.test.ts", "../domain/event-removal.cases.ts",
-                "../domain/event-removal.conformance.ts", "validation/test_event_removal.py")},
+                "../domain/event-removal.test.ts", "conformance/event-removal.cases.ts",
+                "conformance/event-removal.conformance.ts", "validation/test_event_removal.py")},
+
 
 
             **{filename: {"RF-002", "RN-003", "RN-016", "RN-022", "DD-006"}
