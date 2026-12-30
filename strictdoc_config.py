@@ -9,6 +9,7 @@ def create_config() -> ProjectConfig:
             "/requirements/functional.md",
             "/requirements/business-rules.md",
             "/decisions/003-capability-composition.md",
+            "/decisions/004-contextual-ownership.md",
             "/decisions/001-event-centric-social.md",
             "/decisions/006-independent-user-relations.md",
             "/decisions/002-social-space.md",
@@ -16,6 +17,8 @@ def create_config() -> ProjectConfig:
         include_source_paths=[
             "/specification/capabilities.feature",
             "/specification/capabilities.yaml",
+            "/specification/ownership.feature",
+            "/specification/ownership.yaml",
             "/specification/communities.feature",
             "/specification/communities.yaml",
             "/specification/subscriptions.feature",

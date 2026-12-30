@@ -1,0 +1,52 @@
+# Human-approved bounded ownership contract, framework v0.3.
+# Owner objects contain kind and actorId; lists have composite-pair set semantics.
+# path_owners and local_owners are independently derived from explicit snapshot data.
+# nodes_* contain id, parent and configured; frame_* contain all other snapshot data.
+# input_before/input_after and request_before/request_after capture actual call inputs.
+# Otherwise valid hierarchy, nonempty owners, readonly use, valid actor kinds and
+# capability-edit admissibility are unverified caller obligations, not checked here.
+# @relation(RF-015, scope=range_start)
+# @relation(RN-013, scope=range_start)
+# @relation(RN-014, scope=range_start)
+# @relation(RN-015, scope=range_start)
+# @relation(RN-024, scope=range_start)
+# @relation(DD-004, scope=range_start)
+constraints:
+  inspect: >-
+    state.exists && state.error == 'none' &&
+    state.input_after == state.input_before &&
+    state.request_after == state.request_before &&
+    state.direct.all(o, o in state.local_owners) &&
+    state.local_owners.all(o, o in state.direct) &&
+    state.direct.all(o, size(state.direct.filter(p, p == o)) == 1) &&
+    state.effective.all(o, o in state.path_owners) &&
+    state.path_owners.all(o, o in state.effective) &&
+    state.effective.all(o, size(state.effective.filter(p, p == o)) == 1)
+  membership: >-
+    state.exists && state.error == 'none' &&
+    state.input_after == state.input_before &&
+    state.request_after == state.request_before &&
+    state.observed == (state.actor in state.path_owners)
+  edit: >-
+    state.exists && state.error == 'none' && state.actor in state.path_owners &&
+    state.input_after == state.input_before &&
+    state.request_after == state.request_before &&
+    state.frame_after == state.frame_before &&
+    size(state.nodes_after) == size(state.nodes_before) &&
+    state.nodes_before.all(n, state.nodes_after.exists(a,
+      a.id == n.id && a.parent == n.parent &&
+      (n.id == state.target ?
+        a.configured.all(c, c in state.selection) &&
+        state.selection.all(c, c in a.configured) : a.configured == n.configured)))
+  reject: >-
+    state.operation in ['inspect', 'membership', 'edit'] && state.error == 'Error' &&
+    (!state.exists || (state.operation == 'edit' && !(state.actor in state.path_owners))) &&
+    state.input_after == state.input_before &&
+    state.request_after == state.request_before &&
+    state.nodes_after == state.nodes_before && state.frame_after == state.frame_before
+# @relation(DD-004, scope=range_end)
+# @relation(RN-024, scope=range_end)
+# @relation(RN-015, scope=range_end)
+# @relation(RN-014, scope=range_end)
+# @relation(RN-013, scope=range_end)
+# @relation(RF-015, scope=range_end)

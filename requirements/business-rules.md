@@ -133,6 +133,8 @@ Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#ch
 **UID**: RN-013 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for explicit multiple composite actor owners and set semantics in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). Nonempty direct-owner sets are an unverified caller obligation, not enforced validation. [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Owner management remains excluded.
+
 A node can have one or multiple direct owners.
 
 Trace: DD-004
@@ -142,6 +144,8 @@ Trace: DD-004
 **UID**: RN-014 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for root-to-target authority union, composite actor membership and bounded owner-aware local configuration in the [RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Otherwise valid hierarchy/nonempty owner data remain unverified caller obligations; no privileges beyond bounded local configuration are claimed.
+
 Owners have authority over their node and its descendants.
 
 Trace: DD-004
@@ -150,6 +154,8 @@ Trace: DD-004
 
 **UID**: RN-015 \
 **Status**: Accepted
+
+**Implementation:** Implemented and verified for no upward/sibling authority and actual rejection of corresponding edit attempts with entire input preservation in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Hierarchy/owner data validity remain unverified caller obligations; no application-wide authorization is claimed.
 
 Authority does not propagate upward or to siblings outside the owned subtree.
 
@@ -239,6 +245,8 @@ Trace: DD-002, DD-006
 
 **UID**: RN-024 \
 **Status**: Accepted
+
+**Implementation:** Implemented and verified for identical admissible capability edits by direct and inherited composite owners, retaining ancestor capability constraints and complete frames in the [bounded RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Nonempty owner data, otherwise valid hierarchy and capability-edit admissibility remain unverified caller obligations; OQ-005 remains open.
 
 Direct and inherited owners have equal local configuration authority.
 

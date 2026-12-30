@@ -161,9 +161,13 @@ Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/pol
 **UID**: RF-015 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for the [human-approved bounded contract](../docs/domain/policies.md#bounded-ownership-contract): explicit composite actor ownership, direct/effective inspection, exact membership and owner-aware capability edits with actual plain Error rejection and entire input preservation. [Code](../domain/ownership.ts), [acceptance tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [conformance evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Nonempty owner sets, otherwise valid hierarchy and capability-edit admissibility remain unverified caller obligations. No owner management, malformed-state validation or application-wide authorization is claimed.
+
 Nodes can have multiple owners with inherited authority.
 
-Trace: DD-004
+**Human-approved bounded clarification:** direct ownership is explicit snapshot data; identity is `(kind, actorId)` reusing existing human/automated actor identity and kind. Effective authority is the union of direct ownership on the existing root-to-target governance path; no upward or sibling propagation. Direct and inherited owners have equal local configuration authority subject to existing capability constraints. An owner-aware capability edit rejects non-owners or missing targets with plain `Error`, preserving the entire input state; the actor-free capability transformation is preserved. Creator provenance never assigns ownership. Nonempty direct-owner sets, otherwise valid hierarchies and capability-edit admissibility remain documented, unverified caller obligations. No owner management, transfer, removal, authentication or application-wide authorization. OQ-005 and remaining OQ-007 questions stay open.
+
+Trace: DD-004, RN-013–015, RN-024. [Contracts](../docs/domain/policies.md#bounded-ownership-contract), [Gherkin](../specification/ownership.feature), [YAML + CEL](../specification/ownership.yaml), [model](../domain/ownership.ts), [acceptance tests](../domain/ownership.test.ts).
 
 ## RF-016
 
