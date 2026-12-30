@@ -91,6 +91,22 @@ Valid snapshots contain at most one subscription per pair, each referring to an 
 
 Many users may subscribe to one community and a user may subscribe to many communities independently. No event or participation precondition is added. Neither operation creates participation, event interest, interaction authority or notifications. Their absence in this bounded projection does not constitute application-level enforcement of RN-003 or implementations of event/participation operations. No unsubscribe, account management, authentication, access policy, storage, restart durability or infrastructure is introduced. RN-019 remains Derived; OQ-006/OQ-008 remain unresolved outside this slice.
 
+## Event incorporation contracts
+
+Source: [RF-004 and its explicitly human-approved bounded clarification](../../requirements/functional.md#rf-004). [TypeScript model](../../domain/events.ts), [Gherkin](../../specification/events.feature), [CEL](../../specification/events.yaml), [acceptance tests](../../domain/events.test.ts) and [review/evidence](../../specification/README.md#event-incorporation-functional-review).
+
+### State and preconditions
+
+An in-memory event snapshot contains the existing `CommunitySnapshot` and a map from opaque caller-supplied event identity to `{communityId, description, provenance: {actorId, kind}}`. Description and actor identity are opaque strings. Actor kind is `user` or `automated-agent`; this is provenance only, not ownership, authorization or an actor registry. No user/agent class hierarchy is needed.
+
+Valid snapshots have unique event identities and existing community references. Incorporation requires a fresh event identity, an existing target community and an otherwise eligible request. Eligibility is external, using the same transformation for both actor kinds. Readonly types express callers' obligation not to mutate state; runtime freezing is not promised. Validation, missing identities, repeats, duplicate real-world occurrence detection and concurrency outcomes are not specified.
+
+### Incorporate
+
+Given a valid before-snapshot, fresh event ID, existing community ID, opaque description and actor provenance, return a snapshot containing exactly the requested new event. Preserve every existing event (including description, community reference and provenance), all community identities/themes and the input snapshot. Only the requested event is added. Direct reading of the event map observes its data; no separate discovery/query feature is introduced.
+
+One existing community is referenced per event in this iteration's projection, not a permanent global multi-community restriction. No social space is required or created; this bounded human approval does not resolve broader OQ-002 association/nesting/minimum-space policy. No ownership or authorization is established by provenance. No scheduling fields, clock, lifecycle/deletion, notifications, subscriptions, event interest, participation, storage, authentication, actor management or external integration is introduced. RF-010 remains separate; OQ-003's broader permission policy remains open.
+
 ## Ownership — accepted (DD-004)
 
 Let O(n) be direct owners and A(n) effective authority.

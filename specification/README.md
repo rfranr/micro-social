@@ -1,6 +1,6 @@
 # Specification workspace
 
-Minimal, executable specification tooling for **hierarchical capability composition**, **persistent thematic communities** and **community subscriptions**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community and subscription slices. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
+Minimal, executable specification tooling for **hierarchical capability composition**, **persistent thematic communities**, **community subscriptions** and **event incorporation**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community, subscription and event-incorporation slices. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
 
 ## Artifacts
 
@@ -9,10 +9,11 @@ Minimal, executable specification tooling for **hierarchical capability composit
 - The authoritative [functional requirements](../requirements/functional.md), [business rules](../requirements/business-rules.md) and [decision](../decisions/003-capability-composition.md) contain native Markdown UID/status metadata. There is no copied requirement baseline.
 - [`communities.feature`](communities.feature), [`communities.yaml`](communities.yaml), [`../domain/communities.ts`](../domain/communities.ts) and [`../domain/communities.test.ts`](../domain/communities.test.ts): event-independent create/inspect contracts and derived acceptance tests, traced to RF-001/RF-003 and [DD-001](../decisions/001-event-centric-social.md).
 - [`subscriptions.feature`](subscriptions.feature), [`subscriptions.yaml`](subscriptions.yaml), [`../domain/subscriptions.ts`](../domain/subscriptions.ts) and [`../domain/subscriptions.test.ts`](../domain/subscriptions.test.ts): idempotent subscribe/inspect contracts traced to RF-002, RN-003/RN-016/RN-022 and DD-006.
-- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus six DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
+- [`events.feature`](events.feature), [`events.yaml`](events.yaml), [`../domain/events.ts`](../domain/events.ts) and [`../domain/events.test.ts`](../domain/events.test.ts): approved incorporation with actor provenance, traced to RF-004; community state is reused.
+- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus eight DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
 - [`../domain/capabilities.ts`](../domain/capabilities.ts) and [`../domain/capabilities.test.ts`](../domain/capabilities.test.ts): the bounded implementation and manually derived `node:test` / `node:assert/strict` acceptance/property tests, with navigable `@relation` annotations.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (51 positive/negative cases across all three slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (75 positive/negative cases across all four slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
@@ -22,7 +23,7 @@ The following capability-specific limits remain unchanged. The separate [communi
 
 The two capability Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
 
-Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts plus five subscription UIDs × two source artifacts give 24 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
+Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts plus five subscription UIDs × two source artifacts plus one event UID × two source artifacts give 26 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
 
 ## Capability contract review
 
@@ -205,6 +206,66 @@ At `f489d34`, before subscription implementation:
 - `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all 10 previous protocol tests.
 - After the review/metadata edits, `npm run verify` and all 10 LSP tests passed again. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` and `git diff --check` also passed. No dependencies or tooling changed.
 - These are regression checks only, not RF-002 acceptance tests or subscription conformance. At that review stage, RF-002's separate `Implementation` metadata recorded the pending state; its functional status remained Accepted. Links to subsequent artifacts and scoped completion metadata were added only when those artifacts and evidence existed, as recorded above.
+
+## Event-incorporation functional review
+
+**Status:** the human-approved bounded contract with actor provenance is implemented and verified as recorded below. The initial pause/questions are historical, not unresolved blockers for the approved slice. Branch `feature/event-incorporation` starts from latest fetched `origin/main`, `9055980` (PR #3, community subscriptions). This review follows Beyond Codegen Framework v0.2 and the previous iterations' separation of accepted intent, proposed contracts and verification evidence. No framework files are modified.
+
+### Functional sources and affected scope
+
+- [RF-004](../requirements/functional.md#rf-004) and [VP-001](../discovery/vision.md): users or automated agents may import/register events. Neither source defines event data, identity or repeated-incorporation outcomes.
+- [DD-001](../decisions/001-event-centric-social.md), [conceptual model](../docs/domain/conceptual-model.md) and [relationships](../docs/domain/relationships.md): communities contain events, but cross-community association is unresolved. Reuse the existing [`CommunityId` / `CommunitySnapshot`](../domain/communities.ts) where applicable rather than duplicate community state.
+- [DD-002](../decisions/002-social-space.md), RN-004–007 and [OQ-002](../discovery/open-questions.md): events and social spaces are distinct; the minimum space count is unresolved. Incorporation cannot silently settle whether an event may initially have no spaces.
+- [OQ-003](../discovery/open-questions.md) leaves event-registration eligibility unresolved. The existing partial-contract convention could keep eligibility external, but this review does not select permissions or organizer-verification rules. Social-space creator provenance requirements do not automatically require event creator metadata.
+- The [glossary](../docs/domain/glossary.md) and [lifecycles](../docs/domain/lifecycles.md) describe scheduled occurrences. RF-010 scheduling is expressly excluded from this iteration; no dates, clock behavior or temporal validation should be inferred. RF-007 removal, RF-009 notifications, RF-011–013 social-space creation and OQ-001 lifecycle details are also outside this implementation request. SC-010 includes notifications and is not an RF-004-only acceptance criterion.
+
+### Initial human decisions required (historical)
+
+The following were **proposals, not approved contracts or acceptance criteria** at the initial review:
+
+1. What minimal event data should incorporation accept? A fresh caller-supplied identity plus opaque descriptive text, with no schedule fields, would follow the existing community projection. Confirm or specify the required fields, including whether event actor provenance must be retained.
+2. May the bounded operation incorporate an event into exactly one existing community, without creating or requiring a social space? This would require explicit bounded approval while leaving broader multi-community/nested-event semantics open in OQ-002.
+3. May both user and automated-agent callers use the same domain transformation with eligibility as an external precondition, without authorization, organizer verification or actor management? This would leave OQ-003's broader permission policy open.
+4. May fresh event identity be a precondition, leaving repeated identity, duplicate real-world occurrence detection and invalid-input outcomes unspecified? Idempotence approved for subscriptions does not establish event-incorporation semantics.
+
+After approval, intended deliverables are Gherkin and YAML + CEL contracts, a code-only TypeScript domain projection, derived executable acceptance tests, implementation and actual-result CEL checks using the existing validator. Proposed frame checks would preserve existing events, communities and input snapshots. Existing relation annotations and requirement/source links should preserve bidirectional IDE navigation. No normative DSL, domain model or runtime change is introduced before the relevant semantics are agreed. No dependency, tooling, storage, authentication, integration or infrastructure is introduced.
+
+### Approved modeling and acceptance derivation
+
+The human explicitly approved fresh caller-supplied event identity, opaque description, one existing community for this iteration, no required/created social space, and the same transformation for users and automated agents with external eligibility. Actor provenance must retain opaque actor identity and kind (`user` or `automated-agent`), without implying ownership or authorization. This single-community projection is not a permanent global multi-community restriction. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate. OQ-002/OQ-003 record only these bounded clarifications, not global resolution.
+
+[RF-004](../requirements/functional.md#rf-004) records that approval. The [contracts](../docs/domain/policies.md#event-incorporation-contracts), [code-only TypeScript model](../domain/events.ts), [Gherkin](events.feature) and [CEL](events.yaml) define a partial incorporate transformation reusing `CommunitySnapshot`. A map gives event identity uniqueness; event data retains community ID, description and provenance. Direct map observation suffices; no extra query API, actor hierarchy or managed identities are introduced.
+
+| Structured contract | Executable acceptance derivation |
+| --- | --- |
+| User incorporation without social space | Existing eventless community, fresh event, exact user provenance and description; input/community frames; projection has no extra state |
+| Automated-agent incorporation using the same operation | Same case with automated-agent provenance; neither actor kind establishes ownership/authorization |
+| Preserve existing event data | Incorporate into a second community; retain every existing description, association and provenance, and earlier snapshots |
+| CEL exact addition, identity and frame clauses | Finite matrix across existing collection sizes, both communities, both actor kinds, opaque descriptions and actor IDs; capture before calling and check actual results independently |
+
+Only RF-004 is a normative trace target for this new slice; related sources remain context rather than claims of other implemented requirements. Existing `@relation` ranges, StrictDoc configuration and LSP scanning provide bidirectional navigation without new tooling. Gherkin remains manually derived into executable tests, not step-bound. Finite tests and CEL evaluations are evidence, not proof over every input or whole-application conformance.
+
+### Event tests-first evidence
+
+- Modeling commit `86940ed` records approved behavior, declaration-only TypeScript contracts, Gherkin and CEL before implementation.
+- Five manually derived Node acceptance/property tests retain all three Gherkin scenario names, check exact provenance for each actor kind, all frames across 120 admissible requests, and opaque identities with equal descriptions.
+- `npm test` **failed as expected** because `incorporateEvent` has no runtime export yet. All 21 previous tests passed. `npm run test:spec` **failed as expected** only on the new event actual-results check; all 10 previous specification tests, the new Gherkin/name/range checks and all 24 event CEL positive/negative fixtures passed.
+- The event matrix will evaluate 120 actual results: five existing event counts (0–4) × two communities × two actor kinds × three descriptions × two actor identities. Before-state is captured before invocation; input immutability is checked separately. No event conformance is claimed at this tests-first stage.
+
+### Event implementation and conformance evidence
+
+- Tests-first commit `c81bc30` precedes runtime implementation. `incorporateEvent` copies the existing event map, adds exactly the requested event with copied actor provenance, and preserves the existing community snapshot. Fresh identity, existing community, valid state and eligibility are preconditions, not implemented validation/rejection policies. No extra API, dependency, infrastructure or framework change was needed; `domain/` remains code-only.
+- `npm run verify`: **passed**, all **26 Node tests** (21 previous plus five event tests), **13 specification tests** (10 previous plus three event tests), and TypeScript 5.9.3 compilation of all four implementation files. Node tests execute natively on Node.js 24.16.0 and are not in the compiler project, following existing conventions.
+- CEL independently checks **120 actual incorporation results** over the matrix above. All community and prior event data is captured before invocation; requested provenance is kept separate from the object passed into the implementation so accidental mutation cannot redefine the oracle. Input snapshot preservation is checked separately. All **24 positive/negative event fixtures** pass, covering omitted/extra events, reused/duplicated IDs, wrong description/community/actor identity/kind, changed prior event fields, missing target community and community mutations. All previous checks pass unchanged: **75 CEL fixtures and 1,783 actual-result evaluations total**.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all 10 protocol tests, including the new TypeScript/test/Gherkin/YAML relation annotations resolving to RF-004 and reverse requirement references. The initial run exposed a bare RF-004 mention before the YAML annotation that confused the existing test's occurrence-based cursor selection; removing that redundant header mention fixed the test without changing LSP tooling. No editor UI verification is claimed.
+- `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, five authoritative Markdown documents and eight DSL sources. A one-off standard-library HTML parser assertion verified both native RF-004 source-range links and both requirement backlinks. Generated output remains ignored; no browser UI verification is claimed.
+- `git diff --check`: **passed**. No new dependencies, frameworks or tooling were added; only existing validator/configuration coverage was extended.
+- Functional `Status` remains Accepted; the separate RF-004 Implementation metadata is updated only after this verification evidence. OQ-002/OQ-003 record iteration-local human clarification, not full resolution. No merge is performed.
+- Limits: these finite checks are not a formal proof or whole-application conformance. Invalid state, invalid/missing identity outcomes, repeated incorporation, real-world duplicate detection, concurrency, global multi-community/nested-event policy, full governance, ownership/authorization, actor management, discovery, notifications, social-space/interest/participation operations, event lifecycle, storage, restart durability and external integrations remain unimplemented or unspecified. No scheduling fields or clock behavior are present; RF-010 remains a separate iteration. Provenance alone does not grant authority.
+
+### Baseline verification evidence
+
+At base `9055980`, `npm run verify` **passed**: all **21 Node domain tests**, all **10 specification tests**, and TypeScript 5.9.3 compilation. The unchanged validator includes 51 positive/negative CEL fixture cases and 1,663 actual implementation-result evaluations for the previous capability, community and subscription slices. These are regression results only: no RF-004 acceptance test, event implementation or event CEL conformance is claimed. RF-004's functional status remains Accepted; its separate Implementation metadata records the pause. No open question is closed and no merge is performed.
 
 ## Iterative development
 

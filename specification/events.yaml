@@ -1,0 +1,22 @@
+# Bounded event-incorporation postcondition; valid before snapshots and eligible calls assumed.
+# before/after: unordered {id, communityId, description, provenance: {actorId, kind}} lists.
+# communities_before/communities_after: existing community {id, theme} projection.
+# requested: exact event entry, fresh id and existing community; kind is user or automated-agent.
+# Freshness is a precondition, not a duplicate/repeat rejection policy.
+# Input immutability is additionally checked using a capture made before each call.
+# No scheduling, social-space, ownership or authorization semantics.
+# @relation(RF-004, scope=range_start)
+constraints:
+  incorporate: >-
+    !state.before.exists(e, e.id == state.requested.id) &&
+    state.communities_before.exists(c, c.id == state.requested.communityId) &&
+    state.requested.provenance.kind in ['user', 'automated-agent'] &&
+    size(state.communities_after) == size(state.communities_before) &&
+    state.communities_before.all(c, c in state.communities_after) &&
+    state.communities_after.all(c, c in state.communities_before) &&
+    size(state.after) == size(state.before) + 1 &&
+    state.after.all(e, size(state.after.filter(f, f.id == e.id)) == 1) &&
+    state.after.exists(e, e == state.requested) &&
+    state.before.all(e, e in state.after) &&
+    state.after.all(e, e in state.before || e == state.requested)
+# @relation(RF-004, scope=range_end)

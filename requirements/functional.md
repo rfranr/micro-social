@@ -40,7 +40,11 @@ Trace: DD-001
 **UID**: RF-004 \
 **Status**: Accepted
 
+**Implementation:** Implemented for the approved bounded in-memory incorporation contract: fresh event identity, opaque description, one existing community and retained actor identity/kind. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [code](../domain/events.ts), [executable acceptance tests](../domain/events.test.ts) and [verification evidence/limits](../specification/README.md#event-implementation-and-conformance-evidence). Provenance implies neither ownership nor authorization. No scheduling, social-space creation, duplicate detection, repeated-incorporation policy, storage or integration is implemented; the community projection is iteration-local.
+
 Users or automated agents can incorporate events.
+
+**Approved bounded clarification:** incorporate a fresh caller-identified event with opaque descriptive text into one existing community, retaining opaque actor identity and kind (user or automated agent). Provenance implies neither ownership nor authorization. Both actor kinds use the same domain transformation; eligibility is external. No social space is required or created. The single-community projection is iteration-local, not a permanent global prohibition on multi-community associations. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate.
 
 Trace: VP-001
 

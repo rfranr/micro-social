@@ -19,6 +19,8 @@ def create_config() -> ProjectConfig:
             "/specification/communities.yaml",
             "/specification/subscriptions.feature",
             "/specification/subscriptions.yaml",
+            "/specification/events.feature",
+            "/specification/events.yaml",
         ],
         exclude_doc_paths=["/experiments/**", "/build/**", "/.venv/**"],
         exclude_source_paths=["/experiments/**", "/build/**", "/.venv/**"],
