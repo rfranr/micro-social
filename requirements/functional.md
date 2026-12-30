@@ -53,7 +53,9 @@ Trace: VP-001
 **UID**: RF-005 \
 **Status**: Accepted
 
-Users may express interest in events independently of other relations.
+**Implementation:** Implemented and verified for the human-approved bounded in-memory add/inspect relation, including idempotence, unique pairs, missing-event plain Error rejection and entire input preservation. Otherwise valid snapshots and eligibility remain unverified caller obligations. See [contract](../docs/domain/policies.md#event-interest-contract), [code](../domain/event-interest.ts), [acceptance tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [conformance evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). No removal, expiry, deletion effects, notifications, participation or storage is implemented.
+
+Users may express interest in events independently of other relations. **Human-approved bounded clarification:** event interest and event-specific following are one relation; each user-event pair is unique and repeated interest succeeds unchanged. Add and inspect reject nonexistent events with plain `Error`, preserving the entire input; an absent pair in an existing event returns `false`. Neither subscription, participation nor schedule is required. Opaque identities including empty strings are accepted for existing events. Preserve all unrelated state and input snapshots; otherwise valid snapshots are an explicitly unverified caller obligation. See [OQ-017 approval](../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract).
 
 Trace: DD-006
 
@@ -177,7 +179,9 @@ Trace: DD-005
 **UID**: RF-017 \
 **Status**: Accepted
 
-Offer event-specific following independently of participation and subscriptions.
+**Implementation:** Implemented and verified by the same bounded relation as [RF-005](#rf-005), not a second following operation. See [contract](../docs/domain/policies.md#event-interest-contract), [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). Otherwise valid snapshots and eligibility remain unverified caller obligations; no participation or notification behavior is claimed.
+
+Offer event-specific following independently of participation and subscriptions. The human-approved bounded semantics and exclusions are authoritative in [RF-005](#rf-005) and [OQ-017](../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract).
 
 Trace: DD-006
 

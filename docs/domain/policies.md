@@ -161,3 +161,16 @@ Candidate default: open/public.
 Candidate composition: effective visibility is the intersection of ancestor and local visibility grants; effective access is the conjunction of applicable conditions. Descendants must not bypass ancestor restrictions. This precise composition, defaults, subject sets and owner bypass behavior require confirmation; the user approved optional restricted spaces and invitation/approval support, not all these details.
 
 No authorization implementation or policy language has been chosen.
+
+
+## Event-interest contract
+
+**Approved:** [OQ-017](../../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract), realizing [RF-005](../../requirements/functional.md#rf-005), [RF-017](../../requirements/functional.md#rf-017), RN-020/RN-021 and the bounded RN-022/DD-006 independence.
+
+Event interest and event-specific following are one relation `{userId, eventId}`, with no separate identity. Reuse `UserId` and the existing event snapshot/identity; no new user model. `expressEventInterest` adds exactly one absent pair, or succeeds unchanged for an existing pair. Pair uniqueness and idempotence are explicitly human-approved for this relation, not inferred from subscriptions. `inspectEventInterest` returns pair membership, including `false` for an absent pair in an existing event. Both operations throw a plain `Error` for a nonexistent event before changing state.
+
+The operations guarantee existing-target checks, unique-pair preservation from valid state, exact addition, read-only inspection, complete input preservation and unchanged unrelated fields (including supplied subscriptions and spaces). No subscription, participation, schedule or space is required; scheduled events are equally eligible. Opaque strings including empty identities have no additional validation. There are no clocks or time-dependent restrictions.
+
+Callers guarantee otherwise valid snapshots (unique interest pairs referring to existing events and otherwise valid event/community data), readonly use and external eligibility. No production boundary establishes or verifies these obligations; malformed snapshots are not validated and their outcomes are not specified. This is a bounded in-memory contract, not full invalid-state handling. Participation operations remain absent, so their independence cannot be verified. Existing domain operations use bounded projections, not a new aggregate or orchestration layer.
+
+[Model and implementation](../../domain/event-interest.ts), [Gherkin](../../specification/event-interest.feature), [YAML + CEL](../../specification/event-interest.yaml), [acceptance tests](../../domain/event-interest.test.ts), and [conformance evidence/limits](../../specification/README.md#event-interest-implementation-and-conformance-evidence) form the navigable trace. Removing interest, notifications, event-deletion effects, participation, authentication, authorization and storage remain excluded; OQ-001/OQ-008/OQ-009 and Derived RN-023 are not resolved.

@@ -198,6 +198,8 @@ Trace: DD-006
 **UID**: RN-020 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for the [RF-005 approved bounded relation](functional.md#rf-005), including unique pairs, idempotence and actual missing-event Error rejection with entire input preservation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). Otherwise valid snapshots and eligibility remain unverified caller obligations.
+
 Users may express interest in events.
 
 Trace: DD-006
@@ -206,6 +208,8 @@ Trace: DD-006
 
 **UID**: RN-021 \
 **Status**: Accepted
+
+**Implementation:** Implemented and verified by [RF-005/RF-017's single relation](functional.md#rf-005) without requiring or creating participation. See [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml) and [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence). Participation itself is not implemented; caller obligations remain unverified.
 
 Event interest enables event following without social participation.
 
@@ -216,7 +220,7 @@ Trace: DD-006
 **UID**: RN-022 \
 **Status**: Accepted
 
-**Implementation:** Partial: verified subscription operations establish only the requested thematic relation, with RF-002 missing-community Error rejection and entire input preservation. Event-interest and participation operations remain unimplemented; their full bidirectional independence is not claimed. [Code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence).
+**Implementation:** Partial: verified subscription operations establish only the requested thematic relation ([RF-002 evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)); event-interest add/inspect now establish only the requested event relation, preserve supplied subscriptions/spaces and require neither relation ([code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml), [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence)). Both bounded operations preserve inputs on their specified missing-context Error rejection. Participation remains unimplemented; full bidirectional application-level independence is not claimed. Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Subscription, event interest and participation are independent.
 
