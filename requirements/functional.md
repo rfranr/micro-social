@@ -64,9 +64,11 @@ Trace: DD-006
 **UID**: RF-006 \
 **Status**: Accepted
 
-Users may participate in social spaces and use available contextual capabilities.
+**Implementation:** Implemented and verified for the human-approved bounded in-memory participation and contextual capability-use guard. Join requires an existing opened space and current access; leave is idempotent for an existing space; capability use requires participation, current access and an effective contextual capability. Actual rejection preserves all input state. See [contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use), [code](../domain/social-space-participation.ts), [acceptance tests](../domain/social-space-participation.test.ts), [Gherkin](../specification/social-space-participation.feature), [CEL](../specification/social-space-participation.yaml) and [conformance evidence/limits](../specification/README.md#rf-006-participation-conformance). No concrete capability behavior, automatic joining, storage or lifecycle automation is implemented.
 
-Trace: DD-002, DD-003
+Users may participate in social spaces and use available contextual capabilities. **Human-approved bounded clarification:** see [OQ-009](../discovery/open-questions.md#oq-009) and [DD-006](../decisions/006-independent-user-relations.md#social-space-participation-clarification).
+
+Trace: DD-002, DD-003, DD-006, DD-007, RN-016–018, RN-022
 
 ## RF-007
 

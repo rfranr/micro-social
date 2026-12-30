@@ -5,7 +5,7 @@
 **UID**: DD-006 \
 **Status**: Accepted
 
-**Implementation:** Partial: bounded in-memory community subscription ([evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)) and event interest/following ([contract](../docs/domain/policies.md#event-interest-contract), [code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml), [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence)) are implemented and verified. Participation, relation removal and application-level access enforcement remain unimplemented; full independence is not claimed.
+**Implementation:** Partial: bounded in-memory community subscription ([evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)), event interest/following ([contract](../docs/domain/policies.md#event-interest-contract), [evidence](../specification/README.md#event-interest-implementation-and-conformance-evidence)) and RF-006 participation/contextual capability eligibility ([contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use), [evidence](../specification/README.md#rf-006-participation-conformance)) are implemented and verified for their approved bounded contracts. Full application-level independence/enforcement, relation removal beyond approved leave, and concrete capability behavior remain unimplemented.
 
 Use Subscription for persistent thematic interest, Event Interest for temporary event following, and Participation for contextual social interaction. Establishing one relationship does not inherently establish the others.
 
@@ -18,6 +18,12 @@ Bounded [domain contracts](../docs/domain/policies.md#community-subscription-con
 ## Event-interest clarification
 
 The human explicitly approved the complete [OQ-017 bounded contract](../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract). [RF-005](../requirements/functional.md#rf-005) is authoritative for the single interest/following relation, unique pairs, explicit idempotence, missing-event Error rejection and preservation guarantees. This approval is independent of OQ-013's subscription approval. Notifications and deletion effects remain outside this iteration.
+
+## Social-space participation clarification
+
+The human explicitly approved the bounded RF-006 contract recorded in [OQ-009](../discovery/open-questions.md#oq-009--rf-006-participation-and-capability-use-clarification). Participation is an explicit unique user-space pair. Joining requires an existing opened space and current access; eligible repeats succeed unchanged. Leaving requires an existing space, removes participation, and absent-pair repeats succeed unchanged. A contextual capability-use guard requires participation, current access and membership in the space's effective capability set. No owner bypass applies. Access is recomputed for each use; revocation blocks use immediately without changing participation. Subscription and event interest remain independent. Invalid calls reject with plain `Error` and preserve state.
+
+Concrete capability implementations, automatic joining, storage and lifecycle automation are excluded. This approval does not define moderation, reporting, consent, location sharing or concrete interaction behavior, and does not provide application-wide authentication or authorization.
 
 ## Context
 A user may follow a concert without socializing, or join a space without wanting ongoing thematic notifications.

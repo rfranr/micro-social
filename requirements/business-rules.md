@@ -166,7 +166,7 @@ Trace: DD-004
 **UID**: RN-016 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for bounded subscribe/inspect, including RF-002 missing-community rejection and entire input preservation; no participation input or state is required. Otherwise valid snapshots and eligibility remain unverified caller obligations; [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence). Participation itself is not implemented.
+**Implementation:** Implemented and verified for bounded subscribe/inspect, including RF-002 missing-community rejection and entire input preservation; no participation input or state is required. The separately implemented RF-006 participation operations do not alter subscriptions. See [subscription evidence](../specification/README.md#subscription-implementation-and-conformance-evidence) and [participation evidence](../specification/README.md#rf-006-participation-conformance). Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Subscription does not require social participation.
 
@@ -177,18 +177,22 @@ Trace: DD-006
 **UID**: RN-017 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified by RF-006: join does not inspect or require community subscriptions, and all participation transitions preserve subscription state. See [contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/README.md#rf-006-participation-conformance).
+
 Participation does not require thematic subscription.
 
-Trace: DD-006
+Trace: DD-006, RF-006
 
 ## RN-018
 
 **UID**: RN-018 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified by RF-006: joining creates only a user-space participation pair; subscription state is preserved unchanged. See [contract](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use) and [evidence](../specification/README.md#rf-006-participation-conformance).
+
 Participation does not automatically subscribe the user.
 
-Trace: DD-006
+Trace: DD-006, RF-006
 
 ## RN-019
 
@@ -226,7 +230,7 @@ Trace: DD-006
 **UID**: RN-022 \
 **Status**: Accepted
 
-**Implementation:** Partial: verified subscription operations establish only the requested thematic relation ([RF-002 evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)); event-interest add/inspect now establish only the requested event relation, preserve supplied subscriptions/spaces and require neither relation ([code](../domain/event-interest.ts), [tests](../domain/event-interest.test.ts), [Gherkin](../specification/event-interest.feature), [CEL](../specification/event-interest.yaml), [evidence/limits](../specification/README.md#event-interest-implementation-and-conformance-evidence)). Both bounded operations preserve inputs on their specified missing-context Error rejection. Participation remains unimplemented; full bidirectional application-level independence is not claimed. Otherwise valid snapshots and eligibility remain unverified caller obligations.
+**Implementation:** Partial: verified subscription operations establish only the requested thematic relation ([RF-002 evidence](../specification/README.md#subscription-implementation-and-conformance-evidence)); event-interest add/inspect establish only the requested event relation ([RF-005 evidence](../specification/README.md#event-interest-implementation-and-conformance-evidence)); RF-006 participation establishes only the requested user-space pair, requires neither relation, and preserves both as supplied state. All three are independently represented; this is bounded domain-level evidence, not full bidirectional application-level independence or application-wide enforcement. See [RF-006 contract and evidence](../docs/domain/policies.md#social-space-participation-and-contextual-capability-use). Otherwise valid snapshots and eligibility remain unverified caller obligations.
 
 Subscription, event interest and participation are independent.
 
