@@ -8,7 +8,6 @@ from gherkin.parser import Parser
 import yaml
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
 UIDS = {"RF-014", "RN-009", "RN-012", "DD-003"}
 
 
@@ -38,23 +37,6 @@ class SpecificationTests(unittest.TestCase):
                 state = dict(local_before=["chat", "map"], local=local,
                              parent_effective=parent, effective=effective)
                 self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
-
-    def test_original_requirement_excerpts(self):
-        excerpts = dict(re.findall(
-            r"\*\*UID\*\*: ([\w-]+)\n\n([^\n]+)",
-            (HERE / "requirements.md").read_text(),
-        ))
-        self.assertEqual(set(excerpts), UIDS)
-        for uid, relative in [
-            ("RF-014", "requirements/functional.md"),
-            ("RN-009", "requirements/business-rules.md"),
-            ("RN-012", "requirements/business-rules.md"),
-        ]:
-            source = (ROOT / relative).read_text()
-            self.assertIn(f"| {uid} | Accepted | {excerpts[uid]} |", source)
-        decision = (ROOT / "decisions/003-capability-composition.md").read_text()
-        self.assertIn("Status: Accepted", decision)
-        self.assertIn(f"## Decision\n{excerpts['DD-003']}\n", decision)
 
     def test_traceability_ranges(self):
         for filename in ("capabilities.feature", "capabilities.yaml"):

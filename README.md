@@ -39,9 +39,11 @@ curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
 .venv/bin/python -m pip install -r specification/requirements.txt
 .venv/bin/python -m pip check
 .venv/bin/python specification/validate.py
-.venv/bin/strictdoc export specification --output-dir build/specification --no-parallelization
+.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Expected: `No broken requirements found`, four passing tests (including seven CEL cases), and a successful HTML export. Validation exits nonzero on failure, including incorrect CEL results. Gherkin scenarios are parsed, not executed against an application.
+Expected: `No broken requirements found`, three passing tests (including seven CEL cases), and a successful HTML export. Validation exits nonzero on failure, including incorrect CEL results. Gherkin scenarios are parsed, not executed against an application.
 
-Open `build/specification/html/index.html`, then **Selected accepted baseline** (direct page: `build/specification/html/specification/requirements.md.html`). Each of the four UIDs links to both annotated source files; source pages link back to the requirements. Original requirement links in the Markdown files are repository navigation, not exported copies of the full baseline. Generated output and the virtual environment are ignored by Git.
+Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-014**, **Business rules → RN-009 / RN-012**, or **DD-003 — Hierarchical capability composition → Decision**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+
+The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and capability-composition decision, plus the two DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.

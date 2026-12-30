@@ -2,28 +2,177 @@
 
 Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for interpretations requiring review, **Proposed** for pending detail. Earlier conversational descriptions have been reconciled with later decisions.
 
-| ID | Status | Requirement | Trace |
-|---|---|---|---|
-| RF-001 | Accepted | Support persistent thematic communities. | DD-001 |
-| RF-002 | Accepted | Users may subscribe to communities. | DD-001, DD-006 |
-| RF-003 | Accepted | Communities can exist without events. | DD-001 |
-| RF-004 | Accepted | Users or automated agents can incorporate events. | VP-001 |
-| RF-005 | Accepted | Users may express interest in events independently of other relations. | DD-006 |
-| RF-006 | Accepted | Users may participate in social spaces and use available contextual capabilities. | DD-002, DD-003 |
-| RF-007 | Accepted | Completed events are removed; exact timing is open. | DD-002, OQ-001 |
-| RF-008 | Accepted | Event and social-space relationships are ephemeral and removed with their context. | DD-002, DD-005 |
-| RF-009 | Accepted | Subscribers can receive notifications about new or upcoming community events. | DD-001 |
-| RF-010 | Accepted | Events can be scheduled in the future. | DD-002 |
-| RF-011 | Accepted | One event can support multiple independent social spaces. | DD-002 |
-| RF-012 | Accepted | Social spaces can be created automatically or by human actors, with identifiable provenance. | DD-002 |
-| RF-013 | Accepted | A social space can open before the associated occurrence. | DD-002 |
-| RF-014 | Accepted | Compose and suspend capabilities hierarchically. | DD-003 |
-| RF-015 | Accepted | Nodes can have multiple owners with inherited authority. | DD-004 |
-| RF-016 | Accepted | Preserve individual history summaries independently of removed social contexts. | DD-005 |
-| RF-017 | Accepted | Offer event-specific following independently of participation and subscriptions. | DD-006 |
-| RF-018 | Accepted | Support optional restricted access, including invitation or approval mechanisms. | DD-007 |
-| RF-019 | Proposed | Send event-specific change notifications to interested users; timing and preferences pending. | DD-006, OQ-008 |
+## RF-001
+
+**UID**: RF-001 \
+**Status**: Accepted
+
+Support persistent thematic communities.
+
+Trace: DD-001
+
+## RF-002
+
+**UID**: RF-002 \
+**Status**: Accepted
+
+Users may subscribe to communities.
+
+Trace: DD-001, DD-006
+
+## RF-003
+
+**UID**: RF-003 \
+**Status**: Accepted
+
+Communities can exist without events.
+
+Trace: DD-001
+
+## RF-004
+
+**UID**: RF-004 \
+**Status**: Accepted
+
+Users or automated agents can incorporate events.
+
+Trace: VP-001
+
+## RF-005
+
+**UID**: RF-005 \
+**Status**: Accepted
+
+Users may express interest in events independently of other relations.
+
+Trace: DD-006
+
+## RF-006
+
+**UID**: RF-006 \
+**Status**: Accepted
+
+Users may participate in social spaces and use available contextual capabilities.
+
+Trace: DD-002, DD-003
+
+## RF-007
+
+**UID**: RF-007 \
+**Status**: Accepted
+
+Completed events are removed; exact timing is open.
+
+Trace: DD-002, OQ-001
+
+## RF-008
+
+**UID**: RF-008 \
+**Status**: Accepted
+
+Event and social-space relationships are ephemeral and removed with their context.
+
+Trace: DD-002, DD-005
+
+## RF-009
+
+**UID**: RF-009 \
+**Status**: Accepted
+
+Subscribers can receive notifications about new or upcoming community events.
+
+Trace: DD-001
+
+## RF-010
+
+**UID**: RF-010 \
+**Status**: Accepted
+
+Events can be scheduled in the future.
+
+Trace: DD-002
+
+## RF-011
+
+**UID**: RF-011 \
+**Status**: Accepted
+
+One event can support multiple independent social spaces.
+
+Trace: DD-002
+
+## RF-012
+
+**UID**: RF-012 \
+**Status**: Accepted
+
+Social spaces can be created automatically or by human actors, with identifiable provenance.
+
+Trace: DD-002
+
+## RF-013
+
+**UID**: RF-013 \
+**Status**: Accepted
+
+A social space can open before the associated occurrence.
+
+Trace: DD-002
+
+## RF-014
+
+**UID**: RF-014 \
+**Status**: Accepted
+
+Compose and suspend capabilities hierarchically.
+
+Trace: DD-003
+
+## RF-015
+
+**UID**: RF-015 \
+**Status**: Accepted
+
+Nodes can have multiple owners with inherited authority.
+
+Trace: DD-004
+
+## RF-016
+
+**UID**: RF-016 \
+**Status**: Accepted
+
+Preserve individual history summaries independently of removed social contexts.
+
+Trace: DD-005
+
+## RF-017
+
+**UID**: RF-017 \
+**Status**: Accepted
+
+Offer event-specific following independently of participation and subscriptions.
+
+Trace: DD-006
+
+## RF-018
+
+**UID**: RF-018 \
+**Status**: Accepted
+
+Support optional restricted access, including invitation or approval mechanisms.
+
+Trace: DD-007
+
+## RF-019
+
+**UID**: RF-019 \
+**Status**: Proposed
+
+Send event-specific change notifications to interested users; timing and preferences pending.
+
+Trace: DD-006, OQ-008
+
+## Notes
 
 Capability examples (not mandatory implementations): group chat, real-time participant map, venue floorplan, and live film comments.
-
-RF-014 structured specification: [traceability and original excerpts](../specification/requirements.md).

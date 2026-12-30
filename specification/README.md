@@ -6,10 +6,10 @@ Minimal, executable specification tooling for **hierarchical capability composit
 
 - [`capabilities.feature`](capabilities.feature): original Gherkin suspension and restoration examples.
 - [`capabilities.yaml`](capabilities.yaml): original CEL postcondition for effective-set intersection and preservation of descendant local configuration.
-- [`requirements.md`](requirements.md): original accepted excerpts, UIDs and links to authoritative RF-014, RN-009, RN-012 and DD-003 sources. Those sources also link back here.
-- [`strictdoc_config.py`](strictdoc_config.py): native requirement-to-source range traceability; adapted project title and removed unused DIFF feature.
+- The authoritative [functional requirements](../requirements/functional.md), [business rules](../requirements/business-rules.md) and [decision](../decisions/003-capability-composition.md) contain native Markdown UID/status metadata. There is no copied requirement baseline.
+- [`strictdoc_config.py`](../strictdoc_config.py): exports those three original documents and the two DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (seven positive/negative cases), excerpt drift detection and trace-range checks. Nonzero exit means failure.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (seven positive/negative cases), and trace-range checks. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
@@ -17,7 +17,7 @@ Exact installation, validation and documentation generation commands are in the 
 
 The two Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
 
-Four UIDs × two source artifacts give eight native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Original Markdown remains authoritative; copied excerpt drift is checked automatically. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. Gherkin↔CEL semantic alignment still requires review.
+Four UIDs × two source artifacts give eight native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. Gherkin↔CEL semantic alignment still requires review.
 
 ## Iterative development
 
