@@ -180,6 +180,12 @@ The human selected idempotent success, not rejection or exclusion of repeats. [G
 
 Gherkin is syntax-checked and manually derived into Node tests, not step-bound. CEL independently checks serialized actual results, with before-state captured before calls, plus deliberately invalid fixtures. No formal proof, account validation, access enforcement, event/participation implementation or notification delivery is claimed.
 
+### Subscription tests-first evidence
+
+- Modeling commit `0fde693` records the approved decision and declaration-only contracts before runtime implementation.
+- `npm test` **failed as expected** because the new subscription runtime exports do not yet exist; all 16 previous domain tests passed. Five new Node acceptance/property tests are manually derived from the structured contracts, including the exact repeated-subscription Gherkin scenario name.
+- `npm run test:spec` **failed as expected** only on the new actual subscription-results check. All seven previous specification tests, the new Gherkin/name/range checks and all 26 new positive/negative CEL fixtures passed. The new actual-results matrix will evaluate 128 subscribe results (including repeats) and 512 membership observations. No RF-002 conformance is claimed at this tests-first stage.
+
 ### Baseline verification evidence
 
 At `f489d34`, before subscription implementation:
