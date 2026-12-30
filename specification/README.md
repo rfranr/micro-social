@@ -244,6 +244,13 @@ The human explicitly approved fresh caller-supplied event identity, opaque descr
 
 Only RF-004 is a normative trace target for this new slice; related sources remain context rather than claims of other implemented requirements. Existing `@relation` ranges, StrictDoc configuration and LSP scanning provide bidirectional navigation without new tooling. Gherkin remains manually derived into executable tests, not step-bound. Finite tests and CEL evaluations are evidence, not proof over every input or whole-application conformance.
 
+### Event tests-first evidence
+
+- Modeling commit `86940ed` records approved behavior, declaration-only TypeScript contracts, Gherkin and CEL before implementation.
+- Five manually derived Node acceptance/property tests retain all three Gherkin scenario names, check exact provenance for each actor kind, all frames across 120 admissible requests, and opaque identities with equal descriptions.
+- `npm test` **failed as expected** because `incorporateEvent` has no runtime export yet. All 21 previous tests passed. `npm run test:spec` **failed as expected** only on the new event actual-results check; all 10 previous specification tests, the new Gherkin/name/range checks and all 24 event CEL positive/negative fixtures passed.
+- The event matrix will evaluate 120 actual results: five existing event counts (0–4) × two communities × two actor kinds × three descriptions × two actor identities. Before-state is captured before invocation; input immutability is checked separately. No event conformance is claimed at this tests-first stage.
+
 ### Baseline verification evidence
 
 At base `9055980`, `npm run verify` **passed**: all **21 Node domain tests**, all **10 specification tests**, and TypeScript 5.9.3 compilation. The unchanged validator includes 51 positive/negative CEL fixture cases and 1,663 actual implementation-result evaluations for the previous capability, community and subscription slices. These are regression results only: no RF-004 acceptance test, event implementation or event CEL conformance is claimed. RF-004's functional status remains Accepted; its separate Implementation metadata records the pause. No open question is closed and no merge is performed.
