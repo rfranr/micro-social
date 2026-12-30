@@ -21,6 +21,10 @@ Pre-event separation is accepted. A configurable post-event period is proposed. 
 
 The originally discussed event states (scheduled, in progress, finished, deleted) are a working vocabulary, not a formally accepted transition system.
 
+## Bounded RF-010 scheduling
+
+[RF-010](../../requirements/functional.md#rf-010) and the [approved scheduling contract](policies.md#event-scheduling-contract) add a separate in-memory operation on an unscheduled incorporated event. This iteration requires safe-integer UTC epoch millisecond start/end/reference instants with `start > reference` and `end > start` at scheduling time. Required end times are not a universal rule for future event types. These comparisons are not ongoing state invariants: an existing schedule remains unchanged as time progresses or later scheduling calls supply a later reference. No lifecycle state machine, clock reading, timer, rescheduling, cancellation or deletion behavior is implied.
+
 ## Deletion
 
 - Completed events are removed along with their event interest relationships.

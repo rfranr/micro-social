@@ -40,11 +40,11 @@ Trace: DD-001
 **UID**: RF-004 \
 **Status**: Accepted
 
-**Implementation:** Implemented for the approved bounded in-memory incorporation contract: fresh event identity, opaque description, one existing community and retained actor identity/kind. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [code](../domain/events.ts), [executable acceptance tests](../domain/events.test.ts) and [verification evidence/limits](../specification/README.md#event-implementation-and-conformance-evidence). Provenance implies neither ownership nor authorization. No scheduling, social-space creation, duplicate detection, repeated-incorporation policy, storage or integration is implemented; the community projection is iteration-local.
+**Implementation:** Implemented for the approved bounded in-memory incorporation contract: fresh event identity, opaque description, one existing community and retained actor identity/kind. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [code](../domain/events.ts), [executable acceptance tests](../domain/events.test.ts) and [verification evidence/limits](../specification/README.md#event-implementation-and-conformance-evidence). Provenance implies neither ownership nor authorization. Incorporation establishes no schedule or social space; it preserves existing events including their optional schedules. Duplicate detection, repeated-incorporation policy, storage and integration remain outside this contract; the community projection is iteration-local. [RF-010](#rf-010) adds a separate scheduling operation.
 
 Users or automated agents can incorporate events.
 
-**Approved bounded clarification:** incorporate a fresh caller-identified event with opaque descriptive text into one existing community, retaining opaque actor identity and kind (user or automated agent). Provenance implies neither ownership nor authorization. Both actor kinds use the same domain transformation; eligibility is external. No social space is required or created. The single-community projection is iteration-local, not a permanent global prohibition on multi-community associations. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate.
+**Approved bounded clarification:** incorporate a fresh caller-identified event with opaque descriptive text into one existing community, retaining opaque actor identity and kind (user or automated agent). Provenance implies neither ownership nor authorization. Both actor kinds use the same domain transformation; eligibility is external. No social space is required or created. The single-community projection is iteration-local, not a permanent global prohibition on multi-community associations. Repeated incorporation and duplicate-occurrence detection remain unspecified. No schedule is established by incorporation; RF-010 is a separate operation.
 
 Trace: VP-001
 
@@ -98,7 +98,11 @@ Trace: DD-001
 **UID**: RF-010 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for the approved bounded in-memory scheduling transformation. Temporal admissibility is a precondition, not runtime validation; no lifecycle or clock behavior is claimed. See [contracts](../docs/domain/policies.md#event-scheduling-contract), [model](../domain/events.ts), [Gherkin](../specification/scheduling.feature), [CEL](../specification/scheduling.yaml), [acceptance tests](../domain/scheduling.test.ts) and [review/evidence](../specification/README.md#event-scheduling-functional-review).
+
 Events can be scheduled in the future.
+
+**Human-approved bounded clarification:** separately schedule an existing unscheduled event using required start and end instants and an explicit reference instant, all JavaScript-safe-integer UTC Unix epoch milliseconds. At scheduling time, start is strictly after reference and end strictly after start. These are call preconditions, not restrictions requiring events to remain in the future as time progresses. Required end times are local to this iteration, not mandatory for all future event types. Preserve event identity, community association, description, original actor provenance, other events, community state and input snapshots. Existing identity, valid instants/interval and external eligibility follow the approved partial-contract convention; invalid-input outcomes remain unspecified. Rescheduling, repeats, cancellation, lifecycle transitions, timers and automatic deletion are outside scope. No domain operation reads the system clock.
 
 Trace: DD-002
 

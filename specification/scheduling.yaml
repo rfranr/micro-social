@@ -1,0 +1,26 @@
+# Unordered full event-entry lists before/after, including optional schedule.
+# Valid before-state, existing unscheduled target and external eligibility assumed.
+# Safe integer and future inequalities are call preconditions, not ongoing invariants.
+# reference is supplied explicitly; no clock or later-time invariant is modeled.
+# @relation(RF-010, scope=range_start)
+constraints:
+  schedule: >-
+    [state.reference, state.requested.start, state.requested.end].all(t,
+      type(t) == int && t >= -9007199254740991 && t <= 9007199254740991) &&
+    state.requested.start > state.reference &&
+    state.requested.end > state.requested.start &&
+    size(state.requested) == 2 &&
+    size(state.before.filter(e, e.id == state.id)) == 1 &&
+    state.before.filter(e, e.id == state.id).all(e, !('schedule' in e)) &&
+    size(state.after) == size(state.before) &&
+    state.after.all(e, size(state.after.filter(f, f.id == e.id)) == 1) &&
+    state.before.all(b, state.after.exists(a,
+      b.id == a.id &&
+      (b.id != state.id ? a == b :
+        size(a) == 5 && a.communityId == b.communityId &&
+        a.description == b.description && a.provenance == b.provenance &&
+        a.schedule == state.requested))) &&
+    size(state.communities_after) == size(state.communities_before) &&
+    state.communities_before.all(c, c in state.communities_after) &&
+    state.communities_after.all(c, c in state.communities_before)
+# @relation(RF-010, scope=range_end)
