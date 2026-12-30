@@ -7,7 +7,7 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 **UID**: RF-001 \
 **Status**: Accepted
 
-**Implementation:** Bounded in-memory lifecycle contract approved and specified; implementation pending. [Domain contracts](../docs/domain/policies.md#persistent-community-contracts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [review and verification](../specification/README.md#persistent-community-readiness-review). No storage durability is claimed.
+**Implementation:** Implemented for bounded in-memory create/inspect operations with event-independent community lifetime; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No storage or restart durability is claimed.
 
 Support persistent thematic communities.
 
@@ -27,7 +27,7 @@ Trace: DD-001, DD-006
 **UID**: RF-003 \
 **Status**: Accepted
 
-**Implementation:** Shared in-memory RF-001/RF-003 contract approved and specified; implementation pending. [Domain contracts](../docs/domain/policies.md#persistent-community-contracts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [review and verification](../specification/README.md#persistent-community-readiness-review). The accepted zero-event requirement is unchanged.
+**Implementation:** Implemented for creation and inspection without events; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No event association/removal operation or broader lifecycle policy is claimed.
 
 Communities can exist without events.
 

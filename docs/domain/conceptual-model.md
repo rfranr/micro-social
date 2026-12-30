@@ -13,6 +13,8 @@ This is a conceptual hierarchy, not a database schema or object-oriented inherit
 
 For the bounded single-parent capability slice, the [minimal configured/effective state and operation contracts](policies.md#minimal-domain-state) refine this model without adding an implementation model. Their bounded TypeScript model is provisionally approved for implementation; [acceptance derivations and unresolved decisions](../../specification/README.md#capability-contract-review) delimit readiness.
 
+The [bounded persistent-community model](../../domain/communities.ts) projects identity and thematic information with [create/inspect contracts](policies.md#persistent-community-contracts). Its lifetime is independent of event existence; it is not a full governance node, event-association model or storage implementation. See [acceptance and conformance evidence](../../specification/README.md#persistent-community-readiness-review).
+
 ## Social relationships
 
 ```mermaid

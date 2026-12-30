@@ -19,21 +19,27 @@ export type CommunitySnapshot = ReadonlyMap<CommunityId, Community>;
  * Authorization, ownership initialization, validation and invalid-input outcomes
  * are external to this partial domain contract, as are event and storage lifecycles.
  */
-export declare function createCommunity(
+export function createCommunity(
   before: CommunitySnapshot,
   id: CommunityId,
   theme: string,
-): CommunitySnapshot;
+): CommunitySnapshot {
+  const after = new Map(before);
+  after.set(id, { theme });
+  return after;
+}
 
 /**
  * @see ../docs/domain/policies.md#persistent-community-contracts
  * Requires an existing identity. Observes its theme without changing the snapshot,
  * including when no events exist. No event context or runtime durability is implied.
  */
-export declare function inspectCommunity(
+export function inspectCommunity(
   snapshot: CommunitySnapshot,
   id: CommunityId,
-): Community;
+): Community {
+  return snapshot.get(id)!;
+}
 
 // @relation(DD-001, scope=range_end)
 // @relation(RF-003, scope=range_end)

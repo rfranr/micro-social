@@ -8,6 +8,8 @@ The product is a micro-social network organized around events. A thematic commun
 **UID**: DD-001 \
 **Status**: Accepted
 
+**Implementation:** Implemented for the bounded in-memory RF-001/RF-003 create/inspect slice only; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). Discovery, subscriptions and social-interaction enforcement remain outside this slice.
+
 Persistent thematic communities support discovery and subscriptions. Social interaction exists only within an event context, not independently within a thematic community.
 
 ## Bounded implementation clarification

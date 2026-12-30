@@ -1,24 +1,27 @@
 # Specification workspace
 
-Minimal, executable specification tooling for **hierarchical capability composition**, reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf`. Other product behavior remains outside this slice; only the two provisionally approved domain operations are implemented, with no infrastructure or complete application.
+Minimal, executable specification tooling for **hierarchical capability composition** and **persistent thematic communities**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community slice. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
 
 ## Artifacts
 
 - [`capabilities.feature`](capabilities.feature): original Gherkin suspension and restoration examples.
 - [`capabilities.yaml`](capabilities.yaml): original CEL postcondition for effective-set intersection and preservation of descendant local configuration.
 - The authoritative [functional requirements](../requirements/functional.md), [business rules](../requirements/business-rules.md) and [decision](../decisions/003-capability-composition.md) contain native Markdown UID/status metadata. There is no copied requirement baseline.
-- [`strictdoc_config.py`](../strictdoc_config.py): exports those three original documents and the two DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
+- [`communities.feature`](communities.feature), [`communities.yaml`](communities.yaml), [`../domain/communities.ts`](../domain/communities.ts) and [`../domain/communities.test.ts`](../domain/communities.test.ts): event-independent create/inspect contracts and derived acceptance tests, traced to RF-001/RF-003 and [DD-001](../decisions/001-event-centric-social.md).
+- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003, plus four DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
 - [`../domain/capabilities.ts`](../domain/capabilities.ts) and [`../domain/capabilities.test.ts`](../domain/capabilities.test.ts): the bounded implementation and manually derived `node:test` / `node:assert/strict` acceptance/property tests, with navigable `@relation` annotations.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (seven positive/negative cases), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (25 positive/negative cases across both slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
 ## Scope and limits
 
-The two Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
+The following capability-specific limits remain unchanged. The separate [community review](#persistent-community-readiness-review) records that slice's contracts and limits.
 
-Four UIDs × two source artifacts give eight native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
+The two capability Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
+
+Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts give 14 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
 
 ## Capability contract review
 
@@ -100,7 +103,7 @@ The current human request provisionally approves the bounded TypeScript model fo
 
 ## Persistent-community readiness review
 
-**Status:** the human has approved the bounded in-memory RF-001/RF-003 scope. Domain contracts and structured specifications are recorded; implementation and conformance evidence follow separately. Branch `feature/persistent-communities` starts at latest fetched `origin/main`, `555d782`. This review follows the current Beyond Codegen Framework v0.2 provisional methodology and RF-014's separation of functional approval, bounded implementation and conformance evidence.
+**Status:** the human-approved bounded in-memory RF-001/RF-003 create/inspect operations are implemented and verified as recorded below. Persistence denotes functional lifecycle independent of events, not technical durability. Branch `feature/persistent-communities` starts at latest fetched `origin/main`, `555d782`. This review follows the current Beyond Codegen Framework v0.2 provisional methodology and RF-014's separation of functional approval, bounded implementation and conformance evidence.
 
 ### Accepted behavior and boundaries
 
@@ -127,7 +130,7 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 
 ### Baseline verification evidence
 
-`npm run verify` passed on Node.js 24.16.0 at `555d782`: **11 domain tests**, **4 specification tests** (including the existing seven CEL cases and 708 actual capability-result checks), and TypeScript 5.9.3 typecheck. This is regression evidence for RF-014 only, not RF-001/RF-003 conformance. Functional `Status` values remain Accepted; their separate `Implementation` notes record the pending approval truthfully. No merge is performed.
+`npm run verify` passed on Node.js 24.16.0 at `555d782`: **11 domain tests**, **4 specification tests** (including the existing seven CEL cases and 708 actual capability-result checks), and TypeScript 5.9.3 typecheck. This is regression evidence for RF-014 only, not RF-001/RF-003 conformance. At that review stage, functional `Status` values remained Accepted and separate `Implementation` notes recorded pending approval. The subsequent human clarification and completion evidence below supersede that pending state. No merge is performed.
 
 ### Community tests-first evidence
 
@@ -135,6 +138,16 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 - Derived [`communities.test.ts`](../domain/communities.test.ts) retains all three Gherkin scenario names and adds identity separation and repeated-creation/read-only frame cases. `npm test` now discovers both domain test files through the existing script.
 - The existing validator now compiles both community CEL constraints, checks 18 positive/negative fixtures, validates Gherkin scenario names and relation ranges, and collects actual Node operation results for 45 creations plus 270 inspections. Negative fixtures cover missing/extra records, erased/changed existing communities, reused/duplicated identities and incorrect observations. No generator or dependency was added.
 - Before implementation: `npm test` **failed as expected** on the absent community runtime exports; all 11 existing capability tests passed. `npm run test:spec` likewise **failed as expected** only on the new implementation-results check. The new CEL fixtures/Gherkin checks and all previous specification tests passed. These failures establish test derivation, not conformance.
+
+### Community implementation and conformance evidence
+
+- Tests-first commit `658bfd3` precedes the runtime implementation. `createCommunity` copies the input map and adds the supplied identity/theme; `inspectCommunity` reads an existing identity. No event model, timer, database, repository, adapter, dependency or architectural layer was introduced. Domain files remain code-only.
+- `npm run verify`: **passed**, 16 Node tests (all 11 previous capability tests plus five community tests), seven Python specification tests, and TypeScript 5.9.3 compilation of both implementation files. As in RF-014, Node tests execute natively and are not part of the compiler project; no Node typings dependency was added.
+- The community CEL checks evaluate **45 actual creation results and 270 actual inspection results**: five initial collection sizes (0–4) × three existing themes × three requested themes, then every resulting identity inspected before/after clearing a separate illustrative event context. Before-states are captured before calls; creation additionally checks input immutability. All 315 actual-result checks and all 18 positive/negative community fixtures pass. The original seven capability fixtures and 708 actual-result checks still pass unchanged: **25 fixtures and 1,023 actual-result CEL evaluations total**.
+- This matrix provides finite conformance evidence, not proof over all inputs. External event-context variation demonstrates the community operations' independence, **not** an implemented event deletion/lifecycle or association model. Missing/duplicate identities and validation/authority outcomes remain outside the specified operation preconditions. No claim is made for persistence across process restarts, storage, full governance-node creation, subscriptions, notifications or application behavior.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, 10 protocol tests, including all new domain/test/Gherkin/YAML relations resolving to RF-001/RF-003/DD-001 and reverse requirement references. No LSP server change was needed. No editor UI verification is claimed.
+- `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed** with four authoritative Markdown documents and four DSL sources. DD-001 now uses the same native UID/status convention as DD-003. The six additional community relationships use existing source-range integration; no grammar change was needed. Generated HTML remains ignored.
+- `git diff --check`: **passed**. Requirement `Implementation` metadata records scoped implementation and links to this evidence; functional `Status` values remain Accepted. OQ-012 is resolved only by the explicit human clarification. Other open questions remain open; no merge is performed.
 
 ## Iterative development
 
