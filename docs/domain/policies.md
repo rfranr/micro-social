@@ -117,6 +117,16 @@ Extend the existing `IncorporatedEvent` with an optional `schedule: {start, end}
 
 These are partial contracts: invalid/missing identity, unsafe/noninteger instants, inadmissible intervals, repeats, rescheduling, cancellation and concurrency outcomes are unspecified, not implemented rejection policies. No system-clock read, ongoing future invariant, lifecycle transition, timer, job, automatic deletion, notification, storage or infrastructure is introduced. Time-zone/string conversion and broader OQ-001 lifecycle semantics remain outside scope. Merely advancing the reference used for a later operation does not mutate an earlier schedule.
 
+## Social-space creation contract
+
+Source: [RF-012](../../requirements/functional.md#rf-012), [RN-004/RN-005/RN-007](../../requirements/business-rules.md#rn-004), [DD-002](../../decisions/002-social-space.md#bounded-rf-012-clarification) and human approval of [OQ-015](../../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics). [Model](../../domain/social-spaces.ts), [Gherkin](../../specification/social-spaces.feature), [CEL](../../specification/social-spaces.yaml), [acceptance tests](../../domain/social-spaces.test.ts), [review/evidence](../../specification/README.md#social-space-creation-functional-review).
+
+`SocialSpaceSnapshot` extends the existing `EventSnapshot` with a map from opaque `SocialSpaceId` to `{eventId, provenance: EventProvenance}`. Every space references an existing event and records an explicit actor identity/kind. Human creators (including organizers) use `user`; automatic/platform actors use `automated-agent`. Organizer is a role, not a new kind; no role model is introduced. Space creator provenance is independent of the event's incorporation provenance, with no ownership or authority implied.
+
+`createSocialSpace(before, id, eventId, provenance)` requires valid state, a fresh space identity, an existing event and external eligibility. It returns a snapshot adding exactly the requested space. Preserve complete prior spaces, events (including optional schedules and original actor provenance), communities and input snapshots. Copy requested provenance so later request edits cannot change the result. Maps are keyed by space identity, not event identity; there is no one-space-per-event restriction. RF-011's broader independent-space functionality remains a separate iteration.
+
+This is a partial contract, not runtime input validation: duplicate identity handling, missing/invalid inputs and concurrency outcomes remain unspecified. Readonly callers must not mutate snapshots; runtime freezing is not promised. No schedule prerequisite is imposed. Creation is not opening/activation and introduces no temporal fields, triggers, lifecycle behavior, ownership, authorization, participation, runtime capabilities or storage. RF-013 and OQ-001/OQ-003 remain outside this slice.
+
 ## Ownership — accepted (DD-004)
 
 Let O(n) be direct owners and A(n) effective authority.

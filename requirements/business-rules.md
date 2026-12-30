@@ -36,6 +36,8 @@ Trace: DD-001
 **UID**: RN-004 \
 **Status**: Accepted
 
+**Implementation:** Bounded creation retains an existing event reference under valid-state/existing-event preconditions; no runtime validation or deletion enforcement is claimed. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence).
+
 Every Social Space is associated with an Event.
 
 Trace: DD-002
@@ -44,6 +46,8 @@ Trace: DD-002
 
 **UID**: RN-005 \
 **Status**: Accepted
+
+**Implementation:** Bounded creation retains explicit creator identity/kind independently of event provenance, without ownership or authority. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). No actor registry, organizer verification or provenance display is implemented.
 
 Every Social Space has an identifiable creator.
 
@@ -62,6 +66,8 @@ Trace: DD-002
 
 **UID**: RN-007 \
 **Status**: Accepted
+
+**Implementation:** Both human and automated actors use the same bounded create transformation. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic triggers, authorization, opening and lifecycle behavior remain outside scope.
 
 Social Space creation may be automatic or human-initiated.
 

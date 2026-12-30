@@ -17,6 +17,8 @@ The [bounded persistent-community model](../../domain/communities.ts) projects i
 
 The [bounded event-incorporation model](../../domain/events.ts) reuses the community snapshot and records event identity, description, one existing community reference and actor provenance. Its [approved contracts](policies.md#event-incorporation-contracts) do not impose a permanent global single-community restriction, require/create social spaces, or implement scheduling. Actor provenance implies neither ownership nor authorization; see [acceptance and conformance evidence](../../specification/README.md#event-incorporation-functional-review).
 
+The [bounded social-space model](../../domain/social-spaces.ts) extends the existing event snapshot with independently identified spaces referencing an existing event and explicit creator provenance. Its [creation contract](policies.md#social-space-creation-contract) preserves prior spaces, events and communities and has no one-space-per-event restriction. Creator provenance reuses existing actor identity/kind without implying ownership or authority; no full governance node, participation, opening, lifecycle or automatic trigger is implemented. RF-011/RF-013 remain separate iterations; see [RF-012 conformance evidence](../../specification/README.md#social-space-implementation-and-conformance-evidence).
+
 ## Social relationships
 
 ```mermaid

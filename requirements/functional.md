@@ -120,9 +120,11 @@ Trace: DD-002
 **UID**: RF-012 \
 **Status**: Accepted
 
-**Implementation:** Not implemented; functional review is paused for human approval of the bounded creation data, creator-kind mapping and operation preconditions in [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics). See the [review, proposed continuation and regression evidence](../specification/README.md#social-space-creation-functional-review). Accepted intent is unchanged; existing regressions are not RF-012 conformance evidence.
+**Implementation:** Implemented and verified for bounded in-memory creation with an existing event and explicit independent creator provenance, preserving prior state without one-space-per-event restriction. See [contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [acceptance tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [conformance evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic creation means an explicit automated-actor call, not an implemented trigger or scheduler. Invalid inputs and broader RF-011/RF-013 behavior are not claimed.
 
 Social spaces can be created automatically or by human actors, with identifiable provenance.
+
+**Human-approved bounded clarification:** create a fresh caller-identified space associated with an existing event and explicit creator provenance, reusing existing actor identity/kind (`user` for humans including organizers; `automated-agent` for automatic/platform actors). Organizer is a role, not a new kind. Space creator provenance is independent of event incorporation provenance and implies neither ownership nor authority. Valid state, fresh identity, existing event and external eligibility are preconditions. Preserve all prior spaces, complete events and communities; impose no one-space-per-event restriction. Duplicate identity handling, authorization, ownership, participation, opening and lifecycle semantics remain outside this iteration. RF-011/RF-013 remain separate. See [OQ-015 approval](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics).
 
 Trace: DD-002
 

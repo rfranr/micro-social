@@ -6,7 +6,7 @@ An event-centric social platform for ephemeral communities, developed through to
 
 Micro-social organizes temporary social interaction around events, while persistent thematic communities support event discovery and subscriptions. The first intended proof of concept is an indie music community; the same domain should support other contexts, such as live discussion of a film.
 
-This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions, event incorporation and future scheduling, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
+This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions, event incorporation, future scheduling and social-space creation, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
 
 ## Reading order
 
@@ -26,7 +26,7 @@ These are iterative, mutually informing activities, not sequential project-wide 
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
-The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition, persistent-community, subscription, event-incorporation and scheduling slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
+The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition, persistent-community, subscription, event-incorporation, scheduling and social-space-creation slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
 
 The [capability domain state and operation contracts](docs/domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) have a provisionally approved bounded TypeScript model and implementation. OQ-005 remains open; no merge is approved.
 
@@ -37,6 +37,8 @@ The [subscription contracts](docs/domain/policies.md#community-subscription-cont
 The [event-incorporation contract](docs/domain/policies.md#event-incorporation-contracts) implements RF-004 as an in-memory transformation reusing community state and retaining actor identity/kind for users and automated agents. Provenance is not ownership or authorization. One community per event is an iteration-local projection, not a global association restriction. No social space or schedule is required/created; RF-010 remains separate. See [acceptance derivations and conformance evidence](specification/README.md#event-incorporation-functional-review).
 
 The [scheduling contract](docs/domain/policies.md#event-scheduling-contract) implements RF-010 as a separate pure transformation on an unscheduled RF-004 event. Safe-integer UTC epoch millisecond start/end/reference instants and strict future/order comparisons are call preconditions, not runtime validation or ongoing time-dependent invariants. Scheduling preserves original actor provenance and unrelated state; incorporation remains unchanged. End times are required only for this iteration. See [acceptance derivations and conformance evidence](specification/README.md#scheduling-implementation-and-conformance-evidence). No system-clock reads, rescheduling, cancellation, lifecycle transitions, timers or automatic deletion are introduced.
+
+The [social-space creation contract](docs/domain/policies.md#social-space-creation-contract) implements RF-012 with fresh space identity, existing event reference and explicit independent creator provenance, reusing existing event/actor models. Human and automated actors use the same operation; provenance confers neither ownership nor authority. Existing spaces, complete events and communities are preserved without a one-space-per-event restriction. See [acceptance derivations and conformance evidence](specification/README.md#social-space-implementation-and-conformance-evidence). Automatic creation is an explicit automated-actor call, not a trigger or scheduler. RF-011/RF-013, authorization, participation, opening, lifecycle and storage remain separate.
 
 ## Editor traceability (optional proof of concept)
 
@@ -72,7 +74,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
 | `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
 
-Expected: 30 passing Node tests, 16 passing specification tests (107 CEL fixture cases and 1,843 CEL checks of actual implementation results), and successful TypeScript compilation. All fourteen Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
+Expected: 35 passing Node tests, 19 passing specification tests (140 CEL fixture cases and 2,003 CEL checks of actual implementation results), and successful TypeScript compilation. All seventeen Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
 
 ### Generate specification documentation (independent)
 
@@ -82,6 +84,6 @@ StrictDoc export is not part of `npm run verify`. Run it separately when needed:
 .venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-010 / RF-014**, **Business rules → RN-003 / RN-009 / RN-012 / RN-016 / RN-022**, or the **Decision** sections of **DD-001 / DD-003 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-010 / RF-012 / RF-014**, **Business rules → RN-003 / RN-004 / RN-005 / RN-007 / RN-009 / RN-012 / RN-016 / RN-022**, or the **Decision** sections of **DD-001 / DD-002 / DD-003 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
 
-The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus the ten DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.
+The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-002/DD-003/DD-006, plus the twelve DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.

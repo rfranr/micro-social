@@ -1,6 +1,6 @@
 # Specification workspace
 
-Minimal, executable specification tooling for **hierarchical capability composition**, **persistent thematic communities**, **community subscriptions**, **event incorporation** and **future event scheduling**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community, subscription and event-incorporation slices. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
+Minimal, executable specification tooling for **hierarchical capability composition**, **persistent thematic communities**, **community subscriptions**, **event incorporation** and **future event scheduling** and **social-space creation**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community, subscription and event-incorporation slices. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
 
 ## Artifacts
 
@@ -11,10 +11,11 @@ Minimal, executable specification tooling for **hierarchical capability composit
 - [`subscriptions.feature`](subscriptions.feature), [`subscriptions.yaml`](subscriptions.yaml), [`../domain/subscriptions.ts`](../domain/subscriptions.ts) and [`../domain/subscriptions.test.ts`](../domain/subscriptions.test.ts): idempotent subscribe/inspect contracts traced to RF-002, RN-003/RN-016/RN-022 and DD-006.
 - [`events.feature`](events.feature), [`events.yaml`](events.yaml), [`../domain/events.ts`](../domain/events.ts) and [`../domain/events.test.ts`](../domain/events.test.ts): approved incorporation with actor provenance, traced to RF-004; community state is reused.
 - [`scheduling.feature`](scheduling.feature), [`scheduling.yaml`](scheduling.yaml), [`../domain/events.ts`](../domain/events.ts) and [`../domain/scheduling.test.ts`](../domain/scheduling.test.ts): approved RF-010 scheduling contract, preserving RF-004 incorporation behavior and provenance.
-- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus ten DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
+- [`social-spaces.feature`](social-spaces.feature), [`social-spaces.yaml`](social-spaces.yaml), [`../domain/social-spaces.ts`](../domain/social-spaces.ts) and [`../domain/social-spaces.test.ts`](../domain/social-spaces.test.ts): RF-012 creation with independent creator provenance, traced to RF-012, RN-004/RN-005/RN-007 and DD-002.
+- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-002/DD-003/DD-006, plus twelve DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
 - [`../domain/capabilities.ts`](../domain/capabilities.ts) and [`../domain/capabilities.test.ts`](../domain/capabilities.test.ts): the bounded implementation and manually derived `node:test` / `node:assert/strict` acceptance/property tests, with navigable `@relation` annotations.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (107 positive/negative cases across all five slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (140 positive/negative cases across all six slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
@@ -24,7 +25,7 @@ The following capability-specific limits remain unchanged. The separate [communi
 
 The two capability Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
 
-Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts plus five subscription UIDs × two source artifacts plus one event-incorporation UID × two source artifacts plus one scheduling UID × two source artifacts give 28 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
+Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts plus five subscription UIDs × two source artifacts plus one event-incorporation UID × two source artifacts plus one scheduling UID × two source artifacts plus five social-space UIDs × two source artifacts give 38 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
 
 ## Capability contract review
 
@@ -328,7 +329,7 @@ At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, 
 
 ## Social-space-creation functional review
 
-**Status:** Paused for human approval of [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics). Branch `feature/social-space-creation` starts from latest fetched `origin/main`, `544d17a` (PR #5, RF-010). This review follows Beyond Codegen Framework v0.2 and existing scoped-contract/evidence conventions. No framework file is modified. Accepted intent is not approval of the proposed details below.
+**Status:** The bounded operation is implemented and verified below. The human approved all three [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics) points and the explicit clarifications recorded in [DD-002](../decisions/002-social-space.md#bounded-rf-012-clarification). Modeling, tests-first derivation and implementation proceed on `feature/social-space-creation-implementation` from latest main `ca706d7`, which merged the review before implementation. The original review branch started at `544d17a`. This is the existing review, not a second analysis. Framework v0.2 and existing scoped-contract/evidence conventions apply; no framework file is modified.
 
 ### Functional sources and affected scope
 
@@ -338,7 +339,7 @@ At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, 
 - [DD-004](../decisions/004-contextual-ownership.md) and the [relationships](../docs/domain/relationships.md) distinguish creator, owner and organizer. [DD-003](../decisions/003-capability-composition.md) does not make runtime capability initialization part of this bounded creation slice. DD-005 ephemerality and DD-007 optional access do not authorize lifecycle/storage or access defaults here.
 - [RF-013](../requirements/functional.md#rf-013), [OQ-001/OQ-003](../discovery/open-questions.md) and the [lifecycle model](../docs/domain/lifecycles.md) leave timing and permissions outside this request. Creation must not silently mean opening, joining, activation or automatic scheduled execution. Original event incorporation provenance is distinct from a new space's creator provenance and must be preserved, including when the creators differ.
 
-### Proposed bounded continuation — not normative
+### Initial proposed bounded continuation — historical, superseded by approval
 
 Request approval of OQ-015's three choices: minimal caller-supplied space identity/event reference/provenance; reuse of `EventProvenance` for humans and automation; and partial-contract preconditions for valid state, fresh identity, existing event and external eligibility. No name/description, trigger policy or validation/error policy is proposed. Alternative required data or creator classifications need human definition before implementation.
 
@@ -347,6 +348,38 @@ If approved, model a separate pure create transformation using the existing even
 Then specify approved outcomes with Gherkin and YAML + CEL, develop the code-only TypeScript domain model alongside those contracts, derive executable acceptance tests before implementation, and independently check actual results with CEL. Planned cases cover human/automatic provenance, exact association, a space creator distinct from the event actor, complete state/input frames and finite positive/negative oracle fixtures. Preserve existing tests and source-range annotations; link RF-012 and RN-004/RN-005/RN-007 to actual artifacts in both directions once they exist. Add DD-002 to the existing StrictDoc export when normative DSL ranges reference it; no tooling or dependency is needed.
 
 No normative DSL, domain model, acceptance test or implementation is added while these choices await approval. RF-011/RF-013, participation, runtime capabilities, ownership, authorization, temporal lifecycle, triggers, storage and infrastructure are excluded. Existing regression results cannot establish RF-012 conformance or resolve OQ-015.
+
+### Approved modeling and acceptance derivation
+
+The human approved fresh caller-supplied space identity, existing event identity and explicit creator provenance, reusing existing actor identity/kind. Organizers are human users, not a new actor kind. Creator provenance is independent of event incorporation provenance and implies neither ownership nor authority. Valid state, fresh identity, existing event and external eligibility are preconditions. Preserve all prior spaces, complete events and communities. Do not restrict one event to one space. Duplicate identity handling, authorization, ownership, participation, opening and lifecycle remain outside scope; RF-011/RF-013 are separate iterations.
+
+[Contracts](../docs/domain/policies.md#social-space-creation-contract), [TypeScript model](../domain/social-spaces.ts), [Gherkin](social-spaces.feature) and [CEL](social-spaces.yaml) reuse the event snapshot and actor provenance without changing existing operations. Five source UIDs (RF-012, RN-004, RN-005, RN-007, DD-002) trace both DSL files and domain artifacts in both directions. DD-002 uses existing native UID metadata and is included in StrictDoc export; no tooling or dependency is added.
+
+| Structured contract | Executable acceptance derivation |
+| --- | --- |
+| Human and automatic creation | Retain exact event reference and creator identity/kind using the same operation; creator differs from original event actor |
+| Exact addition and all frames | Empty/nonempty space maps, both event references, both actor kinds, scheduled/unscheduled events; preserve full events, communities, prior spaces and inputs |
+| No one-space-per-event restriction | Creation with an existing space on the target event preserves the earlier space; no broader RF-011 functionality is claimed |
+| Independent opaque provenance | Delimiter-like IDs, identical actor IDs with different kinds, copied request provenance; no role/authority or lifecycle state |
+| Independent CEL oracle | Positive/negative fixtures for association, provenance, cardinality and frames; evaluate serialized actual implementation results captured independently before each call |
+
+Gherkin is syntax-checked and manually derived into executable Node tests, not step-bound. Finite tests/CEL checks are not a formal proof or whole-application verification. Invalid-call fixtures check oracle admissibility, not runtime rejection.
+
+### Social-space tests-first evidence
+
+- Modeling commit `4db2c69` records human approval, contracts, Gherkin/CEL and declaration-only TypeScript before implementation.
+- `npm test` **failed as expected** on the absent `createSocialSpace` runtime export; all **30 previous Node tests passed**. Five derived acceptance/property tests include the three exact Gherkin scenario names and 160 admissible requests, input/frame checks and provenance-request alias isolation.
+- `npm run test:spec` **failed as expected** only on the new actual-result collector's absent runtime export. All **16 previous specification tests**, new Gherkin/name/range checks and **33 positive/negative CEL fixtures passed**. The collector will evaluate 160 actual creations: five prior-space counts × scheduled/unscheduled snapshots × two event references × two creator kinds × two actor IDs × two space IDs. It captures all state before invocation and keeps expected provenance separate from the request argument. No conformance is claimed at this tests-first stage.
+
+### Social-space implementation and conformance evidence
+
+- Tests-first commit `88883ae` precedes runtime implementation. `createSocialSpace` copies the space map and adds exactly the requested event reference and copied provenance, retaining existing event/community snapshots. No new actor model, dependency, tooling or framework change is introduced; `domain/` remains code-only.
+- `npm run verify`: **passed**, all **35 Node tests** (30 previous plus five creation tests), **19 specification tests** (16 previous plus three creation tests) and TypeScript 5.9.3 compilation. No previous test was removed or changed except extending the existing trace-range coverage. Node tests execute natively and are not part of the implementation-only compiler project.
+- CEL independently checks **160 actual creation results**, using the matrix recorded above, and **33 positive/negative fixtures**. Before-state captures include complete event schedules/provenance, communities and prior spaces. Expected creator provenance is separate from the passed argument; changing that argument after creation checks alias isolation. Oracle negatives cover wrong/missing association, wrong creator identity/kind, nonfresh identity, missing/extra/duplicate spaces, changed prior spaces/events/schedules and changed/removed/added/duplicated communities. Negative invalid-call fixtures test oracle admissibility, not runtime rejection. All previous cases pass unchanged: **140 fixtures and 2,003 actual-result CEL evaluations total**.
+- All **10 existing LSP protocol tests passed**, scanning new domain/test/DSL annotations and checking bidirectional navigation. StrictDoc export **passed** with six authoritative Markdown documents and twelve DSL sources. The initial export exposed a redundant blank line in DD-002 after metadata normalization; removing that line fixed parsing without tooling changes. A one-off standard-library HTML parser assertion verified all ten new native source-range links and all ten requirement backlinks (five UIDs × two DSL files). Generated output remains ignored; no editor/browser UI verification is claimed.
+- After completion metadata edits, `npm run verify`, all 10 LSP regression tests, StrictDoc export and `git diff --check` **passed again** with the same counts.
+- Functional Accepted statuses are unchanged. Implementation metadata is updated only after conformance evidence; OQ-015 is resolved only by explicit human approval. OQ-001/OQ-003 remain open; RF-011/RF-013 are not marked implemented. No merge is performed.
+- Limits: finite tests are not a formal proof or whole-application verification. Callers must satisfy valid-state, freshness, existing-event and external-eligibility preconditions. Duplicate identity handling, validation/error outcomes, authorization, organizer roles/verification, ownership, participation, runtime capabilities, opening, lifecycle, automatic triggers, storage and concurrency remain outside this slice. Readonly callers must not mutate snapshots; runtime freezing is not promised. Automatic creation is an explicit automated-actor call, not background execution.
 
 ### Review verification evidence
 

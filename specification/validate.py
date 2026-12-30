@@ -106,6 +106,9 @@ console.log(JSON.stringify({ transitions, states }));
             **{filename: {"RF-004"} for filename in
                ("events.feature", "events.yaml", "../domain/events.test.ts")},
             "../domain/events.ts": {"RF-004", "RF-010"},
+            **{filename: {"RF-012", "RN-004", "RN-005", "RN-007", "DD-002"}
+               for filename in ("social-spaces.feature", "social-spaces.yaml",
+                                "../domain/social-spaces.ts", "../domain/social-spaces.test.ts")},
             **{filename: {"RF-010"} for filename in
                ("scheduling.feature", "scheduling.yaml", "../domain/scheduling.test.ts")},
             **{filename: {"RF-002", "RN-003", "RN-016", "RN-022", "DD-006"}
@@ -576,6 +579,140 @@ console.log(JSON.stringify(states));
             for number, state in enumerate(states[operation]):
                 with self.subTest(operation=operation, case=number):
                     self.assertTrue(bool(oracle.evaluate({"state": json_to_cel(state)})))
+
+
+class SocialSpaceSpecificationTests(unittest.TestCase):
+    # @relation(RF-012)
+    # @relation(RN-004)
+    # @relation(RN-005)
+    # @relation(RN-007)
+    # @relation(DD-002)
+    def program(self):
+        document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
+        self.assertEqual(set(document), {"constraints"})
+        self.assertEqual(set(document["constraints"]), {"create"})
+        env = Environment()
+        return env.program(env.compile(document["constraints"]["create"]))
+
+    def test_gherkin_syntax_and_acceptance_names(self):
+        feature = Parser().parse((HERE / "social-spaces.feature").read_text())
+        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+        tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
+        self.assertEqual(len(scenarios), 3)
+        for scenario in scenarios:
+            self.assertGreaterEqual(len(scenario["steps"]), 5)
+            self.assertIn(f"test('{scenario['name']}'", tests)
+
+    def test_cel_positive_and_negative_postconditions(self):
+        program = self.program()
+        communities = [dict(id="indie", theme="music"), dict(id="cinema", theme="film")]
+        events = [dict(id="concert", communityId="indie", description="opaque",
+                       provenance=dict(actorId="event-agent", kind="automated-agent"),
+                       schedule=dict(start=1, end=2)),
+                  dict(id="screening", communityId="cinema", description="opaque",
+                       provenance=dict(actorId="event-human", kind="user"))]
+        existing = dict(id="existing", eventId="concert", provenance=dict(actorId="agent", kind="automated-agent"))
+        requested = dict(id="fresh", eventId="concert", provenance=dict(actorId="alice", kind="user"))
+        base = dict(before=[existing], after=[existing, requested], requested=requested,
+                    events_before=events, events_after=events,
+                    communities_before=communities, communities_after=communities)
+        agent = {**requested, "provenance": dict(actorId="platform", kind="automated-agent")}
+        cases = [
+            ("human on event already having space", base, True),
+            ("empty spaces", {**base, "before": [], "after": [requested]}, True),
+            ("automatic", {**base, "requested": agent, "after": [existing, agent]}, True),
+            ("unordered", {**base, "after": [requested, existing], "events_after": events[::-1],
+                           "communities_after": communities[::-1]}, True),
+            ("missing addition", {**base, "after": [existing]}, False),
+            ("extra addition", {**base, "after": [existing, requested, {**existing, "id": "extra"}]}, False),
+            ("prior space erased", {**base, "after": [requested, {**existing, "id": "other"}]}, False),
+            ("duplicate identity", {**base, "after": [requested, requested]}, False),
+            ("nonfresh request", {**base, "requested": existing}, False),
+        ]
+        # Alter request and result together to test admissibility independently.
+        for name, value in [
+            ("missing event", {**requested, "eventId": "missing"}),
+            ("invalid kind", {**requested, "provenance": dict(actorId="alice", kind="organizer")}),
+            ("non-string identity", {**requested, "provenance": dict(actorId=42, kind="user")}),
+        ]:
+            cases.append((name, {**base, "requested": value, "after": [existing, value]}, False))
+        for field, value in [("id", "wrong"), ("eventId", "screening"),
+                             ("provenance", dict(actorId="wrong", kind="user")),
+                             ("provenance", dict(actorId="alice", kind="automated-agent"))]:
+            cases.append((f"requested {field} {value}",
+                          {**base, "after": [existing, {**requested, field: value}]}, False))
+        for field, value in [("eventId", "screening"),
+                             ("provenance", dict(actorId="wrong", kind="automated-agent")),
+                             ("provenance", dict(actorId="agent", kind="user"))]:
+            cases.append((f"prior space {field} {value}",
+                          {**base, "after": [{**existing, field: value}, requested]}, False))
+        for field, value in [("id", "wrong"), ("communityId", "cinema"), ("description", "wrong"),
+                             ("provenance", dict(actorId="wrong", kind="automated-agent")),
+                             ("provenance", dict(actorId="event-agent", kind="user")),
+                             ("schedule", dict(start=2, end=3))]:
+            cases.append((f"event {field} changed",
+                          {**base, "events_after": [{**events[0], field: value}, events[1]]}, False))
+        cases.extend([
+            ("schedule lost", {**base, "events_after": [{k: v for k, v in events[0].items() if k != "schedule"}, events[1]]}, False),
+            ("event removed", {**base, "events_after": events[:1]}, False),
+            ("event added", {**base, "events_after": events + [{**events[0], "id": "extra"}]}, False),
+            ("event duplicated", {**base, "events_after": [events[0], events[0]]}, False),
+            ("community changed", {**base, "communities_after": [{**communities[0], "theme": "wrong"}, communities[1]]}, False),
+            ("community removed", {**base, "communities_after": communities[:1]}, False),
+            ("community added", {**base, "communities_after": communities + [dict(id="extra", theme="music")]}, False),
+            ("community duplicated", {**base, "communities_after": [communities[0], communities[0]]}, False),
+        ])
+        self.assertEqual(len(cases), 33)
+        for name, state, expected in cases:
+            with self.subTest(case=name):
+                self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
+
+    def test_implementation_results_against_cel(self):
+        program = self.program()
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { createCommunity } from './domain/communities.ts';
+import { incorporateEvent, scheduleEvent } from './domain/events.ts';
+import { createSocialSpace } from './domain/social-spaces.ts';
+const capture = snapshot => ({
+  communities: [...snapshot.communities].map(([id, c]) => ({id, ...structuredClone(c)})),
+  events: [...snapshot.events].map(([id, e]) => ({id, ...structuredClone(e)})),
+  spaces: [...snapshot.spaces].map(([id, s]) => ({id, ...structuredClone(s)})),
+});
+const states = [];
+const kinds = ['user', 'automated-agent'];
+for (let size = 0; size <= 4; size++) for (const scheduled of [false, true])
+  for (const eventId of ['concert', 'screening']) for (const kind of kinds)
+    for (const actorId of ['creator', 'a:b']) for (const id of ['fresh', 'a:b']) {
+      const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'film');
+      let events = incorporateEvent({communities, events: new Map()}, 'concert', 'indie', 'opaque',
+        {actorId: 'event-agent', kind: 'automated-agent'});
+      events = incorporateEvent(events, 'screening', 'cinema', 'opaque', {actorId: 'event-human', kind: 'user'});
+      if (scheduled) events = scheduleEvent(events, 'concert', {start: 1, end: 2}, 0);
+      const before = {...events, spaces: new Map(Array.from({length: size}, (_, i) => [`existing-${i}`, {
+        eventId: i % 2 ? 'screening' : 'concert', provenance: {actorId: `creator-${i}`, kind: kinds[i % 2]},
+      }]))};
+      const prior = capture(before);
+      const requested = {id, eventId, provenance: {actorId, kind}};
+      const argument = {...requested.provenance};
+      const after = createSocialSpace(before, id, eventId, argument);
+      assert.deepEqual(capture(before), prior);
+      argument.actorId = 'changed'; argument.kind = kind === 'user' ? 'automated-agent' : 'user';
+      const actual = capture(after);
+      states.push({before: prior.spaces, after: actual.spaces, requested,
+        events_before: prior.events, events_after: actual.events,
+        communities_before: prior.communities, communities_after: actual.communities});
+    }
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states), 160)
+        for number, state in enumerate(states):
+            with self.subTest(case=number):
+                self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
 
 
 if __name__ == "__main__":
