@@ -111,7 +111,11 @@ Trace: DD-002
 **UID**: RF-011 \
 **Status**: Accepted
 
+**Implementation:** Implemented by the unchanged RF-012 [model/operation](../domain/social-spaces.ts) and verified for the human-approved bounded independence: distinct identities even with equal event/creator data, per-space association/provenance, and preservation of all existing modeled state during creation. See [contracts](../docs/domain/policies.md#social-space-creation-contract), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [executable acceptance tests](../domain/social-spaces.test.ts), [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces) and [conformance evidence/limits](../specification/README.md#independence-acceptance-verification). Independence of participation, capabilities, ownership and lifecycle remains outside this iteration; no broader mutation isolation or runtime validation is claimed.
+
 One event can support multiple independent social spaces.
+
+**Human-approved bounded clarification:** social spaces have distinct identities even when sharing the same event and creator. Each retains its own event association and creator provenance. Creating another space preserves all existing modeled state and input snapshots, under the existing valid-state, fresh-identity, existing-event and external-eligibility preconditions. Independence of participation, capabilities, ownership and lifecycle remains subject to future functional iterations. No new runtime operation, validation, authorization, opening or storage behavior is implied. See [DD-002](../decisions/002-social-space.md#bounded-rf-011-clarification).
 
 Trace: DD-002
 

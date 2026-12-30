@@ -4,11 +4,18 @@
 # events_before/after and communities_before/after capture complete existing records.
 # requested: exact space entry. Actor identities are opaque strings (no nonempty rule).
 # Input immutability and request alias isolation are also checked by executable tests.
+# @relation(RF-011, scope=range_start)
+# @relation(RN-006, scope=range_start)
 # @relation(RF-012, scope=range_start)
 # @relation(RN-004, scope=range_start)
 # @relation(RN-005, scope=range_start)
 # @relation(RN-007, scope=range_start)
 # @relation(DD-002, scope=range_start)
+# Bounded independence reuses this create condition unchanged:
+# - only space ID must be fresh; equal event and complete creator data are allowed;
+# - exact requested addition and unique IDs retain distinct spaces;
+# - prior-record membership plus event/community frames preserve all modeled state.
+# Independence fixtures and actual sequential creations are evaluated by validate.py.
 constraints:
   create: >-
     !state.before.exists(s, s.id == state.requested.id) &&
@@ -31,3 +38,5 @@ constraints:
 # @relation(RN-005, scope=range_end)
 # @relation(RN-004, scope=range_end)
 # @relation(RF-012, scope=range_end)
+# @relation(RN-006, scope=range_end)
+# @relation(RF-011, scope=range_end)

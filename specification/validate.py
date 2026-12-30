@@ -106,7 +106,7 @@ console.log(JSON.stringify({ transitions, states }));
             **{filename: {"RF-004"} for filename in
                ("events.feature", "events.yaml", "../domain/events.test.ts")},
             "../domain/events.ts": {"RF-004", "RF-010"},
-            **{filename: {"RF-012", "RN-004", "RN-005", "RN-007", "DD-002"}
+            **{filename: {"RF-011", "RN-006", "RF-012", "RN-004", "RN-005", "RN-007", "DD-002"}
                for filename in ("social-spaces.feature", "social-spaces.yaml",
                                 "../domain/social-spaces.ts", "../domain/social-spaces.test.ts")},
             **{filename: {"RF-010"} for filename in
@@ -582,6 +582,8 @@ console.log(JSON.stringify(states));
 
 
 class SocialSpaceSpecificationTests(unittest.TestCase):
+    # @relation(RF-011)
+    # @relation(RN-006)
     # @relation(RF-012)
     # @relation(RN-004)
     # @relation(RN-005)
@@ -598,7 +600,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "social-spaces.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 5)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
@@ -710,6 +712,109 @@ console.log(JSON.stringify(states));
         self.assertEqual(result.returncode, 0, result.stderr)
         states = json.loads(result.stdout)
         self.assertEqual(len(states), 160)
+        for number, state in enumerate(states):
+            with self.subTest(case=number):
+                self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+
+
+    # @relation(RF-011)
+    # @relation(RN-006)
+    def test_independence_cel_fixtures(self):
+        program = self.program()
+        communities = [dict(id="indie", theme="music"), dict(id="cinema", theme="film")]
+        events = [dict(id="concert", communityId="indie", description="opaque",
+                       provenance=dict(actorId="event-agent", kind="automated-agent"),
+                       schedule=dict(start=1, end=2)),
+                  dict(id="screening", communityId="cinema", description="opaque",
+                       provenance=dict(actorId="event-human", kind="user"))]
+        first = dict(id="first", eventId="concert", provenance=dict(actorId="alice", kind="user"))
+        other = dict(id="other", eventId="screening", provenance=dict(actorId="agent", kind="automated-agent"))
+        requested = {**first, "id": "fresh"}
+        base = dict(before=[first, other], after=[first, other, requested], requested=requested,
+                    events_before=events, events_after=events,
+                    communities_before=communities, communities_after=communities)
+        different = {**requested, "provenance": dict(actorId="bob", kind="user")}
+        different_kind = {**requested, "provenance": dict(actorId="alice", kind="automated-agent")}
+        second = {**first, "id": "second"}
+        cases = [
+            ("equal event and complete provenance", base, True),
+            ("different creator same kind", {**base, "requested": different,
+                                            "after": [first, other, different]}, True),
+            ("same actor ID different kind", {**base, "requested": different_kind,
+                                             "after": [first, other, different_kind]}, True),
+            ("three equal-provenance spaces", {**base, "before": [first, second, other],
+                                               "after": [first, second, other, requested]}, True),
+            ("coalesced identical spaces", {**base, "after": [other, requested]}, False),
+            ("earlier provenance overwritten", {**base, "after": [
+                {**first, "provenance": different_kind["provenance"]}, other, requested]}, False),
+            ("earlier association moved", {**base, "after": [
+                {**first, "eventId": "screening"}, other, requested]}, False),
+            ("unrelated space changed", {**base, "after": [first,
+                {**other, "provenance": first["provenance"]}, requested]}, False),
+        ]
+        self.assertEqual(len(cases), 8)
+        for name, state, expected in cases:
+            with self.subTest(case=name):
+                self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
+
+    # @relation(RF-011)
+    # @relation(RN-006)
+    def test_independent_sequence_results_against_cel(self):
+        program = self.program()
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { createCommunity } from './domain/communities.ts';
+import { incorporateEvent, scheduleEvent } from './domain/events.ts';
+import { createSocialSpace } from './domain/social-spaces.ts';
+const capture = snapshot => ({
+  communities: [...snapshot.communities].map(([id, c]) => ({id, ...structuredClone(c)})),
+  events: [...snapshot.events].map(([id, e]) => ({id, ...structuredClone(e)})),
+  spaces: [...snapshot.spaces].map(([id, s]) => ({id, ...structuredClone(s)})),
+});
+const states = [];
+for (const scheduled of [false, true]) for (const eventId of ['concert', 'screening'])
+  for (const firstKind of ['user', 'automated-agent'])
+    for (const nextKind of ['user', 'automated-agent']) for (const nextActor of ['same', 'different']) {
+      const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'film');
+      let events = incorporateEvent({communities, events: new Map()}, 'concert', 'indie', 'opaque',
+        {actorId: 'event-agent', kind: 'automated-agent'});
+      events = incorporateEvent(events, 'screening', 'cinema', 'opaque', {actorId: 'event-human', kind: 'user'});
+      if (scheduled) events = scheduleEvent(events, 'concert', {start: 1, end: 2}, 0);
+      let current = {...events, spaces: new Map()};
+      const history = [{state: current, captured: capture(current)}];
+      const otherEvent = eventId === 'concert' ? 'screening' : 'concert';
+      const requests = [
+        {id: 'other', eventId: otherEvent, provenance: {actorId: 'seed', kind: nextKind}},
+        {id: 'a:b', eventId, provenance: {actorId: 'same', kind: firstKind}},
+        {id: 'a', eventId, provenance: {actorId: nextActor, kind: nextKind}},
+        {id: 'third', eventId, provenance: {actorId: 'same', kind: firstKind}},
+      ];
+      for (const requested of requests) {
+        const prior = capture(current);
+        const argument = {...requested.provenance};
+        const after = createSocialSpace(current, requested.id, requested.eventId, argument);
+        assert.deepEqual(capture(current), prior);
+        argument.actorId = 'changed';
+        argument.kind = argument.kind === 'user' ? 'automated-agent' : 'user';
+        const actual = capture(after);
+        for (const entry of history) assert.deepEqual(capture(entry.state), entry.captured);
+        states.push({before: prior.spaces, after: actual.spaces, requested,
+          events_before: prior.events, events_after: actual.events,
+          communities_before: prior.communities, communities_after: actual.communities});
+        current = after;
+        history.push({state: current, captured: actual});
+      }
+      assert.equal(current.spaces.size, 4);
+      for (const requested of requests) assert.deepEqual(current.spaces.get(requested.id),
+        {eventId: requested.eventId, provenance: requested.provenance});
+    }
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states), 128)
         for number, state in enumerate(states):
             with self.subTest(case=number):
                 self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
