@@ -348,6 +348,13 @@ Then specify approved outcomes with Gherkin and YAML + CEL, develop the code-onl
 
 No normative DSL, domain model, acceptance test or implementation is added while these choices await approval. RF-011/RF-013, participation, runtime capabilities, ownership, authorization, temporal lifecycle, triggers, storage and infrastructure are excluded. Existing regression results cannot establish RF-012 conformance or resolve OQ-015.
 
+### Review verification evidence
+
+- `npm run verify` at base `544d17a`: **passed**, all **30 existing Node tests**, **16 specification tests** (107 positive/negative CEL fixtures and 1,843 actual-result checks) and TypeScript 5.9.3 compilation. No previous test was removed or changed.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all **10 existing protocol regression tests**, including bidirectional source navigation checks.
+- After review commit `d49b114`, `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, five authoritative Markdown documents and ten unchanged DSL sources. Generated documentation remains ignored. No editor/browser UI verification is claimed.
+- After review/metadata edits, `npm run verify` and all 10 LSP protocol tests **passed again** with the same counts. `git diff --check`: **passed**. RF-012 Implementation metadata records the actual pending state; Accepted functional status is unchanged. No RF-012 implementation/conformance is claimed, no question is closed, no dependency/tooling/framework change is made and no merge is performed.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.
