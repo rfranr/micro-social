@@ -126,7 +126,7 @@ Trace: DD-002
 
 Compose and suspend capabilities hierarchically.
 
-Trace: DD-003
+Trace: DD-003. Derived [domain state and operation contracts](../domain/policies.md#capability-composition--accepted-dd-003); [specification review and acceptance derivations](../specification/README.md#capability-contract-review) (pending human review).
 
 ## RF-015
 

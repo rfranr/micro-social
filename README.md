@@ -28,6 +28,8 @@ Only accepted decisions are normative. Proposed rules and examples require human
 
 The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition slice, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
 
+The [capability domain state and operation contracts](domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) are derived for human review. OQ-005 remains open; no implementation or merge is approved.
+
 ## Editor traceability (optional proof of concept)
 
 [Traceability LSP](tooling/traceability-lsp/README.md) provides source-based definition, references and hover for Markdown UIDs and Gherkin/YAML relation annotations. It uses an isolated Python environment and project-local VS Code generic-client settings; see its installation instructions, client review, protocol tests and explicitly unverified editor integration. It does not replace or change the StrictDoc workflow below.

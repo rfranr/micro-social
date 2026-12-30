@@ -17,3 +17,5 @@ Free selection from any ancestor; transitive restriction. On removal: Restrict, 
 DP-004–005, RF-014, RN-008–012.
 
 Human approved transitive composition and explicitly selected Suspend.
+
+Derived [domain state and operation contracts](../domain/policies.md#capability-composition--accepted-dd-003) and [specification review / acceptance derivations](../specification/README.md#capability-contract-review) await human review. They do not close OQ-005 or approve additional capability behavior.
