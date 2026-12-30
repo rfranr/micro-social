@@ -1,7 +1,8 @@
-Feature: Bounded social-space creation with identifiable provenance
+Feature: Bounded social-space creation and explicit early opening
   # @relation(RF-011, scope=range_start)
   # @relation(RN-006, scope=range_start)
   # @relation(RF-012, scope=range_start)
+  # @relation(RF-013, scope=range_start)
   # @relation(RN-004, scope=range_start)
   # @relation(RN-005, scope=range_start)
   # @relation(RN-007, scope=range_start)
@@ -53,10 +54,30 @@ Feature: Bounded social-space creation with identifiable provenance
     When social-space creation is attempted
     Then a plain Error is thrown
     And the entire input state and creator provenance request are unchanged
+
+  Scenario: Explicitly open a scheduled space before its occurrence
+    Given a closed social space associated with an event scheduled to start at 100
+    When the space is explicitly opened at safe-integer instant 99
+    Then the existing space records openedAt 99
+    And event data, creator provenance, other spaces, communities and input snapshots are unchanged
+    And no clock or automatic activation is used
+
+  Scenario: Reject opening at or after occurrence start
+    Given a closed social space associated with an event scheduled to start at 100
+    When opening is requested at instant 100 or 101
+    Then a plain Error is thrown
+    And the entire input state is unchanged
+
+  Scenario: Reject opening an invalid lifecycle target or time
+    Given a missing space, unscheduled event, already opened space, or non-safe-integer opening instant
+    When explicit opening is attempted
+    Then a plain Error is thrown
+    And the entire input state is unchanged
   # @relation(DD-002, scope=range_end)
   # @relation(RN-007, scope=range_end)
   # @relation(RN-005, scope=range_end)
   # @relation(RN-004, scope=range_end)
   # @relation(RF-012, scope=range_end)
+  # @relation(RF-013, scope=range_end)
   # @relation(RN-006, scope=range_end)
   # @relation(RF-011, scope=range_end)

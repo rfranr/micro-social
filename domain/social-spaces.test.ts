@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import { createCommunity } from './communities.ts';
 import { incorporateEvent, scheduleEvent } from './events.ts';
 import type { EventProvenance } from './events.ts';
-import { createSocialSpace as create } from './social-spaces.ts';
+import { createSocialSpace as create, openSocialSpace as open } from './social-spaces.ts';
 import type { SocialSpaceSnapshot } from './social-spaces.ts';
 
 // @relation(RF-011, scope=range_start)
 // @relation(RN-006, scope=range_start)
 // @relation(RF-012, scope=range_start)
+// @relation(RF-013, scope=range_start)
 // @relation(RN-004, scope=range_start)
 // @relation(RN-005, scope=range_start)
 // @relation(RN-007, scope=range_start)
@@ -167,10 +168,58 @@ test('Reject duplicate spaces and nonexistent events', () => {
     assert.deepEqual(after.spaces.get('fresh'), after.spaces.get(''));
   }
 });
+
+test('Explicitly open a scheduled space before its occurrence', () => {
+  const created = create(snapshot(true), 'discussion', 'concert', { actorId: 'alice', kind: 'user' });
+  const prior = structuredClone(created);
+  const after = open(created, 'discussion', 0);
+  assert.deepEqual(after.spaces.get('discussion'), {
+    eventId: 'concert', provenance: { actorId: 'alice', kind: 'user' }, openedAt: 0,
+  });
+  assert.deepEqual(after.events, prior.events);
+  assert.deepEqual(after.communities, prior.communities);
+  assert.deepEqual(created, prior);
+  assert.deepEqual(Object.keys(after.spaces.get('discussion')!).sort(), ['eventId', 'openedAt', 'provenance']);
+});
+
+test('Early opening accepts safe-integer temporal boundaries only before event start', () => {
+  const before = snapshot(true);
+  const atMinimum = create(before, 'minimum', 'concert', { actorId: '', kind: 'user' });
+  assert.equal(open(atMinimum, 'minimum', Number.MIN_SAFE_INTEGER).spaces.get('minimum')!.openedAt,
+    Number.MIN_SAFE_INTEGER);
+  let events = incorporateEvent({ communities: before.communities, events: new Map() }, 'max', 'indie', '',
+    { actorId: '', kind: 'user' });
+  events = scheduleEvent(events, 'max', { start: Number.MAX_SAFE_INTEGER, end: Number.MAX_SAFE_INTEGER },
+    Number.MAX_SAFE_INTEGER - 1);
+  const maxSnapshot = { ...events, spaces: new Map([["max-space", {
+    eventId: 'max', provenance: { actorId: '', kind: 'user' },
+  }]]) };
+  assert.equal(open(maxSnapshot, 'max-space', Number.MAX_SAFE_INTEGER - 1).spaces.get('max-space')!.openedAt,
+    Number.MAX_SAFE_INTEGER - 1);
+});
+
+test('Reject missing, unscheduled, already opened and temporally invalid openings unchanged', () => {
+  const unscheduled = create(snapshot(), 'space', 'concert', { actorId: 'alice', kind: 'user' });
+  const scheduled = create(snapshot(true), 'space', 'concert', { actorId: 'alice', kind: 'user' });
+  const opened = open(scheduled, 'space', 0);
+  const cases: Array<[SocialSpaceSnapshot, string, number]> = [
+    [scheduled, 'missing', 0], [unscheduled, 'space', 0], [opened, 'space', 0],
+    [scheduled, 'space', 1], [scheduled, 'space', 2],
+    ...[1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1, Number.MIN_SAFE_INTEGER - 1]
+      .map(time => [scheduled, 'space', time] as [SocialSpaceSnapshot, string, number]),
+  ];
+  for (const [before, id, instant] of cases) {
+    const prior = structuredClone(before);
+    assert.throws(() => open(before, id, instant), { name: 'Error' });
+    assert.deepEqual(before, prior);
+  }
+});
+
 // @relation(DD-002, scope=range_end)
 // @relation(RN-007, scope=range_end)
 // @relation(RN-005, scope=range_end)
 // @relation(RN-004, scope=range_end)
 // @relation(RF-012, scope=range_end)
+// @relation(RF-013, scope=range_end)
 // @relation(RN-006, scope=range_end)
 // @relation(RF-011, scope=range_end)

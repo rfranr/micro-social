@@ -137,7 +137,7 @@ Trace: DD-002
 **UID**: RF-013 \
 **Status**: Accepted
 
-A social space can open before the associated occurrence.
+A social space can open before the associated occurrence. **Human-approved bounded clarification:** opening is an explicit operation, not scheduling or automatic activation; it records caller-supplied safe-integer UTC epoch milliseconds as `openedAt` on the existing space. A scheduled associated event is required and `openedAt` must be strictly before its scheduled start. A plain `Error` is thrown for a nonexistent space, unscheduled associated event, already opened space, non-safe-integer opening instant or opening at/after occurrence start; each rejection preserves the entire input state. Success preserves all unrelated state, event data and creator provenance. The strict boundary applies only to this bounded early-opening operation and does not prohibit future opening policies. No clock read, pre-delta, automatic opening, closing, participation, cancellation or rescheduling is introduced.
 
 Trace: DD-002
 
