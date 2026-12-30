@@ -304,6 +304,13 @@ The human approved a separate operation on an existing unscheduled event. All in
 
 Gherkin is parsed and manually derived into executable Node tests, not step-bound. Invalid temporal fixtures test the CEL admissibility oracle, not runtime rejection: domain operations retain the approved partial contract. No finite matrix is a proof over all safe integers or whole-application conformance.
 
+### Scheduling tests-first evidence
+
+- Modeling commit `b7a268a` precedes executable acceptance tests and runtime implementation.
+- `npm test` **failed as expected** because declaration-only `scheduleEvent` has no runtime export; all **26 previous domain tests passed**. Four new tests cover all three Gherkin scenario names, both actor kinds, safe-integer limits, negative/zero instants, exact frames, interval-request alias isolation and 40 deterministic scheduling calls.
+- `npm run test:spec` **failed as expected** only on the new scheduling actual-results check. All **13 previous specification tests** and the new Gherkin/range checks and **32 temporal/frame positive-negative fixtures** passed. The fixtures test partial-contract admissibility, not implementation rejection behavior.
+- The new actual-results matrix will independently evaluate **40 scheduling results** and **20 incorporation-after-scheduling results** using the respective CEL contracts. Captures preserve full optional schedule data, including the existing RF-004 collector, so serialization cannot hide schedule loss. No conformance is claimed at this tests-first stage.
+
 ### Review verification evidence
 
 At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, **13 specification tests** (75 positive/negative CEL fixtures and 1,783 actual-result checks) and TypeScript 5.9.3 compilation. This is regression evidence for the existing four slices only, not RF-010 acceptance or implementation evidence. After review commit `6f78c7e`, `npm run verify` **passed again** with the same 26 Node tests, 13 specification tests and successful typecheck. All **10 existing LSP protocol regression tests** passed using `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` **passed** with the unchanged five authoritative documents/eight DSL source files; generated output is ignored. `git diff --check` passed. No editor/browser UI verification, new scheduling acceptance coverage or RF-010 conformance is claimed. Requirement Implementation metadata accurately records the pending state separately from Accepted functional intent.

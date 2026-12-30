@@ -104,7 +104,10 @@ console.log(JSON.stringify({ transitions, states }));
             "../domain/communities.ts": {"RF-001", "RF-003", "DD-001"},
             "../domain/communities.test.ts": {"RF-001", "RF-003", "DD-001"},
             **{filename: {"RF-004"} for filename in
-               ("events.feature", "events.yaml", "../domain/events.ts", "../domain/events.test.ts")},
+               ("events.feature", "events.yaml", "../domain/events.test.ts")},
+            "../domain/events.ts": {"RF-004", "RF-010"},
+            **{filename: {"RF-010"} for filename in
+               ("scheduling.feature", "scheduling.yaml", "../domain/scheduling.test.ts")},
             **{filename: {"RF-002", "RN-003", "RN-016", "RN-022", "DD-006"}
                for filename in ("subscriptions.feature", "subscriptions.yaml",
                                 "../domain/subscriptions.ts", "../domain/subscriptions.test.ts")},
@@ -412,7 +415,7 @@ const communities = createCommunity(createCommunity(new Map(), 'indie', 'music')
 const capture = snapshot => ({
   communities: [...snapshot.communities].map(([id, c]) => ({id, theme: c.theme})),
   events: [...snapshot.events].map(([id, e]) => ({id, communityId: e.communityId,
-    description: e.description, provenance: {...e.provenance}})),
+    ...structuredClone(e)})),
 });
 const kinds = ['user', 'automated-agent'];
 const states = [];
@@ -440,6 +443,139 @@ console.log(JSON.stringify(states));
         for number, state in enumerate(states):
             with self.subTest(case=number):
                 self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+
+
+class SchedulingSpecificationTests(unittest.TestCase):
+    # @relation(RF-010)
+    def program(self):
+        document = yaml.safe_load((HERE / "scheduling.yaml").read_text())
+        self.assertEqual(set(document), {"constraints"})
+        self.assertEqual(set(document["constraints"]), {"schedule"})
+        env = Environment()
+        return env.program(env.compile(document["constraints"]["schedule"]))
+
+    def test_gherkin_syntax_and_acceptance_names(self):
+        feature = Parser().parse((HERE / "scheduling.feature").read_text())
+        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+        tests = (HERE.parent / "domain" / "scheduling.test.ts").read_text()
+        self.assertEqual(len(scenarios), 3)
+        for scenario in scenarios:
+            self.assertGreaterEqual(len(scenario["steps"]), 5)
+            self.assertIn(f"test('{scenario['name']}'", tests)
+
+    def test_cel_positive_and_negative_postconditions(self):
+        program = self.program()
+        communities = [{"id": "indie", "theme": "music"}]
+        target = dict(id="target", communityId="indie", description="opaque",
+                      provenance=dict(actorId="original", kind="user"))
+        other = dict(id="other", communityId="indie", description="film",
+                     provenance=dict(actorId="collector", kind="automated-agent"),
+                     schedule=dict(start=-2, end=-1))
+        request = dict(start=1001, end=1002)
+        scheduled = {**target, "schedule": request}
+        base = dict(id="target", reference=1000, requested=request,
+                    before=[target, other], after=[scheduled, other],
+                    communities_before=communities, communities_after=communities)
+        cases = [("valid", base, True),
+                 ("unordered", {**base, "after": [other, scheduled]}, True)]
+        # Alter the request AND result: temporal admissibility is independently checked.
+        for name, reference, start, end, expected in [
+            ("minimum", -9007199254740991, -9007199254740990, -9007199254740989, True),
+            ("maximum", 9007199254740989, 9007199254740990, 9007199254740991, True),
+            ("negative to zero", -2, -1, 0, True),
+            ("start equals reference", 1000, 1000, 1002, False),
+            ("past start", 1000, 999, 1002, False),
+            ("zero interval", 1000, 1001, 1001, False),
+            ("reversed interval", 1000, 1002, 1001, False),
+            ("fractional reference", 1000.5, 1001, 1002, False),
+            ("fractional start", 1000, 1001.5, 1002, False),
+            ("fractional end", 1000, 1001, 1002.5, False),
+            ("unsafe reference", -9007199254740992, 1001, 1002, False),
+            ("unsafe start", 1000, 9007199254740992, 9007199254740993, False),
+            ("unsafe end", 1000, 1001, 9007199254740992, False),
+        ]:
+            interval = dict(start=start, end=end)
+            cases.append((name, {**base, "reference": reference, "requested": interval,
+                                "after": [{**target, "schedule": interval}, other]}, expected))
+        cases.extend([
+            ("missing target", {**base, "id": "missing"}, False),
+            ("already scheduled", {**base, "before": [scheduled, other]}, False),
+            ("missing schedule", {**base, "after": [target, other]}, False),
+            ("wrong schedule", {**base, "after": [{**target, "schedule": dict(start=1002, end=1003)}, other]}, False),
+            ("event removed", {**base, "after": [scheduled]}, False),
+            ("event added", {**base, "after": [scheduled, other, {**target, "id": "extra"}]}, False),
+            ("duplicate identity", {**base, "after": [scheduled, scheduled]}, False),
+            ("other schedule changed", {**base, "after": [scheduled, {**other, "schedule": request}]}, False),
+            ("other data changed", {**base, "after": [scheduled, {**other, "description": "wrong"}]}, False),
+            ("community changed", {**base, "communities_after": [{"id": "indie", "theme": "wrong"}]}, False),
+            ("community removed", {**base, "communities_after": []}, False),
+            ("community added", {**base, "communities_after": communities + [{"id": "extra", "theme": "film"}]}, False),
+        ])
+        for field, value in [("id", "wrong"), ("communityId", "wrong"), ("description", "wrong"),
+                             ("provenance", dict(actorId="wrong", kind="user")),
+                             ("provenance", dict(actorId="original", kind="automated-agent"))]:
+            cases.append((f"target {field} changed to {value}",
+                          {**base, "after": [{**scheduled, field: value}, other]}, False))
+        self.assertEqual(len(cases), 32)
+        for name, state, expected in cases:
+            with self.subTest(case=name):
+                self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
+
+    def test_implementation_results_against_cel(self):
+        program = self.program()
+        incorporation = EventSpecificationTests().program()
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { createCommunity } from './domain/communities.ts';
+import { incorporateEvent, scheduleEvent } from './domain/events.ts';
+const capture = snapshot => ({
+  communities: [...snapshot.communities].map(([id, c]) => ({id, ...structuredClone(c)})),
+  events: [...snapshot.events].map(([id, e]) => ({id, ...structuredClone(e)})),
+});
+const states = {schedule: [], incorporate: []};
+function schedule(before, id, start, end, reference) {
+  const prior = capture(before);
+  const requested = {start, end};
+  const argument = {...requested};
+  const after = scheduleEvent(before, id, argument, reference);
+  assert.deepEqual(capture(before), prior);
+  argument.start = 42; argument.end = 43;
+  const actual = capture(after);
+  states.schedule.push({before: prior.events, after: actual.events,
+    communities_before: prior.communities, communities_after: actual.communities,
+    id, reference, requested});
+  return after;
+}
+for (const kind of ['user', 'automated-agent'])
+  for (const reference of [Number.MIN_SAFE_INTEGER, -2, 0, 1000, Number.MAX_SAFE_INTEGER - 2])
+    for (const id of ['target', 'other']) {
+      const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'film');
+      let before = incorporateEvent({communities, events: new Map()}, 'target', 'indie', 'opaque',
+        {actorId: 'original', kind});
+      before = incorporateEvent(before, 'other', 'cinema', 'film', {actorId: 'collector', kind: 'automated-agent'});
+      const first = schedule(before, id, reference + 1, reference + 2, reference);
+      const both = schedule(first, id === 'target' ? 'other' : 'target',
+        Number.MAX_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER - 2);
+      const prior = capture(both);
+      const requested = {id: 'fresh', communityId: 'indie', description: 'new', provenance: {actorId: 'fresh-actor', kind}};
+      const after = incorporateEvent(both, requested.id, requested.communityId, requested.description, {...requested.provenance});
+      assert.deepEqual(capture(both), prior);
+      const actual = capture(after);
+      states.incorporate.push({before: prior.events, after: actual.events, requested,
+        communities_before: prior.communities, communities_after: actual.communities});
+    }
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states["schedule"]), 40)
+        self.assertEqual(len(states["incorporate"]), 20)
+        for operation, oracle in [("schedule", program), ("incorporate", incorporation)]:
+            for number, state in enumerate(states[operation]):
+                with self.subTest(operation=operation, case=number):
+                    self.assertTrue(bool(oracle.evaluate({"state": json_to_cel(state)})))
 
 
 if __name__ == "__main__":
