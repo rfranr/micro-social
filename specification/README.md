@@ -290,7 +290,7 @@ No timers, background jobs, notifications, storage, infrastructure, new dependen
 
 ### Review verification evidence
 
-At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, **13 specification tests** (75 positive/negative CEL fixtures and 1,783 actual-result checks) and TypeScript 5.9.3 compilation. This is regression evidence for the existing four slices only, not RF-010 acceptance or implementation evidence. Post-review checks are recorded separately after execution.
+At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, **13 specification tests** (75 positive/negative CEL fixtures and 1,783 actual-result checks) and TypeScript 5.9.3 compilation. This is regression evidence for the existing four slices only, not RF-010 acceptance or implementation evidence. After review commit `6f78c7e`, `npm run verify` **passed again** with the same 26 Node tests, 13 specification tests and successful typecheck. All **10 existing LSP protocol regression tests** passed using `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` **passed** with the unchanged five authoritative documents/eight DSL source files; generated output is ignored. `git diff --check` passed. No editor/browser UI verification, new scheduling acceptance coverage or RF-010 conformance is claimed. Requirement Implementation metadata accurately records the pending state separately from Accepted functional intent.
 
 ## Iterative development
 
