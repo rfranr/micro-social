@@ -22,6 +22,8 @@ def create_config() -> ProjectConfig:
             "/specification/ownership.yaml",
             "/specification/restricted-access.feature",
             "/specification/restricted-access.yaml",
+            "/specification/social-space-participation.feature",
+            "/specification/social-space-participation.yaml",
             "/specification/communities.feature",
             "/specification/communities.yaml",
             "/specification/subscriptions.feature",

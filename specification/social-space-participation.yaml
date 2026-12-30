@@ -1,0 +1,37 @@
+# @relation(RF-006, scope=range_start)
+# @relation(RN-016, scope=range_start)
+# @relation(RN-017, scope=range_start)
+# @relation(RN-018, scope=range_start)
+# @relation(RN-022, scope=range_start)
+# @relation(DD-002, scope=range_start)
+# @relation(DD-003, scope=range_start)
+# @relation(DD-006, scope=range_start)
+# @relation(DD-007, scope=range_start)
+# CEL oracle over complete serialized snapshots and actual outcomes.
+# state.before/after are full states; on rejection input must equal before and after.
+constraints:
+  join: >-
+    state.space_exists && state.opened && state.access && state.error == 'none' &&
+    state.input == state.before && state.frame_before == state.frame_after &&
+    state.other_pairs_before == state.other_pairs_after &&
+    state.target_pairs_after == state.target_pairs_before +
+      (state.was_participant ? [] : [state.user]) &&
+    state.target_pairs_after_size == state.target_pairs_after_unique_size
+  leave: >-
+    state.space_exists && state.error == 'none' && state.input == state.before &&
+    state.frame_before == state.frame_after && state.other_pairs_before == state.other_pairs_after &&
+    state.target_pairs_after == state.target_pairs_before.filter(u, u != state.user)
+  use: >-
+    state.error == (state.space_exists && state.participates && state.access && state.effective ? 'none' : 'Error') &&
+    state.before == state.after && state.input == state.before
+  reject: >-
+    state.error == 'Error' && state.before == state.after && state.input == state.before
+# @relation(DD-007, scope=range_end)
+# @relation(DD-006, scope=range_end)
+# @relation(DD-003, scope=range_end)
+# @relation(DD-002, scope=range_end)
+# @relation(RN-022, scope=range_end)
+# @relation(RN-018, scope=range_end)
+# @relation(RN-017, scope=range_end)
+# @relation(RN-016, scope=range_end)
+# @relation(RF-006, scope=range_end)
