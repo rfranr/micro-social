@@ -1,0 +1,26 @@
+# @relation(RF-018, scope=range_start)
+# @relation(RN-026, scope=range_start)
+# @relation(DD-007, scope=range_start)
+# Flat target statuses: absent, pending, accepted; policy: absent, open, invitation-only.
+# before/after are complete serialized snapshots; frame excludes only invitations.
+constraints:
+  eligibility: >-
+    state.exists && state.before == state.after &&
+    state.eligible == (state.policy != 'invitation-only' || state.status == 'accepted')
+  transition: >-
+    state.exists && state.error == 'none' &&
+    state.input == state.before && state.frame_before == state.frame_after &&
+    state.other_before == state.other_after &&
+    ((state.operation == 'issue' && state.authorized &&
+      state.status_after == (state.status_before == 'absent' ? 'pending' : state.status_before)) ||
+     (state.operation == 'revoke' && state.authorized && state.status_after == 'absent') ||
+     (state.operation == 'accept' && state.user_actor && state.status_before != 'absent' &&
+      state.status_after == 'accepted'))
+  reject: >-
+    state.error == 'Error' && state.before == state.after && state.input == state.before &&
+    (!state.exists ||
+     ((state.operation == 'issue' || state.operation == 'revoke') && !state.authorized) ||
+     (state.operation == 'accept' && (!state.user_actor || state.status_before == 'absent')))
+# @relation(DD-007, scope=range_end)
+# @relation(RN-026, scope=range_end)
+# @relation(RF-018, scope=range_end)

@@ -144,7 +144,7 @@ Trace: DD-004
 **UID**: RN-014 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified for root-to-target authority union, composite actor membership and bounded owner-aware local configuration in the [RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Otherwise valid hierarchy/nonempty owner data remain unverified caller obligations; no privileges beyond bounded local configuration are claimed.
+**Implementation:** Implemented and verified for root-to-target authority union, composite actor membership and bounded owner-aware local configuration in the [RF-015 contract](../docs/domain/policies.md#bounded-ownership-contract). [Code](../domain/ownership.ts), [tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Otherwise valid hierarchy/nonempty owner data remain unverified caller obligations; the RF-015 evidence covers bounded local configuration. The separately approved [RF-018 contract](../docs/domain/policies.md#restricted-access-contract) also reuses effective ownership for invitation management, not access bypass.
 
 Owners have authority over their node and its descendants.
 
@@ -266,9 +266,11 @@ Trace: DD-005
 **UID**: RN-026 \
 **Status**: Accepted
 
-Restricted access is optional.
+**Implementation:** Implemented for optional local Social Space access; [RF-018 bounded conformance and limitations](../specification/README.md#restricted-access-conformance).
 
-Trace: DD-007
+Restricted access is optional. For the [approved RF-018 slice](../docs/restricted-access-review.md), local Social Space policies are open or invitation-only; no policy means open. This does not approve ancestor policy composition (RN-027).
+
+Trace: DD-007; [Gherkin](../specification/restricted-access.feature), [CEL](../specification/restricted-access.yaml).
 
 ## RN-027
 

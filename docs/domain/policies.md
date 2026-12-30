@@ -164,7 +164,7 @@ Human-approved [RF-015](../../requirements/functional.md#rf-015), [RN-013–015]
 - `changeOwnedLocalCapabilitySelection(before, node, actor, selection)` checks requested-node existence and effective ownership, throwing plain `Error` for a missing node or non-owner before any changes. On success it reuses `changeLocalCapabilitySelection` with the same admissibility obligations; only the target's configured set changes to a copy of the selection. Direct/inherited owners have identical authority, with no precedence. Preserve hierarchy shape, all other configurations, all ownership, creator provenance, supplied unrelated snapshot fields, all input snapshots and the request. Rejection preserves the entire input state and request. Inspection is read-only. Runtime freezing and arbitrary caller mutation are not promised.
 - Effective capabilities still use the existing intersection along the ancestor path; ownership never bypasses an ancestor restriction. Root catalog edits and newly selecting unavailable capabilities retain OQ-005 exclusions. The actor-free lower-level transformation stays unchanged and is not an ownership-enforcing boundary. Only the new operation enforces ownership; no authentication or application-wide authorization is claimed.
 
-No initialization, assignment/addition, removal, transfer, last-owner, ownership-management permissions, hierarchy mutation, concurrency, storage, access policy, RBAC or other privilege is introduced. Existing creation operations remain unchanged and establish no ownership. OQ-005 and remaining OQ-007 questions stay open.
+The RF-015 slice introduces no initialization, assignment/addition, removal, transfer, last-owner, ownership-management permissions, hierarchy mutation, concurrency, storage, access policy, RBAC or other privilege. The subsequent [RF-018 contract](#restricted-access-contract) separately approves owner-managed invitations, reusing this authority without changing ownership operations. Existing creation operations remain unchanged and establish no ownership. OQ-005 and remaining OQ-007 questions stay open.
 
 ## Visibility and access — accepted feature direction (DD-007)
 
@@ -176,7 +176,19 @@ Candidate default: open/public.
 
 Candidate composition: effective visibility is the intersection of ancestor and local visibility grants; effective access is the conjunction of applicable conditions. Descendants must not bypass ancestor restrictions. This precise composition, defaults, subject sets and owner bypass behavior require confirmation; the user approved optional restricted spaces and invitation/approval support, not all these details.
 
-No authorization implementation or policy language has been chosen.
+The subsequent [RF-018 bounded approval](../restricted-access-review.md#human-approved-continuation) selects only the local access contract below. The other candidates above remain unapproved; RN-027 remains Proposed.
+
+## Restricted-access contract
+
+[RF-018](../../requirements/functional.md#rf-018), [RN-026](../../requirements/business-rules.md#rn-026), [DD-007](../../decisions/007-optional-access-policies.md) → [Gherkin](../../specification/restricted-access.feature), [CEL](../../specification/restricted-access.yaml), [TypeScript](../../domain/restricted-access.ts), [acceptance tests](../../domain/restricted-access.test.ts).
+
+Policies are explicitly supplied local Social Space snapshot data: `open` or `invitation-only`; absence means open. `inspectAccessEligibility` returns true for open/absent policies or an accepted user invitation, otherwise false. Ownership never bypasses this test. Eligibility neither creates nor implies participation. No ancestor policy is consulted.
+
+`issueInvitation` and `revokeInvitation` reuse effective ownership authority (composite actor kind/ID, direct and inherited equal). Issuance adds pending status only if absent, preserving accepted status on repeat. Revocation removes pending or accepted entries, and absent-entry revocation succeeds unchanged. `acceptInvitation` takes the accepting user actor, not a separate target: only that user's existing invitation may become accepted. Repeated acceptance succeeds unchanged. Automated actors may manage invitations as owners but cannot accept user invitations. Invitations may be managed for open as well as restricted spaces; only the local policy affects eligibility.
+
+All operations reject missing spaces with plain `Error`; management rejects non-owners, and acceptance rejects automated actors or absent invitations with plain `Error`. No rejection mutates input. Successful transformations preserve complete inputs and all unrelated snapshot data; read-only inspection preserves everything. Pair uniqueness is structural in nested maps. Empty string IDs remain opaque valid IDs, consistent with existing identity types.
+
+Callers supply typed, otherwise-valid snapshots, with existing space IDs mapped into the valid ownership hierarchy, valid explicit owner sets/policy/status values and readonly use. Authentication, runtime decoding and validation of arbitrary malformed snapshots are not provided; these inherited boundary assumptions are unverified, not claims of invalid-state rejection. See [review and coverage derivation](../restricted-access-review.md). Policy configuration, approval requests, expiry and ancestor composition are excluded; remaining OQ-006 questions remain open.
 
 
 ## Event-interest contract

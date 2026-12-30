@@ -9,7 +9,7 @@ flowchart TD
     E --> S[Social Space]
 ```
 
-This is a conceptual hierarchy, not a database schema or object-oriented inheritance model. All four nodes share ownership and capability composition behavior. Visibility and access policies are an accepted optional direction with detailed semantics pending.
+This is a conceptual hierarchy, not a database schema or object-oriented inheritance model. All four nodes share ownership and capability composition behavior. Visibility and access policies are an accepted optional direction. The [bounded RF-018 access model](policies.md#restricted-access-contract) now supplies local Social Space open/invitation-only policy data and per-space user invitations (pending/accepted). It reuses the ownership hierarchy solely for invitation management authority, not policy composition. No policy means open; owners do not bypass access restrictions and eligibility is not participation. Visibility and broader policy semantics remain pending; RN-027 remains Proposed.
 
 For the bounded single-parent capability slice, the [minimal configured/effective state and operation contracts](policies.md#minimal-domain-state) refine this model without adding an implementation model. Their bounded TypeScript model is provisionally approved for implementation; [acceptance derivations and unresolved decisions](../../specification/README.md#capability-contract-review) delimit readiness.
 
