@@ -1,0 +1,11 @@
+{
+  "name": "micro-social-openfasttrace-experiment",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Experimental syntax checks only; no application implementation",
+  "devDependencies": {
+    "@informalsystems/quint": "0.35.1",
+    "@cucumber/gherkin": "43.1.2",
+    "@cucumber/messages": "35.0.0"
+  }
+}
