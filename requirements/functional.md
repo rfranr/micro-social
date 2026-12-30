@@ -18,7 +18,9 @@ Trace: DD-001
 **UID**: RF-002 \
 **Status**: Accepted
 
-Users may subscribe to communities.
+**Implementation:** Implemented for bounded in-memory idempotent subscribe and read-only membership inspection, with unique user-community pairs; [code](../domain/subscriptions.ts), [executable acceptance tests](../domain/subscriptions.test.ts), [domain contracts](../docs/domain/policies.md#community-subscription-contracts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml) and [verification evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence). No user management, authentication, unsubscribe, notifications, storage or infrastructure is implemented.
+
+Users may subscribe to communities. Subscribing is idempotent: if the user is already subscribed to that community, the operation succeeds without changing domain state. Each user-community pair has at most one subscription.
 
 Trace: DD-001, DD-006
 

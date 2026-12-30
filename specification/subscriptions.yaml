@@ -1,0 +1,41 @@
+# Domain postconditions; all identities are opaque caller-supplied strings.
+# Valid before snapshots have unique pairs referring to existing communities.
+# before/after: unordered lists of {userId, communityId}; no separate relation ID.
+# communities_before/communities_after: existing community {id, theme} projection.
+# requested: {userId, communityId}, referencing an existing community.
+# inspect additionally supplies observed: actual boolean returned by inspection.
+# Eligibility is external; no user registry, authorization or invalid-input policy.
+# @relation(RF-002, scope=range_start)
+# @relation(RN-003, scope=range_start)
+# @relation(RN-016, scope=range_start)
+# @relation(RN-022, scope=range_start)
+# @relation(DD-006, scope=range_start)
+constraints:
+  subscribe: >-
+    state.communities_before.exists(c, c.id == state.requested.communityId) &&
+    size(state.communities_after) == size(state.communities_before) &&
+    state.communities_before.all(c, c in state.communities_after) &&
+    state.communities_after.all(c, c in state.communities_before) &&
+    state.after.all(p, size(state.after.filter(q,
+      q.userId == p.userId && q.communityId == p.communityId)) == 1) &&
+    state.after.exists(p, p == state.requested) &&
+    state.before.all(p, p in state.after) &&
+    state.after.all(p, p in state.before || p == state.requested) &&
+    size(state.after) == size(state.before) +
+      (state.before.exists(p, p == state.requested) ? 0 : 1)
+  inspect: >-
+    state.communities_before.exists(c, c.id == state.requested.communityId) &&
+    size(state.communities_after) == size(state.communities_before) &&
+    state.communities_before.all(c, c in state.communities_after) &&
+    state.communities_after.all(c, c in state.communities_before) &&
+    size(state.after) == size(state.before) &&
+    state.before.all(p, p in state.after) &&
+    state.after.all(p, p in state.before) &&
+    state.after.all(p, size(state.after.filter(q,
+      q.userId == p.userId && q.communityId == p.communityId)) == 1) &&
+    state.observed == state.before.exists(p, p == state.requested)
+# @relation(DD-006, scope=range_end)
+# @relation(RN-022, scope=range_end)
+# @relation(RN-016, scope=range_end)
+# @relation(RN-003, scope=range_end)
+# @relation(RF-002, scope=range_end)

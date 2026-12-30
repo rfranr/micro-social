@@ -25,6 +25,8 @@ Trace: DD-001, DD-002
 **UID**: RN-003 \
 **Status**: Accepted
 
+**Implementation:** The bounded subscription projection establishes only thematic subscription, not interaction authority. No application-level social-interaction enforcement is claimed. [Contracts](../docs/domain/policies.md#community-subscription-contracts), [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence).
+
 A community subscription alone does not enable social interaction.
 
 Trace: DD-001
@@ -150,6 +152,8 @@ Trace: DD-004
 **UID**: RN-016 \
 **Status**: Accepted
 
+**Implementation:** Bounded subscribe/inspect operations require no participation input or state; [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence). Participation itself is not implemented.
+
 Subscription does not require social participation.
 
 Trace: DD-006
@@ -203,6 +207,8 @@ Trace: DD-006
 
 **UID**: RN-022 \
 **Status**: Accepted
+
+**Implementation:** Subscription operations establish only the requested thematic relation. Event-interest and participation operations remain unimplemented; their full bidirectional independence is not claimed. [Code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence).
 
 Subscription, event interest and participation are independent.
 
