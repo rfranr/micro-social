@@ -194,9 +194,13 @@ Trace: DD-006
 **UID**: RF-018 \
 **Status**: Accepted
 
+**Implementation:** Implemented for the approved bounded local invitation contract; [conformance evidence and limitations](../specification/README.md#restricted-access-conformance). No approval-request mechanism or ancestor policy composition is claimed.
+
 Support optional restricted access, including invitation or approval mechanisms.
 
-Trace: DD-007
+The [human-approved bounded contract](../docs/restricted-access-review.md#human-approved-continuation) selects local Social Space open/invitation-only access, explicit snapshot policies (absent means open), owner-managed user invitations, self-acceptance, idempotence and revocation. Owners have no implicit access bypass; eligibility is not participation. Approval requests, expiry, authentication and ancestor policy composition are excluded from this iteration. RN-027 remains Proposed.
+
+Trace: DD-007, RN-026; [contract](../docs/domain/policies.md#restricted-access-contract), [Gherkin](../specification/restricted-access.feature), [CEL](../specification/restricted-access.yaml), [verification](../specification/README.md#restricted-access-conformance).
 
 ## RF-019
 
