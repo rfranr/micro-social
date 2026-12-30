@@ -16,7 +16,7 @@
 | Configured capabilities | Capabilities selected locally at a node. |
 | Effective capabilities | Configured capabilities that remain available under all ancestor restrictions. |
 | Creator | Identifiable actor that originally created an object, particularly a social space. |
-| Owner | Actor holding direct contextual ownership of a node. |
+| Owner | Actor holding explicit direct contextual ownership of a node; bounded identity is the combination of actor kind and actorId, independently of creator provenance. |
 | Effective authority | Direct ownership plus ownership inherited from ancestors. |
 | Reputation | Potential persistent individual summary of activity; scoring and use are undecided. |
 | Visibility policy | Controls who can discover a node. |

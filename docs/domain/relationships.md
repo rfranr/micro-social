@@ -14,4 +14,6 @@
 
 Subscriptions, interests and participations need not imply each other. Participation requires authorization under applicable access policies once those policies are specified. Social interactions take place only between users sharing the relevant social space.
 
+For the [approved bounded ownership contract](policies.md#bounded-ownership-contract), owner identity is `(kind, actorId)` for humans and automated actors. Effective authority is the union of explicitly supplied direct owners on the existing root-to-target path. Nonempty direct-owner sets are an unverified caller obligation, not an implemented assignment or last-owner rule.
+
 Creator, owner, organizer relationship and reputation are distinct concepts. The organizer's relationship to an event may confer different perceived value, but its verification process and privileges beyond ownership are undecided.

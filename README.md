@@ -6,7 +6,7 @@ An event-centric social platform for ephemeral communities, developed through to
 
 Micro-social organizes temporary social interaction around events, while persistent thematic communities support event discovery and subscriptions. The first intended proof of concept is an indie music community; the same domain should support other contexts, such as live discussion of a film.
 
-This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions, event interest/following, event incorporation, future scheduling and social-space creation, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
+This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions, event interest/following, event incorporation, future scheduling, social-space creation and hierarchical ownership, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
 
 ## Reading order
 
@@ -42,6 +42,8 @@ The [social-space creation contract](docs/domain/policies.md#social-space-creati
 
 The [event-interest contract](docs/domain/policies.md#event-interest-contract) implements RF-005/RF-017 as one independent add/inspect relation, reusing event and user identities. See [approval and conformance evidence](specification/README.md#event-interest-implementation-and-conformance-evidence) for explicit idempotence, unique pairs, missing-event rejection, preservation guarantees and caller obligations. Participation, notifications, interest removal and deletion effects remain excluded.
 
+The [ownership contract](docs/domain/policies.md#bounded-ownership-contract) implements RF-015 with explicit composite `(kind, actorId)` owners, inherited authority over the existing governance hierarchy and an owner-aware local capability edit. Direct and inherited owners have equal local authority; non-owners and missing targets receive plain `Error` without state changes. Creator provenance assigns no ownership, and ancestor capability restrictions still apply. See [approval](docs/hierarchical-ownership-review.md#human-approved-continuation) and [conformance evidence/limits](specification/README.md#ownership-implementation-and-conformance-evidence). Owner management, authentication and application-wide authorization remain excluded; OQ-005 and remaining OQ-007 questions stay open.
+
 ## Editor traceability (optional proof of concept)
 
 [Traceability LSP](tooling/traceability-lsp/README.md) provides source-based definition, references and hover for Markdown UIDs and TypeScript/Gherkin/YAML relation annotations. It uses an isolated Python environment and project-local VS Code generic-client settings; see its installation instructions, client review, protocol tests and explicitly unverified editor integration. It does not replace or change the StrictDoc workflow below.
@@ -76,7 +78,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
 | `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
 
-Expected: 53 passing Node tests, 30 passing specification tests, and successful TypeScript compilation. Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings. See the [event-interest verification evidence](specification/README.md#event-interest-implementation-and-conformance-evidence) for the new coverage and limitations.
+Expected: 61 passing Node tests, 31 passing specification tests, and successful TypeScript compilation. Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings. See the [ownership verification evidence](specification/README.md#ownership-implementation-and-conformance-evidence) for the latest coverage and limitations.
 
 ### Generate specification documentation (independent)
 
@@ -86,6 +88,6 @@ StrictDoc export is not part of `npm run verify`. Run it separately when needed:
 .venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-010 / RF-011 / RF-012 / RF-014**, **Business rules → RN-003 / RN-004 / RN-005 / RN-006 / RN-007 / RN-009 / RN-012 / RN-016 / RN-022**, or the **Decision** sections of **DD-001 / DD-002 / DD-003 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-010 / RF-011 / RF-012 / RF-014 / RF-015**, **Business rules → RN-003 / RN-004 / RN-005 / RN-006 / RN-007 / RN-009 / RN-012 / RN-013 / RN-014 / RN-015 / RN-016 / RN-022 / RN-024**, or the **Decision** sections of **DD-001 / DD-002 / DD-003 / DD-004 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
 
-The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-002/DD-003/DD-006, plus the fourteen DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.
+The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-002/DD-003/DD-004/DD-006, plus the sixteen DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.

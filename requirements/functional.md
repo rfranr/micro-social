@@ -161,7 +161,7 @@ Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/pol
 **UID**: RF-015 \
 **Status**: Accepted
 
-**Implementation:** Pending. The [bounded contract is human-approved](../docs/hierarchical-ownership-review.md#human-approved-continuation); implementation and conformance evidence are not yet established.
+**Implementation:** Implemented and verified for the [human-approved bounded contract](../docs/domain/policies.md#bounded-ownership-contract): explicit composite actor ownership, direct/effective inspection, exact membership and owner-aware capability edits with actual plain Error rejection and entire input preservation. [Code](../domain/ownership.ts), [acceptance tests](../domain/ownership.test.ts), [Gherkin](../specification/ownership.feature), [CEL](../specification/ownership.yaml), [conformance evidence/limits](../specification/README.md#ownership-implementation-and-conformance-evidence). Nonempty owner sets, otherwise valid hierarchy and capability-edit admissibility remain unverified caller obligations. No owner management, malformed-state validation or application-wide authorization is claimed.
 
 Nodes can have multiple owners with inherited authority.
 
