@@ -18,6 +18,8 @@ Trace: DD-001
 **UID**: RF-002 \
 **Status**: Accepted
 
+**Implementation:** Not implemented. [Functional review and baseline verification](../specification/README.md#community-subscription-functional-review) recorded; repeated-subscription semantics await human approval ([OQ-013](../discovery/open-questions.md)). No RF-002 conformance is claimed.
+
 Users may subscribe to communities.
 
 Trace: DD-001, DD-006

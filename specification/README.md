@@ -149,6 +149,32 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 - `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed** with four authoritative Markdown documents and four DSL sources. DD-001 now uses the same native UID/status convention as DD-003. The six additional community relationships use existing source-range integration; no grammar change was needed. Generated HTML remains ignored.
 - `git diff --check`: **passed**. Requirement `Implementation` metadata records scoped implementation and links to this evidence; functional `Status` values remain Accepted. OQ-012 is resolved only by the explicit human clarification. Other open questions remain open; no merge is performed.
 
+## Community-subscription functional review
+
+**Status:** paused for human clarification of [OQ-013](../discovery/open-questions.md). RF-002 is Accepted, but not implemented. Branch `feature/community-subscriptions` starts from latest fetched `origin/main`, `f489d34`, which merged persistent communities in PR #2. This iteration follows Beyond Codegen Framework v0.2 and the existing scoped-contract, tests-first and evidence conventions. No functional approval is inferred from regression results.
+
+### Functional sources and impact
+
+- [RF-002](../requirements/functional.md#rf-002), [DD-001](../decisions/001-event-centric-social.md), [DD-006](../decisions/006-independent-user-relations.md) and the [accepted many-to-many relationship](../docs/domain/relationships.md): users may subscribe to communities; subscription expresses persistent thematic interest, independently of event interest and participation.
+- [RN-003](../requirements/business-rules.md#rn-003), [RN-016](../requirements/business-rules.md#rn-016) and [RN-022](../requirements/business-rules.md#rn-022): subscribing does not require participation and does not itself enable interaction or establish other relations. No event or social-space implementation is needed to represent this relationship.
+- [RN-019](../requirements/business-rules.md#rn-019) remains Derived. RF-002 does not specify unsubscribe or its effects; do not adopt either implicitly. RF-009 notifications and OQ-006 access policies remain separate, unimplemented scope.
+- Reuse [`CommunityId` and `CommunitySnapshot`](../domain/communities.ts) rather than create another community model. Proposed bounded operations would use opaque caller-supplied user identities and existing community identities, with eligibility external to the contract, following the existing partial-contract convention. This is not authentication, a user registry or an access-policy decision.
+
+### Blocking question and proposed continuation
+
+The accepted sources do not specify the outcome of subscribing an already subscribed user/community pair. Idempotent success, explicit rejection and a partial contract excluding repeats lead to different acceptance criteria. **Human decision required:** select one; none is adopted by this review. A bounded first-subscription contract is an available option, not an assumed approval.
+
+After clarification, continue with Gherkin and YAML + CEL, domain state/contracts, tests-first derivation, implementation and independent conformance checks. Intended deliverables are in-memory subscribe/inspect operations with many-to-many isolation and input/community preservation, using existing tooling and bidirectional relation annotations. These are proposed boundaries pending clarification, not normative specifications. No authentication, user management, notifications, storage, infrastructure, unsubscribe, new dependency or tooling is introduced. No runtime or structured specification change is made while the relevant acceptance criterion is unresolved.
+
+### Baseline verification evidence
+
+At `f489d34`, before subscription implementation:
+
+- `npm run verify`: **passed**, all 16 previous Node domain tests, all seven specification tests and the existing TypeScript 5.9.3 typecheck. This includes the previous capability/community positive and negative fixtures and actual-result CEL checks; validator logic and fixtures are unchanged.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all 10 previous protocol tests.
+- After the review/metadata edits, `npm run verify` and all 10 LSP tests passed again. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` and `git diff --check` also passed. No dependencies or tooling changed.
+- These are regression checks only, not RF-002 acceptance tests or subscription conformance. RF-002's separate `Implementation` metadata records the actual pending state; its functional status remains Accepted. Gherkin/CEL, domain-model and executable-test links will be added when those artifacts exist, not fabricated in advance.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.
