@@ -453,7 +453,7 @@ class SchedulingSpecificationTests(unittest.TestCase):
     def program(self):
         document = yaml.safe_load((HERE / "scheduling.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"schedule"})
+        self.assertEqual(set(document["constraints"]), {"schedule", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["schedule"]))
 
@@ -461,10 +461,51 @@ class SchedulingSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "scheduling.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "scheduling.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
+
+    def test_actual_rejections_against_cel(self):
+        expression = yaml.safe_load((HERE / "scheduling.yaml").read_text())["constraints"]["reject"]
+        env = Environment()
+        program = env.program(env.compile(expression))
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { scheduleEvent } from './domain/events.ts';
+const before = {communities: new Map([['c', {theme: 'opaque'}]]), events: new Map([
+  ['target', {communityId: 'c', description: 'opaque', provenance: {actorId: 'a', kind: 'user'}}],
+  ['scheduled', {communityId: 'c', description: 'prior', provenance: {actorId: 'b', kind: 'automated-agent'}, schedule: {start: -2, end: -1}}],
+])};
+const capture = s => ({events: [...s.events].map(([id,e]) => ({id,...structuredClone(e)})),
+  communities: [...s.communities].map(([id,c]) => ({id,...structuredClone(c)}))});
+const cases = [['missing',1001,1002,1000], ['scheduled',1001,1002,1000],
+  ['target',1000,1002,1000], ['target',999,1002,1000],
+  ['target',1001,1001,1000], ['target',1002,1001,1000]];
+for (const value of [0.5, Number.MIN_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER + 1])
+  cases.push(['target',1001,1002,value], ['target',value,1002,1000], ['target',1001,value,1000]);
+const states = [];
+for (const [id,start,end,reference] of cases) {
+  const prior = capture(before);
+  const requested = {start,end};
+  assert.throws(() => scheduleEvent(before,id,requested,reference),
+    {name:'Error', message:'Invalid scheduling request'});
+  const actual = capture(before);
+  assert.deepEqual(actual,prior);
+  assert.deepEqual(requested,{start,end});
+  states.push({id,reference,requested,error:'Error',before:prior.events,after:actual.events,
+    communities_before:prior.communities,communities_after:actual.communities});
+}
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states), 15)
+        for state in states:
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
 
     def test_cel_positive_and_negative_postconditions(self):
         program = self.program()

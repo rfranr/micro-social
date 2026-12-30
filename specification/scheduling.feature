@@ -23,4 +23,11 @@ Feature: Bounded future scheduling of incorporated events
     Then the existing event retains all its data including its schedule
     And the fresh event has no schedule and retains the requested provenance
     And communities and the input snapshot are unchanged
+  Scenario: Reject invalid scheduling without changing any input state
+    Given an otherwise valid snapshot containing unscheduled and scheduled events
+    And a request with a missing or already scheduled target or a non-safe-integer temporal value
+    And alternatively the request has a start at or before reference or an end at or before start
+    When scheduling is attempted with that request
+    Then a simple Error is thrown
+    And the entire input snapshot and requested interval are unchanged
   # @relation(RF-010, scope=range_end)
