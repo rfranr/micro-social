@@ -206,6 +206,33 @@ At `f489d34`, before subscription implementation:
 - After the review/metadata edits, `npm run verify` and all 10 LSP tests passed again. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` and `git diff --check` also passed. No dependencies or tooling changed.
 - These are regression checks only, not RF-002 acceptance tests or subscription conformance. At that review stage, RF-002's separate `Implementation` metadata recorded the pending state; its functional status remained Accepted. Links to subsequent artifacts and scoped completion metadata were added only when those artifacts and evidence existed, as recorded above.
 
+## Event-incorporation functional review
+
+**Status:** paused for human clarification; RF-004 is not implemented. Branch `feature/event-incorporation` starts from latest fetched `origin/main`, `9055980` (PR #3, community subscriptions). This review follows Beyond Codegen Framework v0.2 and the previous iterations' separation of accepted intent, proposed contracts and verification evidence. No framework files are modified.
+
+### Functional sources and affected scope
+
+- [RF-004](../requirements/functional.md#rf-004) and [VP-001](../discovery/vision.md): users or automated agents may import/register events. Neither source defines event data, identity or repeated-incorporation outcomes.
+- [DD-001](../decisions/001-event-centric-social.md), [conceptual model](../docs/domain/conceptual-model.md) and [relationships](../docs/domain/relationships.md): communities contain events, but cross-community association is unresolved. Reuse the existing [`CommunityId` / `CommunitySnapshot`](../domain/communities.ts) where applicable rather than duplicate community state.
+- [DD-002](../decisions/002-social-space.md), RN-004–007 and [OQ-002](../discovery/open-questions.md): events and social spaces are distinct; the minimum space count is unresolved. Incorporation cannot silently settle whether an event may initially have no spaces.
+- [OQ-003](../discovery/open-questions.md) leaves event-registration eligibility unresolved. The existing partial-contract convention could keep eligibility external, but this review does not select permissions or organizer-verification rules. Social-space creator provenance requirements do not automatically require event creator metadata.
+- The [glossary](../docs/domain/glossary.md) and [lifecycles](../docs/domain/lifecycles.md) describe scheduled occurrences. RF-010 scheduling is expressly excluded from this iteration; no dates, clock behavior or temporal validation should be inferred. RF-007 removal, RF-009 notifications, RF-011–013 social-space creation and OQ-001 lifecycle details are also outside this implementation request. SC-010 includes notifications and is not an RF-004-only acceptance criterion.
+
+### Human decisions required
+
+The following are **proposals, not approved contracts or acceptance criteria**:
+
+1. What minimal event data should incorporation accept? A fresh caller-supplied identity plus opaque descriptive text, with no schedule fields, would follow the existing community projection. Confirm or specify the required fields, including whether event actor provenance must be retained.
+2. May the bounded operation incorporate an event into exactly one existing community, without creating or requiring a social space? This would require explicit bounded approval while leaving broader multi-community/nested-event semantics open in OQ-002.
+3. May both user and automated-agent callers use the same domain transformation with eligibility as an external precondition, without authorization, organizer verification or actor management? This would leave OQ-003's broader permission policy open.
+4. May fresh event identity be a precondition, leaving repeated identity, duplicate real-world occurrence detection and invalid-input outcomes unspecified? Idempotence approved for subscriptions does not establish event-incorporation semantics.
+
+After approval, intended deliverables are Gherkin and YAML + CEL contracts, a code-only TypeScript domain projection, derived executable acceptance tests, implementation and actual-result CEL checks using the existing validator. Proposed frame checks would preserve existing events, communities and input snapshots. Existing relation annotations and requirement/source links should preserve bidirectional IDE navigation. No normative DSL, domain model or runtime change is introduced before the relevant semantics are agreed. No dependency, tooling, storage, authentication, integration or infrastructure is introduced.
+
+### Baseline verification evidence
+
+At base `9055980`, `npm run verify` **passed**: all **21 Node domain tests**, all **10 specification tests**, and TypeScript 5.9.3 compilation. The unchanged validator includes 51 positive/negative CEL fixture cases and 1,663 actual implementation-result evaluations for the previous capability, community and subscription slices. These are regression results only: no RF-004 acceptance test, event implementation or event CEL conformance is claimed. RF-004's functional status remains Accepted; its separate Implementation metadata records the pause. No open question is closed and no merge is performed.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.

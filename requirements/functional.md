@@ -40,6 +40,8 @@ Trace: DD-001
 **UID**: RF-004 \
 **Status**: Accepted
 
+**Implementation:** Not implemented; paused for human clarification of the bounded event data, community/social-space association, actor eligibility boundary and identity/repeat contract. See the [functional review, proposed continuation and regression evidence](../specification/README.md#event-incorporation-functional-review). No RF-004 conformance is claimed.
+
 Users or automated agents can incorporate events.
 
 Trace: VP-001
