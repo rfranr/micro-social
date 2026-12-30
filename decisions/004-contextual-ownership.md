@@ -1,9 +1,10 @@
 # DD-004 — Contextual ownership
 
+## Decision
+
 **UID**: DD-004 \
 **Status**: Accepted
 
-## Decision
 A node can have multiple direct owners. Authority is inherited by descendants through the governance hierarchy. Direct and inherited owners have equivalent authority over local configuration. Authority does not propagate to ancestors or sibling subtrees.
 
 Creator, owner, effective authority and reputation are conceptually distinct. A superior owner seeking to enforce a capability restriction may change the superior node; effective capability composition handles its descendants.

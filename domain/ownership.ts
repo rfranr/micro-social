@@ -1,3 +1,4 @@
+import { changeLocalCapabilitySelection } from './capabilities.ts';
 import type { CapabilitySet, CapabilitySnapshot, NodeId } from './capabilities.ts';
 import type { EventProvenance } from './events.ts';
 
@@ -28,14 +29,40 @@ export interface OwnershipComposition {
  * Otherwise valid hierarchy, nonempty owner sets and readonly use are unverified
  * caller obligations. Missing targets throw plain Error, preserving all inputs.
  */
-export declare function inspectOwnership(
+export function inspectOwnership(
   snapshot: OwnershipSnapshot, node: NodeId,
-): OwnershipComposition;
+): OwnershipComposition {
+  if (!snapshot.hierarchy.has(node)) throw new Error('Ownership target does not exist');
+  const direct: Owner[] = [];
+  appendOwners(direct, snapshot.directOwners.get(node)!);
+  const effective: Owner[] = [];
+  let current: NodeId | null = node;
+  while (current !== null) {
+    appendOwners(effective, snapshot.directOwners.get(current)!);
+    current = snapshot.hierarchy.get(current)!.parent;
+  }
+  return { direct, effective };
+}
+
+function sameOwner(left: Owner, right: Owner): boolean {
+  return left.kind === right.kind && left.actorId === right.actorId;
+}
+
+/** Composite set union, independent of object identity and delimiter encoding. */
+function appendOwners(into: Owner[], owners: readonly Owner[]): void {
+  for (const owner of owners) {
+    if (!into.some(existing => sameOwner(existing, owner))) {
+      into.push({ kind: owner.kind, actorId: owner.actorId });
+    }
+  }
+}
 
 /** Read-only composite identity membership; missing target throws plain Error. */
-export declare function hasLocalConfigurationAuthority(
+export function hasLocalConfigurationAuthority(
   snapshot: OwnershipSnapshot, node: NodeId, actor: Owner,
-): boolean;
+): boolean {
+  return inspectOwnership(snapshot, node).effective.some(owner => sameOwner(owner, actor));
+}
 
 /**
  * Equal local authority for direct/inherited owners; preserves unrelated fields.
@@ -43,9 +70,14 @@ export declare function hasLocalConfigurationAuthority(
  * Otherwise-valid state and existing capability-edit admissibility remain caller
  * obligations. No full validation, owner management or application authorization.
  */
-export declare function changeOwnedLocalCapabilitySelection<T extends OwnershipSnapshot>(
+export function changeOwnedLocalCapabilitySelection<T extends OwnershipSnapshot>(
   before: T, node: NodeId, actor: Owner, selection: CapabilitySet,
-): T;
+): T {
+  if (!hasLocalConfigurationAuthority(before, node, actor)) {
+    throw new Error('Actor has no local configuration authority');
+  }
+  return { ...before, hierarchy: changeLocalCapabilitySelection(before.hierarchy, node, selection) };
+}
 
 // @relation(DD-004, scope=range_end)
 // @relation(RN-024, scope=range_end)

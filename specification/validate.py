@@ -1122,7 +1122,7 @@ import {inspectOwnership, hasLocalConfigurationAuthority,
   changeOwnedLocalCapabilitySelection} from './domain/ownership.ts';
 const user = actorId => ({kind:'user', actorId});
 const bot = actorId => ({kind:'automated-agent', actorId});
-const capture = s => ({
+const capture = s => structuredClone({
   nodes: [...s.hierarchy].map(([id, n]) => ({id, parent:n.parent, configured:[...n.configured]})),
   frame: {...s, hierarchy:undefined, directOwners:[...s.directOwners]},
 });
@@ -1197,7 +1197,7 @@ console.log(JSON.stringify(states));
             counts[key] += 1
             samples.setdefault(key, state)
             self.assertTrue(bool(programs[key].evaluate({"state": json_to_cel(state)})), state)
-        self.assertTrue(all(counts.values()), counts)
+        self.assertEqual(counts, {"inspect": 240, "membership": 240, "edit": 54, "reject": 1146})
         # Mutations must fail: these test the predicates, not implementation rejection.
         for key, state in samples.items():
             for change in [{"input_after": {}}, {"request_after": {}}, {"error": "Unexpected"}]:
@@ -1211,6 +1211,7 @@ console.log(JSON.stringify(states));
             {**state, "observed": not state["observed"]})})))
         state = samples["edit"]
         for change in [{"frame_after": {}}, {"nodes_after": []},
+                       {"nodes_after": [{**n, "configured": []} for n in state["nodes_after"]]},
                        {"actor": dict(kind="user", actorId="creator")}]:
             self.assertFalse(bool(programs["edit"].evaluate({"state": json_to_cel({**state, **change})})))
 

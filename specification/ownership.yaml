@@ -1,4 +1,4 @@
-# Human-approved RF-015 / DD-004 bounded contract, framework v0.3.
+# Human-approved bounded ownership contract, framework v0.3.
 # Owner objects contain kind and actorId; lists have composite-pair set semantics.
 # path_owners and local_owners are independently derived from explicit snapshot data.
 # nodes_* contain id, parent and configured; frame_* contain all other snapshot data.
