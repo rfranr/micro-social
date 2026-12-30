@@ -244,6 +244,18 @@ console.log(JSON.stringify({ creations, inspections }));
 
 
 class SubscriptionSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        program = self.programs()["reject"]
+        for operation in ["subscribe", "inspect"]:
+            state = dict(operation=operation, error="Error", requested=dict(userId="", communityId="missing"),
+                         before=[dict(userId="alice", communityId="")],
+                         after=[dict(userId="alice", communityId="")],
+                         communities_before=[dict(id="", theme="")], communities_after=[dict(id="", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"},
+                           {"requested": dict(userId="", communityId="")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-002)
     # @relation(RN-003)
     # @relation(RN-016)
@@ -252,7 +264,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
     def programs(self):
         document = yaml.safe_load((HERE / "subscriptions.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"subscribe", "inspect"})
+        self.assertEqual(set(document["constraints"]), {"subscribe", "inspect", "reject"})
         env = Environment()
         return {name: env.program(env.compile(source))
                 for name, source in document["constraints"].items()}
@@ -261,7 +273,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "subscriptions.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "subscriptions.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)

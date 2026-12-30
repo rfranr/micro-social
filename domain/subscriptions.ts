@@ -22,7 +22,8 @@ export interface SubscriptionSnapshot {
 
 /**
  * @see ../docs/domain/policies.md#community-subscription-contracts
- * Requires a valid snapshot, existing community and otherwise eligible request.
+ * Requires otherwise valid state and externally eligible request.
+ * Rejects a nonexistent community with plain Error, preserving the entire input.
  * Adds only the requested pair, or succeeds unchanged if it already exists.
  * Preserves all communities, other pairs and the input snapshot.
  */
@@ -38,12 +39,13 @@ export function subscribeToCommunity(
   };
 }
 
-/** Read-only membership observation for an existing community in a valid snapshot. */
+/** Read-only observation; missing community throws Error without changing input. */
 export function inspectSubscription(
   snapshot: SubscriptionSnapshot,
   userId: UserId,
   communityId: CommunityId,
 ): boolean {
+  if (!snapshot.communities.has(communityId)) throw new Error('Community does not exist');
   return snapshot.subscriptions.some(pair =>
     pair.userId === userId && pair.communityId === communityId);
 }
