@@ -40,9 +40,11 @@ Trace: DD-001
 **UID**: RF-004 \
 **Status**: Accepted
 
-**Implementation:** Not implemented; paused for human clarification of the bounded event data, community/social-space association, actor eligibility boundary and identity/repeat contract. See the [functional review, proposed continuation and regression evidence](../specification/README.md#event-incorporation-functional-review). No RF-004 conformance is claimed.
+**Implementation:** Approved bounded contract; modeling and verification in progress, not yet implemented. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [TypeScript model](../domain/events.ts) and [review/evidence](../specification/README.md#event-incorporation-functional-review). No RF-004 conformance is claimed yet.
 
 Users or automated agents can incorporate events.
+
+**Approved bounded clarification:** incorporate a fresh caller-identified event with opaque descriptive text into one existing community, retaining opaque actor identity and kind (user or automated agent). Provenance implies neither ownership nor authorization. Both actor kinds use the same domain transformation; eligibility is external. No social space is required or created. The single-community projection is iteration-local, not a permanent global prohibition on multi-community associations. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate.
 
 Trace: VP-001
 

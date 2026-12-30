@@ -208,7 +208,7 @@ At `f489d34`, before subscription implementation:
 
 ## Event-incorporation functional review
 
-**Status:** paused for human clarification; RF-004 is not implemented. Branch `feature/event-incorporation` starts from latest fetched `origin/main`, `9055980` (PR #3, community subscriptions). This review follows Beyond Codegen Framework v0.2 and the previous iterations' separation of accepted intent, proposed contracts and verification evidence. No framework files are modified.
+**Status:** the human approved the bounded contract with actor provenance as recorded below. Modeling and verification are in progress; RF-004 is not yet implemented. The initial pause/questions are historical, not unresolved blockers for the approved slice. Branch `feature/event-incorporation` starts from latest fetched `origin/main`, `9055980` (PR #3, community subscriptions). This review follows Beyond Codegen Framework v0.2 and the previous iterations' separation of accepted intent, proposed contracts and verification evidence. No framework files are modified.
 
 ### Functional sources and affected scope
 
@@ -218,9 +218,9 @@ At `f489d34`, before subscription implementation:
 - [OQ-003](../discovery/open-questions.md) leaves event-registration eligibility unresolved. The existing partial-contract convention could keep eligibility external, but this review does not select permissions or organizer-verification rules. Social-space creator provenance requirements do not automatically require event creator metadata.
 - The [glossary](../docs/domain/glossary.md) and [lifecycles](../docs/domain/lifecycles.md) describe scheduled occurrences. RF-010 scheduling is expressly excluded from this iteration; no dates, clock behavior or temporal validation should be inferred. RF-007 removal, RF-009 notifications, RF-011–013 social-space creation and OQ-001 lifecycle details are also outside this implementation request. SC-010 includes notifications and is not an RF-004-only acceptance criterion.
 
-### Human decisions required
+### Initial human decisions required (historical)
 
-The following are **proposals, not approved contracts or acceptance criteria**:
+The following were **proposals, not approved contracts or acceptance criteria** at the initial review:
 
 1. What minimal event data should incorporation accept? A fresh caller-supplied identity plus opaque descriptive text, with no schedule fields, would follow the existing community projection. Confirm or specify the required fields, including whether event actor provenance must be retained.
 2. May the bounded operation incorporate an event into exactly one existing community, without creating or requiring a social space? This would require explicit bounded approval while leaving broader multi-community/nested-event semantics open in OQ-002.
@@ -228,6 +228,21 @@ The following are **proposals, not approved contracts or acceptance criteria**:
 4. May fresh event identity be a precondition, leaving repeated identity, duplicate real-world occurrence detection and invalid-input outcomes unspecified? Idempotence approved for subscriptions does not establish event-incorporation semantics.
 
 After approval, intended deliverables are Gherkin and YAML + CEL contracts, a code-only TypeScript domain projection, derived executable acceptance tests, implementation and actual-result CEL checks using the existing validator. Proposed frame checks would preserve existing events, communities and input snapshots. Existing relation annotations and requirement/source links should preserve bidirectional IDE navigation. No normative DSL, domain model or runtime change is introduced before the relevant semantics are agreed. No dependency, tooling, storage, authentication, integration or infrastructure is introduced.
+
+### Approved modeling and acceptance derivation
+
+The human explicitly approved fresh caller-supplied event identity, opaque description, one existing community for this iteration, no required/created social space, and the same transformation for users and automated agents with external eligibility. Actor provenance must retain opaque actor identity and kind (`user` or `automated-agent`), without implying ownership or authorization. This single-community projection is not a permanent global multi-community restriction. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate. OQ-002/OQ-003 record only these bounded clarifications, not global resolution.
+
+[RF-004](../requirements/functional.md#rf-004) records that approval. The [contracts](../docs/domain/policies.md#event-incorporation-contracts), [code-only TypeScript model](../domain/events.ts), [Gherkin](events.feature) and [CEL](events.yaml) define a partial incorporate transformation reusing `CommunitySnapshot`. A map gives event identity uniqueness; event data retains community ID, description and provenance. Direct map observation suffices; no extra query API, actor hierarchy or managed identities are introduced.
+
+| Structured contract | Executable acceptance derivation |
+| --- | --- |
+| User incorporation without social space | Existing eventless community, fresh event, exact user provenance and description; input/community frames; projection has no extra state |
+| Automated-agent incorporation using the same operation | Same case with automated-agent provenance; neither actor kind establishes ownership/authorization |
+| Preserve existing event data | Incorporate into a second community; retain every existing description, association and provenance, and earlier snapshots |
+| CEL exact addition, identity and frame clauses | Finite matrix across existing collection sizes, both communities, both actor kinds, opaque descriptions and actor IDs; capture before calling and check actual results independently |
+
+Only RF-004 is a normative trace target for this new slice; related sources remain context rather than claims of other implemented requirements. Existing `@relation` ranges, StrictDoc configuration and LSP scanning provide bidirectional navigation without new tooling. Gherkin remains manually derived into executable tests, not step-bound. Finite tests and CEL evaluations are evidence, not proof over every input or whole-application conformance.
 
 ### Baseline verification evidence
 
