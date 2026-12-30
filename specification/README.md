@@ -388,6 +388,35 @@ Gherkin is syntax-checked and manually derived into executable Node tests, not s
 - After review commit `d49b114`, `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, five authoritative Markdown documents and ten unchanged DSL sources. Generated documentation remains ignored. No editor/browser UI verification is claimed.
 - After review/metadata edits, `npm run verify` and all 10 LSP protocol tests **passed again** with the same counts. `git diff --check`: **passed**. RF-012 Implementation metadata records the actual pending state; Accepted functional status is unchanged. No RF-012 implementation/conformance is claimed, no question is closed, no dependency/tooling/framework change is made and no merge is performed.
 
+## Independent-social-spaces assessment
+
+**Status:** Existing RF-012 behavior supplies multiplicity and creation-time non-interference; full RF-011 completion is not claimed while [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces) awaits human approval of sufficient independence. Branch `feature/independent-social-spaces` starts from latest fetched main `4c5c51a` (PR #7, RF-012 implementation). This assessment reuses the [RF-012 review and conformance evidence](#social-space-creation-functional-review), rather than duplicating its analysis or changing its approved contract. No implementation insufficiency has been found for the proposed bounded interpretation.
+
+### Existing support and evidence
+
+[RF-011](../requirements/functional.md#rf-011), [RN-006](../requirements/business-rules.md#rn-006), [DD-002](../decisions/002-social-space.md) and the [accepted relationships](../docs/domain/relationships.md) allow multiple spaces on an event. DD-002's festival example establishes distinct groupings, not the complete observable meaning of independence. [DD-003](../decisions/003-capability-composition.md) and RN-011 separately address sibling capability selections; they do not require integrating capability state into this slice. No capability, participation, ownership, lifecycle or storage behavior is inferred here.
+
+| RF-011 aspect | Existing artifact / actual evidence | Assessment |
+| --- | --- | --- |
+| More than one space for one event | [`SocialSpaceSnapshot` / `createSocialSpace`](../domain/social-spaces.ts) key records by space ID, not event ID; no uniqueness check on event reference | Already supported, with no fixed per-event maximum in the contract |
+| Distinct space records and provenance | [`social-spaces.feature`](social-spaces.feature), scenario “Creating a space preserves existing social spaces and event data”; matching [executable test](../domain/social-spaces.test.ts) creates two distinct IDs on `concert` | Both coexist with their own exact provenance; original event schedule/provenance remains unchanged |
+| Creation does not overwrite prior spaces | Existing [`social-spaces.yaml`](social-spaces.yaml) `create`: exact fresh addition, unique after-identities, preservation of every prior record, complete event/community frames | Sufficient to constrain creation-time non-interference without a second CEL expression |
+| Actual bounded conformance | [Existing validator](validate.py), 33 positive/negative space fixtures and 160 actual creations, plus Node frame/request-copy tests | Includes already-populated target events and rejects changed/removed prior records in the oracle; finite evidence, not proof |
+| Shared actor ID need not merge spaces | Existing Node case “opaque space identities and same actor identity with distinct kinds retain exact provenance” | Covers same actor ID with different kinds; same complete provenance and longer same-event creation sequences deserve explicit regression coverage |
+| Full meaning of independence | No accepted RF-011-specific operation contract beyond the existing RF-012 fields/creation behavior | Requires OQ-016 approval before claiming complete RF-011 conformance |
+
+Independence is not disconnection: spaces still share their event reference. The current model has no edit/delete/open/join operation or full governance state. Existing event incorporation/scheduling APIs return `EventSnapshot`, not a composed social-space operation contract; this assessment does not assert preservation of spaces through arbitrary other APIs. Readonly input obligations remain in force; runtime deep copies/freezing and isolation against arbitrary caller mutation are not promised.
+
+### Proposed continuation — awaiting approval
+
+OQ-016 asks whether distinct identity, per-space event reference/provenance and creation-time preservation of all existing state are sufficient for this iteration. This boundary follows already-approved RF-012 outcomes but must not silently become the complete interpretation of RF-011.
+
+After approval, extend the **existing** social-space Gherkin/tests with explicit same-event sequences: same and different creators (including equal complete provenance), both actor kinds, multiple prior spaces on target and other events, and scheduled/unscheduled event data. Check each resulting record by its space ID, capture inputs before every call and preserve all frames. Reuse the unchanged CEL `create` condition for every actual transition and add focused positive/negative fixtures for any missing independence cases; add a new constraint only if approved behavior cannot be expressed by the existing one. Do not invent an update operation just to test hypothetical independence.
+
+Add bounded RF-011/RN-006 source ranges to the reused model/DSL/tests and validator coverage once the acceptance boundary is agreed, with direct requirement links and native StrictDoc backlinks. Existing IDE/source traceability is preserved unchanged in this review. Modify runtime code only if those approved tests expose an insufficiency. No new dependency, tooling, framework or framework-repository change is needed.
+
+**Pause:** no new RF-011 normative scenario, constraint, acceptance criterion or runtime behavior is introduced pending approval. RF-011 metadata records partial existing support, not completion. RN-006 metadata records only evidenced multiplicity under existing creation preconditions. Duplicate-identity outcomes and all excluded behaviors remain outside this iteration; no open question is closed.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.

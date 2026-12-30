@@ -111,6 +111,8 @@ Trace: DD-002
 **UID**: RF-011 \
 **Status**: Accepted
 
+**Implementation:** Partial existing support: RF-012's [model/operation](../domain/social-spaces.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts) already support multiple distinct spaces per event and preservation of prior records during creation. Full RF-011 completion is not claimed pending human approval of sufficient “independence” in [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). See the [assessment, evidence and proposed continuation](../specification/README.md#independent-social-spaces-assessment). No runtime change is currently justified.
+
 One event can support multiple independent social spaces.
 
 Trace: DD-002

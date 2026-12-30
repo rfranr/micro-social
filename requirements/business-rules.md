@@ -58,6 +58,8 @@ Trace: DD-002
 **UID**: RN-006 \
 **Status**: Accepted
 
+**Implementation:** Existing RF-012 [creation code](../domain/social-spaces.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts) demonstrate multiple distinct space identities referencing the same event, without a one-space-per-event restriction, under the approved creation preconditions. See the [RF-011 assessment/evidence](../specification/README.md#independent-social-spaces-assessment). This multiplicity evidence does not establish the full meaning of RF-011 independence; [OQ-016](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces) awaits human approval.
+
 An Event may have multiple Social Spaces.
 
 Trace: DD-002
