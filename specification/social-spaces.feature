@@ -47,6 +47,12 @@ Feature: Bounded social-space creation with identifiable provenance
     Then the new space retains concert and its requested creator provenance
     And all earlier spaces retain their identities, event associations and creator provenance
     And all events, communities and input snapshots are preserved
+  Scenario: Reject duplicate spaces and nonexistent events
+    Given an otherwise valid snapshot containing zero or more spaces and scheduled or unscheduled events
+    And a duplicate space identity or a nonexistent event
+    When social-space creation is attempted
+    Then a plain Error is thrown
+    And the entire input state and creator provenance request are unchanged
   # @relation(DD-002, scope=range_end)
   # @relation(RN-007, scope=range_end)
   # @relation(RN-005, scope=range_end)

@@ -36,7 +36,7 @@ Trace: DD-001
 **UID**: RN-004 \
 **Status**: Accepted
 
-**Implementation:** Bounded creation retains an existing event reference under valid-state/existing-event preconditions; no runtime validation or deletion enforcement is claimed. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence).
+**Implementation:** Implemented and verified for bounded creation: RF-012 rejects missing events/duplicate spaces with Error and entire input preservation, retaining an existing event reference on success. Otherwise valid snapshots and eligibility remain unverified caller obligations; deletion enforcement is not claimed. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence).
 
 Every Social Space is associated with an Event.
 
@@ -47,7 +47,7 @@ Trace: DD-002
 **UID**: RN-005 \
 **Status**: Accepted
 
-**Implementation:** Bounded creation retains explicit creator identity/kind independently of event provenance, without ownership or authority. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). No actor registry, organizer verification or provenance display is implemented.
+**Implementation:** Implemented and verified for bounded creation, including RF-012 identity rejection and entire input preservation. It retains explicit creator identity/kind independently of event provenance, without ownership or authority. Actor-kind validity and eligibility remain unverified caller obligations. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). No actor registry, organizer verification or provenance display is implemented.
 
 Every Social Space has an identifiable creator.
 
@@ -58,7 +58,7 @@ Trace: DD-002
 **UID**: RN-006 \
 **Status**: Accepted
 
-**Implementation:** Verified with unchanged RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/README.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). Existing creation preconditions apply; independence of participation, capabilities, ownership and lifecycle is not claimed.
+**Implementation:** Implemented and verified with RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/README.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). RF-012 now also enforces duplicate-space/missing-event Error rejection with entire input preservation. Otherwise valid state, actor kind and eligibility remain unverified caller obligations; independence of participation, capabilities, ownership and lifecycle is not claimed.
 
 An Event may have multiple Social Spaces.
 
@@ -69,7 +69,7 @@ Trace: DD-002
 **UID**: RN-007 \
 **Status**: Accepted
 
-**Implementation:** Both human and automated actors use the same bounded create transformation. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic triggers, authorization, opening and lifecycle behavior remain outside scope.
+**Implementation:** Implemented and verified for both human and automated actors using the same bounded create transformation, including RF-012 identity rejection and entire input preservation. Otherwise valid snapshots, actor-kind domain and eligibility remain unverified caller obligations. [Contracts](../docs/domain/policies.md#social-space-creation-contract), [code](../domain/social-spaces.ts), [tests](../domain/social-spaces.test.ts), [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml), [evidence/limits](../specification/README.md#social-space-implementation-and-conformance-evidence). Automatic triggers, authorization, opening and lifecycle behavior remain outside scope.
 
 Social Space creation may be automatic or human-initiated.
 

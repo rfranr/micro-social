@@ -658,6 +658,20 @@ console.log(JSON.stringify(states));
 
 
 class SocialSpaceSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["constraints"]["reject"]))
+        for identity, event in [("", "e"), ("fresh", "missing"), ("", "missing")]:
+            state = dict(error="Error", requested=dict(id=identity, eventId=event),
+                         before=[dict(id="", eventId="e")], after=[dict(id="", eventId="e")],
+                         events_before=[dict(id="e")], events_after=[dict(id="e")],
+                         communities_before=[dict(id="c", theme="")], communities_after=[dict(id="c", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"events_after": []}, {"communities_after": []},
+                           {"error": "none"}, {"requested": dict(id="fresh", eventId="e")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-011)
     # @relation(RN-006)
     # @relation(RF-012)
@@ -668,7 +682,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     def program(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"create"})
+        self.assertEqual(set(document["constraints"]), {"create", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["create"]))
 
@@ -676,7 +690,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "social-spaces.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
-        self.assertEqual(len(scenarios), 5)
+        self.assertEqual(len(scenarios), 6)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
