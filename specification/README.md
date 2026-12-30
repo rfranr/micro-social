@@ -1,15 +1,18 @@
-# Formal specification (reserved)
+# Structured specification and verification (reserved)
 
-No formal language, DSL or implementation method has been selected.
+No DSL or equivalent structured representation, formal language or implementation method has been selected. Formal specification is optional and should be justified by the behavior to verify.
 
-## Intended workflow
+## Iterative development activities
 
-1. Review the structured analysis and resolve material open questions.
-2. Select a language based on the semantics that must be represented, not on technology preference alone.
-3. Derive invariants, state transitions and scenario properties from approved requirements.
-4. Maintain traceability from each formal element (INV identifiers) to the accepted rule, decision and product intent.
-5. Validate the specification itself before technical design or implementation.
-6. Verify implementations against the approved specification.
+- Review and refine the functional definition and domain models while experimenting with a DSL or equivalent structured representation.
+- Select a representation based on the semantics that must be represented, not on technology preference alone.
+- Maintain explicit bidirectional traceability between structured specification elements and their source requirements, rules and decisions.
+- Derive test specifications from the structured representation; optionally formalize invariants, state transitions and scenario properties where justified and approved.
+- Review consistency continuously. Resolve material ambiguities before implementing the affected behavior; unrelated questions can remain open.
+- Implement sufficiently modeled behavior with agreed acceptance criteria and verify the implementation against the approved specification.
+- Revisit and update affected artifacts when functional behavior changes.
+
+These activities may overlap and repeat; they are not a mandatory sequence or a requirement to formally specify the entire product before implementation.
 
 ## Candidate properties to formalize
 
@@ -21,4 +24,4 @@ No formal language, DSL or implementation method has been selected.
 - User relationship types are independent (RN-016–023).
 - Temporary social data and relationships are removed under approved lifecycle semantics (RN-025, OQ-001).
 
-These are candidates, not a formal specification or claim of verified invariants. Resolve open semantics first. No application code should be generated as part of this baseline.
+These are candidates, not a formal specification or claim of verified invariants. Resolve open semantics relevant to each property before treating it as normative. The current repository baseline contains no application code; implementation readiness for specific scope remains to be agreed.

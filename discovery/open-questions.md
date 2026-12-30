@@ -14,6 +14,6 @@ These are unresolved decisions, not automatically approved requirements.
 | OQ-008 | What notifications exist for subscriptions and event interests, including user preferences and event changes? |
 | OQ-009 | What are the exact interaction, joining/leaving, moderation, reporting, consent and location-sharing requirements? |
 | OQ-010 | Which capabilities, scenarios and testable success criteria define the first indie-music proof of concept? |
-| OQ-011 | Which formal language or combination of languages best represents the approved relationships, policies, invariants and transitions? |
+| OQ-011 | Which DSL or equivalent structured representation best captures the approved relationships, policies and transitions? Where justified, which formal techniques or languages would support verification? |
 
-Do not silently close questions while writing the formal specification. Record decisions and trace them to their human approval.
+Do not silently close questions while modeling, specifying, testing or implementing behavior. Record decisions and trace them to their human approval. Questions may remain open across iterations; identify which unresolved decisions affect the functional scope being implemented and resolve material ambiguities for that scope. No question is closed by this guidance.
