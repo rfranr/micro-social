@@ -1,0 +1,32 @@
+# Lifecycles and temporal boundaries
+
+## Event and Social Space
+
+An event has a scheduled occurrence with a start and end. The social space is a separate virtual grouping with its own opening and closing times. Participation can begin before the underlying event takes place.
+
+Illustrative timing (not a finalized state machine):
+
+```text
+Social Space: |---------- active social context ----------|
+Event:                 |---- occurrence ----|
+              pre-delta                      post-delta
+```
+
+Candidate expressions:
+
+- open(space) = start(event) - preDelta(space)
+- close(space) = end(event) + postDelta(space)
+
+Pre-event separation is accepted. A configurable post-event period is proposed. Zero post-delta is possible. Exact delta defaults, allowed ranges, ownership of timing configuration, event rescheduling/cancellation and deletion ordering are unresolved.
+
+The originally discussed event states (scheduled, in progress, finished, deleted) are a working vocabulary, not a formally accepted transition system.
+
+## Deletion
+
+- Completed events are removed along with their event interest relationships.
+- Social spaces and contextual participation/interactions are ephemeral; they must not become permanent social relationships.
+- Subscriptions and user identities survive event and social-space removal.
+- Permitted individual aggregate activity summaries may survive.
+- If social spaces can outlive an event's actual end, coordinate event removal with the closure of remaining spaces. Exact logical deletion semantics, retention intervals and handling of references are open (OQ-001).
+
+No database cascade, TTL, background scheduler or physical erasure mechanism is selected.

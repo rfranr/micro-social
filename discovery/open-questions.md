@@ -1,0 +1,19 @@
+# Open questions
+
+These are unresolved decisions, not automatically approved requirements.
+
+| ID | Question |
+|---|---|
+| OQ-001 | Can a social space remain active after its occurrence ends? What pre/post deltas, defaults and removal order preserve the event association until the last space closes? How do cancellation/rescheduling affect spaces? |
+| OQ-002 | Can events belong to multiple thematic communities? Can events be nested (festival/concert)? Is an event allowed to exist with no social spaces? |
+| OQ-003 | Which actors may register events and create spaces under each node? How are organizers identified or verified? |
+| OQ-004 | What persistent individual history fields are allowed, and how should retention protect ephemeral social data and user privacy? Is reputation evaluated, and if so how? |
+| OQ-005 | Can unavailable capabilities be selected for the first time? What happens to in-flight operations, existing data, dependencies and reactivation when capabilities are suspended? |
+| OQ-006 | Confirm visibility/access defaults and inherited semantics, identity of allowed subjects, invitation/approval lifecycle, revocation and owner exceptions. |
+| OQ-007 | What ownership privileges apply beyond local configuration? How are owners added, removed or transferred, and how is the last owner handled? |
+| OQ-008 | What notifications exist for subscriptions and event interests, including user preferences and event changes? |
+| OQ-009 | What are the exact interaction, joining/leaving, moderation, reporting, consent and location-sharing requirements? |
+| OQ-010 | Which capabilities, scenarios and testable success criteria define the first indie-music proof of concept? |
+| OQ-011 | Which formal language or combination of languages best represents the approved relationships, policies, invariants and transitions? |
+
+Do not silently close questions while writing the formal specification. Record decisions and trace them to their human approval.

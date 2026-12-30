@@ -1,0 +1,42 @@
+# Conceptual model
+
+## Governance hierarchy
+
+```mermaid
+flowchart TD
+    P[Platform] --> C[Community]
+    C --> E[Event]
+    E --> S[Social Space]
+```
+
+This is a conceptual hierarchy, not a database schema or object-oriented inheritance model. All four nodes share ownership and capability composition behavior. Visibility and access policies are an accepted optional direction with detailed semantics pending.
+
+## Social relationships
+
+```mermaid
+flowchart LR
+    U[User] --> SUB[Subscription]
+    SUB --> C[Community]
+    U --> INT[Event Interest]
+    INT --> E[Event]
+    U --> PART[Participation]
+    PART --> S[Social Space]
+    C --> E
+    E --> S
+    S --> CAP[Contextual capabilities and interaction]
+    A[Actor] -->|creates| S
+```
+
+Subscription, Event Interest and Participation are distinct and independently established. Ownership is independent of participation; a creator need not remain an owner. The association between an event and a social space is distinct from possible event decomposition (e.g. festival and concerts); nested events are not adopted.
+
+## Persistence boundaries
+
+Persistent: user identities, thematic communities, subscriptions, user antiquity and permitted aggregate activity summaries.
+
+Temporary: events, event interests, social spaces, participations, conversations and shared contextual data such as locations.
+
+Aggregate activity history is acceptable, but exact retained fields and privacy safeguards are not specified. Avoid reconstructing deleted social relationships or conversations; this is a proposed privacy safeguard to formalize, not a defined retention algorithm.
+
+## Example
+
+A large music festival may have a general social space, a space for attendees traveling from Barcelona, and a space created by its organizer. Creators can differ in provenance, authority and history; the platform need not assign a score or ranking at this stage.
