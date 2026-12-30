@@ -1,0 +1,25 @@
+# Domain postconditions, not storage configuration or an event-deletion policy.
+# Valid snapshots serialize as lists of {id, theme} with unique identities.
+# List order is irrelevant. Theme/identity strings are opaque supplied values.
+# create: state.{before,after,requested}; requested identity must be fresh.
+# inspect: state.{before,after,id,observed}; identity must already exist.
+# observed is the actual Community value {theme} returned by inspection.
+# No event input/precondition: community existence is independent of event count.
+# @relation(RF-001, scope=range_start)
+# @relation(RF-003, scope=range_start)
+# @relation(DD-001, scope=range_start)
+constraints:
+  create: >-
+    !state.before.exists(c, c.id == state.requested.id) &&
+    size(state.after) == size(state.before) + 1 &&
+    state.after.all(c, size(state.after.filter(other, other.id == c.id)) == 1) &&
+    state.after.exists(c, c == state.requested) &&
+    state.before.all(c, c in state.after)
+  inspect: >-
+    size(state.after) == size(state.before) &&
+    state.before.all(c, c in state.after) &&
+    state.after.all(c, c in state.before) &&
+    state.before.exists(c, c.id == state.id && c.theme == state.observed.theme)
+# @relation(DD-001, scope=range_end)
+# @relation(RF-003, scope=range_end)
+# @relation(RF-001, scope=range_end)

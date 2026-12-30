@@ -57,6 +57,25 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 
 The transformation defines the outcome of an admissible edit, not a total decision procedure for accepting any request. Whether owners may initially select unavailable capabilities, and what happens to ongoing use or existing data, remain [OQ-005](../../discovery/open-questions.md). Those decisions must not be inferred from these equations. Root evaluation is covered; changing the root catalog is not thereby approved.
 
+## Persistent community contracts
+
+Sources: [RF-001](../../requirements/functional.md#rf-001), [RF-003](../../requirements/functional.md#rf-003), [DD-001](../../decisions/001-event-centric-social.md). [TypeScript model](../../domain/communities.ts), [Gherkin](../../specification/communities.feature), [CEL](../../specification/communities.yaml) and [review/evidence](../../specification/README.md#persistent-community-readiness-review).
+
+The human clarification approves an **in-memory domain model**: persistence means community lifecycle independent of events, not technical storage durability. No database, repository abstraction or adapter is introduced.
+
+### State and invariants
+
+A community snapshot maps a caller-supplied identity to opaque thematic information (`theme`). Neither community existence nor inspection requires event references or a positive event count. Event contexts are not owned by this model; changing an external event context does not edit the community snapshot. This is not a new event-removal operation or deletion-order policy.
+
+This bounded thematic projection does not model the full governance node: ownership, capabilities and access remain separate contracts. Identity allocation, naming/validation rules, authorization, ownership initialization, updates/deletion and invalid-input outcomes are not specified here. Readonly types express the caller's obligation not to mutate a snapshot directly; they are not runtime freezing or storage guarantees.
+
+### Operations
+
+- **Create:** given a valid snapshot, a fresh identity and thematic information for an otherwise admissible creation, return a snapshot with exactly that new community. Preserve every existing identity/theme and leave the input unchanged. The caller establishes eligibility outside this partial contract. No event is required or created; no subscriptions, social interaction or notifications are implied.
+- **Inspect:** given a valid snapshot and existing identity, return its thematic information, leaving the snapshot unchanged. Repeated inspection returns the same information absent a community edit, irrespective of external event context.
+
+Map keys provide unique identities; freshness and existing-identity requirements are preconditions, not an adopted duplicate/missing-identity error policy. No theme uniqueness, normalization, default, generated identity or community expiration rule is introduced. These contracts do not resolve OQ-001–OQ-008 or implement event associations/lifecycles.
+
 ## Ownership — accepted (DD-004)
 
 Let O(n) be direct owners and A(n) effective authority.

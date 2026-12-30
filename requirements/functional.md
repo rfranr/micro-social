@@ -7,6 +7,8 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 **UID**: RF-001 \
 **Status**: Accepted
 
+**Implementation:** Implemented for bounded in-memory create/inspect operations with event-independent community lifetime; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No storage or restart durability is claimed.
+
 Support persistent thematic communities.
 
 Trace: DD-001
@@ -24,6 +26,8 @@ Trace: DD-001, DD-006
 
 **UID**: RF-003 \
 **Status**: Accepted
+
+**Implementation:** Implemented for creation and inspection without events; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No event association/removal operation or broader lifecycle policy is claimed.
 
 Communities can exist without events.
 
