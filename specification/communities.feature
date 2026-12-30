@@ -24,6 +24,12 @@ Feature: Persistent thematic communities independent of events
     When the event context becomes empty without editing the community snapshot
     Then inspecting indie still returns theme indie music
     And repeated inspections do not change the community snapshot
+  Scenario: Reject duplicate creation and missing community inspection
+    Given an otherwise valid community snapshot including empty or opaque identities
+    And a duplicate creation identity or a nonexistent inspection identity
+    When that community operation is attempted
+    Then a plain Error is thrown
+    And the entire input state is unchanged
   # @relation(DD-001, scope=range_end)
   # @relation(RF-003, scope=range_end)
   # @relation(RF-001, scope=range_end)

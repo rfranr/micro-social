@@ -14,16 +14,18 @@ export type CommunitySnapshot = ReadonlyMap<CommunityId, Community>;
 
 /**
  * @see ../docs/domain/policies.md#persistent-community-contracts
- * Requires a fresh caller-supplied identity and an otherwise admissible creation.
+ * Requires otherwise valid state and externally eligible creation.
+ * Rejects duplicate identity with a plain Error, preserving the entire input.
  * Adds only that community; preserves the input and all existing communities.
- * Authorization, ownership initialization, validation and invalid-input outcomes
- * are external to this partial domain contract, as are event and storage lifecycles.
+ * Authorization, ownership initialization, other validation/invalid-input outcomes
+ * remain outside this partial contract, as do event and storage lifecycles.
  */
 export function createCommunity(
   before: CommunitySnapshot,
   id: CommunityId,
   theme: string,
 ): CommunitySnapshot {
+  if (before.has(id)) throw new Error('Community already exists');
   const after = new Map(before);
   after.set(id, { theme });
   return after;
@@ -31,13 +33,15 @@ export function createCommunity(
 
 /**
  * @see ../docs/domain/policies.md#persistent-community-contracts
- * Requires an existing identity. Observes its theme without changing the snapshot,
+ * Rejects a nonexistent identity with a plain Error without changing input.
+ * Otherwise observes its theme without changing the snapshot,
  * including when no events exist. No event context or runtime durability is implied.
  */
 export function inspectCommunity(
   snapshot: CommunitySnapshot,
   id: CommunityId,
 ): Community {
+  if (!snapshot.has(id)) throw new Error('Community does not exist');
   return snapshot.get(id)!;
 }
 

@@ -7,9 +7,9 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 **UID**: RF-001 \
 **Status**: Accepted
 
-**Implementation:** Implemented for bounded in-memory create/inspect operations with event-independent community lifetime; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No storage or restart durability is claimed.
+**Implementation:** Implemented and verified for bounded in-memory create/inspect, duplicate-identity and missing-identity Error rejection with entire input preservation, and event-independent community lifetime. Otherwise valid snapshots and creation eligibility remain unverified caller obligations; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No storage or restart durability is claimed.
 
-Support persistent thematic communities.
+Support persistent thematic communities. **Approved v0.3 clarification:** `createCommunity` rejects a duplicate community identity and `inspectCommunity` rejects a nonexistent community by throwing a plain `Error`; every rejection preserves the entire input state. Identity and theme strings remain opaque, including empty strings; no naming validation is added.
 
 Trace: DD-001
 
@@ -29,7 +29,7 @@ Trace: DD-001, DD-006
 **UID**: RF-003 \
 **Status**: Accepted
 
-**Implementation:** Implemented for creation and inspection without events; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No event association/removal operation or broader lifecycle policy is claimed.
+**Implementation:** Implemented and verified for creation and inspection without events, including the RF-001 identity rejection contract and entire input preservation. Otherwise valid snapshots and creation eligibility remain unverified caller obligations; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [Gherkin](../specification/communities.feature), [CEL](../specification/communities.yaml), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). No event association/removal operation or broader lifecycle policy is claimed.
 
 Communities can exist without events.
 

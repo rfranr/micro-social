@@ -134,13 +134,23 @@ console.log(JSON.stringify({ transitions, states }));
 
 
 class CommunitySpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        program = self.programs()["reject"]
+        before = [{"id": "", "theme": ""}, {"id": "other", "theme": "retained"}]
+        for operation, identity in [("create", ""), ("inspect", "missing")]:
+            state = dict(operation=operation, id=identity, before=before, after=before, error="Error")
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"error": "none"},
+                           {"id": "missing" if operation == "create" else ""}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-001)
     # @relation(RF-003)
     # @relation(DD-001)
     def programs(self):
         document = yaml.safe_load((HERE / "communities.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"create", "inspect"})
+        self.assertEqual(set(document["constraints"]), {"create", "inspect", "reject"})
         env = Environment()
         return {name: env.program(env.compile(source))
                 for name, source in document["constraints"].items()}
@@ -149,7 +159,7 @@ class CommunitySpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "communities.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "communities.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)

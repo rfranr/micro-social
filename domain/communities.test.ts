@@ -75,6 +75,22 @@ test('creation preserves all earlier snapshots and inspection is read-only', () 
   }
 });
 
+test('Reject duplicate creation and missing community inspection', () => {
+  for (const id of ['', '__proto__', 'a:b']) {
+    const before = create(create(new Map(), id, ''), 'other', 'retained');
+    const prior = structuredClone(before);
+    for (const theme of ['', 'replacement']) {
+      assert.throws(() => create(before, id, theme), { name: 'Error' });
+      assert.deepEqual(before, prior);
+    }
+    for (const snapshot of [new Map(), before]) {
+      const saved = structuredClone(snapshot);
+      assert.throws(() => inspect(snapshot, 'missing'), { name: 'Error' });
+      assert.deepEqual(snapshot, saved);
+    }
+    assert.deepEqual(inspect(before, id), { theme: '' });
+  }
+});
 // @relation(DD-001, scope=range_end)
 // @relation(RF-003, scope=range_end)
 // @relation(RF-001, scope=range_end)

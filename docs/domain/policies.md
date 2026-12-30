@@ -67,14 +67,14 @@ The human clarification approves an **in-memory domain model**: persistence mean
 
 A community snapshot maps a caller-supplied identity to opaque thematic information (`theme`). Neither community existence nor inspection requires event references or a positive event count. Event contexts are not owned by this model; changing an external event context does not edit the community snapshot. This is not a new event-removal operation or deletion-order policy.
 
-This bounded thematic projection does not model the full governance node: ownership, capabilities and access remain separate contracts. Identity allocation, naming/validation rules, authorization, ownership initialization, updates/deletion and invalid-input outcomes are not specified here. Readonly types express the caller's obligation not to mutate a snapshot directly; they are not runtime freezing or storage guarantees.
+This bounded thematic projection does not model the full governance node: ownership, capabilities and access remain separate contracts. Identity allocation, naming/validation rules, authorization, ownership initialization, updates/deletion and other invalid-input outcomes are not specified here. The approved v0.3 identity checks below are enforced by the operations, not delegated to callers. Otherwise valid snapshots and creation eligibility remain caller obligations with no implemented/verified production guarantor. Readonly types express the caller's obligation not to mutate a snapshot directly; they are not runtime freezing or storage guarantees.
 
 ### Operations
 
 - **Create:** given a valid snapshot, a fresh identity and thematic information for an otherwise admissible creation, return a snapshot with exactly that new community. Preserve every existing identity/theme and leave the input unchanged. The caller establishes eligibility outside this partial contract. No event is required or created; no subscriptions, social interaction or notifications are implied.
 - **Inspect:** given a valid snapshot and existing identity, return its thematic information, leaving the snapshot unchanged. Repeated inspection returns the same information absent a community edit, irrespective of external event context.
 
-Map keys provide unique identities; freshness and existing-identity requirements are preconditions, not an adopted duplicate/missing-identity error policy. No theme uniqueness, normalization, default, generated identity or community expiration rule is introduced. These contracts do not resolve OQ-001–OQ-008 or implement event associations/lifecycles.
+Map keys provide unique identities. `createCommunity` throws a plain `Error` for a duplicate identity; `inspectCommunity` throws a plain `Error` for a nonexistent identity. Each rejection preserves the entire input state. Identity/theme strings remain opaque, including empty strings. The operations guarantee these identity checks; no full-snapshot validation is implied. No theme uniqueness, normalization, default, generated identity or community expiration rule is introduced. These contracts do not resolve OQ-001–OQ-008 or implement event associations/lifecycles.
 
 ## Community subscription contracts
 
