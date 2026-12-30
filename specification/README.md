@@ -27,7 +27,7 @@ Four UIDs × two source artifacts give eight native StrictDoc trace relationship
 
 | Source | Domain interpretation / contract | Verification derivation |
 |---|---|---|
-| [RF-014](../requirements/functional.md#rf-014), [DD-003](../decisions/003-capability-composition.md) | [State, invariants and operations](../domain/policies.md#capability-composition--accepted-dd-003): intersection along the complete ancestor path; Suspend rather than destructive cascade | Both Gherkin scenarios, CEL intersection and preservation clauses; SC-004/SC-005 below |
+| [RF-014](../requirements/functional.md#rf-014), [DD-003](../decisions/003-capability-composition.md) | [State, invariants and operations](../docs/domain/policies.md#capability-composition--accepted-dd-003): intersection along the complete ancestor path; Suspend rather than destructive cascade | Both Gherkin scenarios, CEL intersection and preservation clauses; SC-004/SC-005 below |
 | [RN-009](../requirements/business-rules.md#rn-009) | Inspect and change-selection contracts bound effective sets by every ancestor | Gherkin restriction scenario; CEL first two clauses; path-bound property |
 | [RN-012](../requirements/business-rules.md#rn-012) | Only the edited node's configuration changes; descendants retain local intent | Both scenarios; CEL last two clauses; suspension/restoration and frame properties |
 | [RN-010](../requirements/business-rules.md#rn-010), [RN-011](../requirements/business-rules.md#rn-011) (supporting) | Local choices remain distinct; edits cannot change sibling selections | Local-omission and sibling cases below; frame property |
@@ -61,7 +61,7 @@ Use the existing Platform > Community > Event > Social Space hierarchy and capab
 
 ### General properties to test
 
-These follow algebraically from the reviewed equations and frame conditions. They are candidates for acceptance, not formal verification results. Quantify over valid finite hierarchies and admissible edits under the [operation preconditions](../domain/policies.md#operation-contracts).
+These follow algebraically from the reviewed equations and frame conditions. They are candidates for acceptance, not formal verification results. Quantify over valid finite hierarchies and admissible edits under the [operation preconditions](../docs/domain/policies.md#operation-contracts).
 
 - **Exactness and path bound:** each effective set equals the intersection of root-path selections, hence is contained in every path selection and ancestor effective set. Test a blocked grandparent even when the immediate parent retains the capability locally.
 - **Preservation and locality:** an edit changes only its target's configured set; effective sets outside its subtree stay unchanged. Ancestor restrictions affect all relevant branches, not sibling configuration.

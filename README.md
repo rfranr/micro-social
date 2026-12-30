@@ -11,7 +11,7 @@ This repository currently contains domain analysis, not application code. The ba
 ## Reading order
 
 1. [Product vision](discovery/vision.md), [scope](discovery/scope.md), and [principles](discovery/design-principles.md)
-2. [Glossary](domain/glossary.md), [conceptual model](domain/conceptual-model.md), [relationships](domain/relationships.md), [lifecycles](domain/lifecycles.md), and [policies](domain/policies.md)
+2. [Glossary](docs/domain/glossary.md), [conceptual model](docs/domain/conceptual-model.md), [relationships](docs/domain/relationships.md), [lifecycles](docs/domain/lifecycles.md), and [policies](docs/domain/policies.md)
 3. [Functional requirements](requirements/functional.md), [business rules](requirements/business-rules.md), and [candidate scenarios](requirements/scenarios.md)
 4. [Domain decision records](decisions/README.md) and [open questions](discovery/open-questions.md)
 5. [Structured specification and verification](specification/README.md)
@@ -28,7 +28,7 @@ Only accepted decisions are normative. Proposed rules and examples require human
 
 The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition slice, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
 
-The [capability domain state and operation contracts](domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) are derived for human review. OQ-005 remains open; no implementation or merge is approved.
+The [capability domain state and operation contracts](docs/domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) are derived for human review. OQ-005 remains open; no implementation or merge is approved.
 
 ## Editor traceability (optional proof of concept)
 

@@ -81,7 +81,7 @@ Trace: DD-003
 
 Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
 
-Trace: DD-003. Derived [invariants and contracts](../domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
+Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
 
 ## RN-010
 
@@ -108,7 +108,7 @@ Trace: DD-003
 
 Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
 
-Trace: DD-003. Derived [selection-change contract](../domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
+Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
 
 ## RN-013
 

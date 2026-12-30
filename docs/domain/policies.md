@@ -12,15 +12,11 @@ Thus effective capabilities always form subsets of their ancestors' effective ca
 
 The Suspend strategy is accepted: local selections survive an ancestor disabling a capability, but it becomes ineffective until ancestor availability returns. Restoration still requires selection at **every** intervening node. A locally unselected capability does not become effective merely because an ancestor restores it.
 
-The following state and contracts are **derived for human review**, not new functional approvals. Sources: [RF-014](../requirements/functional.md#rf-014), [RN-009–012](../requirements/business-rules.md#rn-009), [DD-003](../decisions/003-capability-composition.md), [Gherkin](../specification/capabilities.feature) and [CEL](../specification/capabilities.yaml). Acceptance derivations and consistency findings are in the [specification workspace](../specification/README.md#capability-contract-review).
+The following state and contracts are **derived for human review**, not new functional approvals. Sources: [RF-014](../../requirements/functional.md#rf-014), [RN-009–012](../../requirements/business-rules.md#rn-009), [DD-003](../../decisions/003-capability-composition.md), [Gherkin](../../specification/capabilities.feature) and [CEL](../../specification/capabilities.yaml). Acceptance derivations and consistency findings are in the [specification workspace](../../specification/README.md#capability-contract-review).
 
 ### Minimal domain state
 
-| Element | Meaning / necessity |
-|---|---|
-| Nodes and parent relation | An existing finite governance hierarchy, with Platform as root and one immediate parent for each non-root node in this slice. Node identity distinguishes independent local selections. |
-| `C(n)` | A set of capability identities selected at each node, including the configured root catalog. Local intent must survive suspension. |
-| `E(n)` | A **derived** set computed by the equations above, not additional independent domain state. |
+[TypeScript domain model](../../domain/capabilities.ts).
 
 Capability identities are abstract; chat and map are examples, not a required catalog. Order and duplicates carry no meaning. No separate suspended flag, historical selection, restoration queue or capability instance is needed: the suspended subset is `C(n) - E(n)`. Neither `local_before` in CEL nor the before-state below is persistent domain state; each is a comparison value for a transition.
 
@@ -59,7 +55,7 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 - **Restoration case:** adding it back makes it effective at exactly those nodes whose whole root path selects it (SC-005). No separate restore operation or automatic descendant reconfiguration is needed.
 - **Trace:** RF-014, RN-009–012, DD-003; both Gherkin scenarios. CEL applies to each unchanged **non-root descendant**, using its actual after-state parent effective set. Its preservation clauses must **not** be applied to the edited target when its configuration changes.
 
-The transformation defines the outcome of an admissible edit, not a total decision procedure for accepting any request. Whether owners may initially select unavailable capabilities, and what happens to ongoing use or existing data, remain [OQ-005](../discovery/open-questions.md). Those decisions must not be inferred from these equations. Root evaluation is covered; changing the root catalog is not thereby approved.
+The transformation defines the outcome of an admissible edit, not a total decision procedure for accepting any request. Whether owners may initially select unavailable capabilities, and what happens to ongoing use or existing data, remain [OQ-005](../../discovery/open-questions.md). Those decisions must not be inferred from these equations. Root evaluation is covered; changing the root catalog is not thereby approved.
 
 ## Ownership — accepted (DD-004)
 

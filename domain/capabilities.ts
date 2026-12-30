@@ -3,7 +3,7 @@
 // @relation(RN-012, scope=range_start)
 // @relation(DD-003, scope=range_start)
 
-/** @see ./policies.md#minimal-domain-state */
+/** @see ../docs/domain/policies.md#minimal-domain-state */
 export type NodeId = string;
 export type CapabilityId = string;
 export type CapabilitySet = ReadonlySet<CapabilityId>;
@@ -30,7 +30,7 @@ export interface CapabilityComposition {
 }
 
 /**
- * @see ./policies.md#inspect-capability-composition
+ * @see ../docs/domain/policies.md#inspect-capability-composition
  * @relation(RF-014)
  * @relation(RN-009)
  * @relation(DD-003)
@@ -42,7 +42,7 @@ export declare function inspectCapabilityComposition(
 ): CapabilityComposition;
 
 /**
- * @see ./policies.md#change-a-local-capability-selection
+ * @see ../docs/domain/policies.md#change-a-local-capability-selection
  * @relation(RF-014)
  * @relation(RN-009)
  * @relation(RN-010)
