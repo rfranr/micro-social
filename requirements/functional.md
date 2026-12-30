@@ -40,7 +40,7 @@ Trace: DD-001
 **UID**: RF-004 \
 **Status**: Accepted
 
-**Implementation:** Approved bounded contract; modeling and verification in progress, not yet implemented. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [TypeScript model](../domain/events.ts) and [review/evidence](../specification/README.md#event-incorporation-functional-review). No RF-004 conformance is claimed yet.
+**Implementation:** Implemented for the approved bounded in-memory incorporation contract: fresh event identity, opaque description, one existing community and retained actor identity/kind. See the [domain contracts](../docs/domain/policies.md#event-incorporation-contracts), [Gherkin](../specification/events.feature), [CEL](../specification/events.yaml), [code](../domain/events.ts), [executable acceptance tests](../domain/events.test.ts) and [verification evidence/limits](../specification/README.md#event-implementation-and-conformance-evidence). Provenance implies neither ownership nor authorization. No scheduling, social-space creation, duplicate detection, repeated-incorporation policy, storage or integration is implemented; the community projection is iteration-local.
 
 Users or automated agents can incorporate events.
 

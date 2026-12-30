@@ -28,12 +28,16 @@ export interface EventSnapshot {
  * Adds only that event, retaining provenance; preserves input and communities.
  * No social space, ownership, authorization or schedule is established.
  */
-export declare function incorporateEvent(
+export function incorporateEvent(
   before: EventSnapshot,
   id: EventId,
   communityId: CommunityId,
   description: string,
   provenance: EventProvenance,
-): EventSnapshot;
+): EventSnapshot {
+  const events = new Map(before.events);
+  events.set(id, { communityId, description, provenance: { ...provenance } });
+  return { communities: before.communities, events };
+}
 
 // @relation(RF-004, scope=range_end)

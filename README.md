@@ -6,7 +6,7 @@ An event-centric social platform for ephemeral communities, developed through to
 
 Micro-social organizes temporary social interaction around events, while persistent thematic communities support event discovery and subscriptions. The first intended proof of concept is an indie music community; the same domain should support other contexts, such as live discussion of a film.
 
-This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities and community subscriptions, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
+This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions and event incorporation, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
 
 ## Reading order
 
@@ -26,13 +26,15 @@ These are iterative, mutually informing activities, not sequential project-wide 
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
-The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition, persistent-community and subscription slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
+The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition, persistent-community, subscription and event-incorporation slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
 
 The [capability domain state and operation contracts](docs/domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) have a provisionally approved bounded TypeScript model and implementation. OQ-005 remains open; no merge is approved.
 
 The [persistent-community contracts](docs/domain/policies.md#persistent-community-contracts) implement RF-001/RF-003 as create/inspect transformations independent of event existence. Persistence means functional lifecycle, not storage or restart durability. See the [acceptance derivations and verification evidence](specification/README.md#persistent-community-readiness-review).
 
 The [subscription contracts](docs/domain/policies.md#community-subscription-contracts) implement RF-002 as idempotent subscribe and read-only membership inspection, reusing the existing community model. Each user-community pair has at most one subscription. See [acceptance derivations and conformance evidence](specification/README.md#community-subscription-functional-review). No authentication, user management, notifications, unsubscribe, storage or infrastructure is introduced.
+
+The [event-incorporation contract](docs/domain/policies.md#event-incorporation-contracts) implements RF-004 as an in-memory transformation reusing community state and retaining actor identity/kind for users and automated agents. Provenance is not ownership or authorization. One community per event is an iteration-local projection, not a global association restriction. No social space or schedule is required/created; RF-010 remains separate. See [acceptance derivations and conformance evidence](specification/README.md#event-incorporation-functional-review).
 
 ## Editor traceability (optional proof of concept)
 
@@ -68,7 +70,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
 | `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
 
-Expected: 21 passing Node tests, 10 passing specification tests (51 CEL fixture cases and 1,663 CEL checks of actual implementation results), and successful TypeScript compilation. All eight Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
+Expected: 26 passing Node tests, 13 passing specification tests (75 CEL fixture cases and 1,783 CEL checks of actual implementation results), and successful TypeScript compilation. All eleven Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
 
 ### Generate specification documentation (independent)
 
@@ -78,6 +80,6 @@ StrictDoc export is not part of `npm run verify`. Run it separately when needed:
 .venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-014**, **Business rules → RN-003 / RN-009 / RN-012 / RN-016 / RN-022**, or the **Decision** sections of **DD-001 / DD-003 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-014**, **Business rules → RN-003 / RN-009 / RN-012 / RN-016 / RN-022**, or the **Decision** sections of **DD-001 / DD-003 / DD-006**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
 
-The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus the six DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.
+The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus the eight DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.

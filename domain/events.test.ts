@@ -15,7 +15,7 @@ function checkActor(kind: EventProvenance['kind'], actorId: string): void {
   const before = empty();
   const original = structuredClone(before);
   const provenance = { actorId, kind };
-  const after = incorporate(before, 'concert', 'indie', 'opaque text', provenance);
+  const after = incorporate(before, 'concert', 'indie', 'opaque text', { ...provenance });
   assert.deepEqual(after.events.get('concert'), {
     communityId: 'indie', description: 'opaque text', provenance,
   });
@@ -65,7 +65,7 @@ test('exact addition and frames across 120 admissible incorporation cases', () =
         };
         const original = structuredClone(before);
         const provenance = { actorId, kind };
-        const after = incorporate(before, 'fresh', communityId, description, provenance);
+        const after = incorporate(before, 'fresh', communityId, description, { ...provenance });
         assert.equal(after.events.size, original.events.size + 1);
         assert.deepEqual(after.events.get('fresh'), { communityId, description, provenance });
         for (const [id, event] of original.events) assert.deepEqual(after.events.get(id), event);

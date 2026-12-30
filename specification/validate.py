@@ -424,7 +424,7 @@ for (let size = 0; size <= 4; size++) for (const communityId of ['indie', 'cinem
           provenance: {actorId: `actor-${i}`, kind: kinds[i % 2]}}]))};
       const prior = capture(before);
       const requested = {id: 'fresh', communityId, description, provenance: {actorId, kind}};
-      const after = incorporateEvent(before, requested.id, communityId, description, requested.provenance);
+      const after = incorporateEvent(before, requested.id, communityId, description, {...requested.provenance});
       const actual = capture(after);
       if (JSON.stringify(capture(before)) !== JSON.stringify(prior))
         throw new Error('incorporation mutated input');

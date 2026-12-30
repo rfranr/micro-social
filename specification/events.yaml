@@ -1,4 +1,4 @@
-# Bounded RF-004 postcondition; valid before snapshots and eligible calls assumed.
+# Bounded event-incorporation postcondition; valid before snapshots and eligible calls assumed.
 # before/after: unordered {id, communityId, description, provenance: {actorId, kind}} lists.
 # communities_before/communities_after: existing community {id, theme} projection.
 # requested: exact event entry, fresh id and existing community; kind is user or automated-agent.

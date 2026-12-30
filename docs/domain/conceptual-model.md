@@ -15,6 +15,8 @@ For the bounded single-parent capability slice, the [minimal configured/effectiv
 
 The [bounded persistent-community model](../../domain/communities.ts) projects identity and thematic information with [create/inspect contracts](policies.md#persistent-community-contracts). Its lifetime is independent of event existence; it is not a full governance node, event-association model or storage implementation. See [acceptance and conformance evidence](../../specification/README.md#persistent-community-readiness-review).
 
+The [bounded event-incorporation model](../../domain/events.ts) reuses the community snapshot and records event identity, description, one existing community reference and actor provenance. Its [approved contracts](policies.md#event-incorporation-contracts) do not impose a permanent global single-community restriction, require/create social spaces, or implement scheduling. Actor provenance implies neither ownership nor authorization; see [acceptance and conformance evidence](../../specification/README.md#event-incorporation-functional-review).
+
 ## Social relationships
 
 ```mermaid
