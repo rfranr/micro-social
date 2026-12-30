@@ -267,6 +267,31 @@ Only RF-004 is a normative trace target for this new slice; related sources rema
 
 At base `9055980`, `npm run verify` **passed**: all **21 Node domain tests**, all **10 specification tests**, and TypeScript 5.9.3 compilation. The unchanged validator includes 51 positive/negative CEL fixture cases and 1,663 actual implementation-result evaluations for the previous capability, community and subscription slices. These are regression results only: no RF-004 acceptance test, event implementation or event CEL conformance is claimed. RF-004's functional status remains Accepted; its separate Implementation metadata records the pause. No open question is closed and no merge is performed.
 
+## Event-scheduling functional review
+
+**Status:** paused for human approval of [OQ-014](../discovery/open-questions.md#oq-014--rf-010-scheduling-semantics). Accepted RF-010 intent does not specify sufficient temporal acceptance criteria. Branch `feature/event-scheduling` starts at latest fetched `origin/main`, `2bf9440` (PR #4, RF-004). Framework v0.2 and existing project conventions apply; no framework files are modified. This review is experiment-local progress, not an adopted contract.
+
+### Functional sources and change impact
+
+- [RF-010](../requirements/functional.md#rf-010) accepts future scheduling. [DD-002](../decisions/002-social-space.md) separates occurrence timing from social-space lifetime; it does not define a schedule operation or timestamp contract.
+- The [lifecycle model](../docs/domain/lifecycles.md) describes occurrence start/end, but labels state transitions illustrative and leaves rescheduling/cancellation and deletion ordering open. [OQ-001](../discovery/open-questions.md) is not resolved by implementing future scheduling. RF-007 removal, RF-009 notifications and RF-013 pre-event spaces remain separate.
+- Reuse the [RF-004 event model](../domain/events.ts) and [incorporation contracts](../docs/domain/policies.md#event-incorporation-contracts): preserve event identity, description, community reference, actor identity/kind, all other events, community state and input snapshots. Actor provenance is not ownership or scheduling authorization. Both actor kinds must retain their existing incorporation behavior.
+- [RF-004](../requirements/functional.md#rf-004), [Gherkin](events.feature), [CEL](events.yaml) and [acceptance tests](../domain/events.test.ts) explicitly establish no schedule during incorporation. An extension must not make scheduling mandatory for incorporation or silently alter this contract. The incorporation CEL frame must also preserve any already-scheduled prior events once the model is extended; acceptance and actual-result serialization will need coverage of that case.
+
+### Proposed bounded continuation — not approved
+
+Propose a separate pure scheduling transformation on an existing unscheduled event. Use an occurrence interval with integer UTC Unix epoch millisecond instants, an explicit reference instant, `start > reference` and `end > start`. Preserve every non-schedule field, especially original incorporation provenance; do not reinterpret scheduling as incorporation or authorization. Existing identity, valid time values, an unscheduled target and eligibility would be preconditions, following existing partial-contract conventions. Repeat scheduling, rescheduling, cancellation and invalid-input error outcomes would remain unspecified. **All these temporal and operation choices require explicit approval in OQ-014; alternatives remain available.**
+
+After approval, update the authoritative requirement/temporal model and domain contracts together with RF-010 Gherkin and YAML + CEL. Derive executable Node acceptance cases before runtime implementation, then extend the existing validator with independent actual-result CEL checks and positive/negative fixtures. Preserve RF-004 exact-addition/frame tests, adding incorporation-after-scheduling regression coverage. Use existing `@relation` ranges and StrictDoc source links for bidirectional RF-010 traceability, with direct requirement links to contracts, implementation, tests and evidence. Do not add annotations or normative scenarios that imply approval while semantics are unresolved.
+
+Deterministic temporal cases should supply fixed reference instants and exercise the approved future/equality/past and interval boundaries without `Date.now()`, sleeps, ambient local time or elapsed-time assertions. Include both original actor kinds, multiple events/communities, before-snapshot capture and frame checks. Time advancing alone must not trigger background work or mutate state. Exact acceptance criteria await human decisions; no RF-010 test or conformance is claimed at this review stage.
+
+No timers, background jobs, notifications, storage, infrastructure, new dependency or tooling is introduced. No social-space lifecycle, deletion policy, recurring event, time-zone conversion, actor registry or authorization system is selected. No merge is performed.
+
+### Review verification evidence
+
+At base `2bf9440`, `npm run verify` **passed**: all **26 existing Node tests**, **13 specification tests** (75 positive/negative CEL fixtures and 1,783 actual-result checks) and TypeScript 5.9.3 compilation. This is regression evidence for the existing four slices only, not RF-010 acceptance or implementation evidence. Post-review checks are recorded separately after execution.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.

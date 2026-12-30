@@ -98,6 +98,8 @@ Trace: DD-001
 **UID**: RF-010 \
 **Status**: Accepted
 
+**Implementation:** Pending human approval of temporal semantics; no scheduling implementation or conformance is claimed. See the [functional review and proposed continuation](../specification/README.md#event-scheduling-functional-review) and [OQ-014](../discovery/open-questions.md). Existing RF-004 incorporation behavior and actor provenance remain unchanged.
+
 Events can be scheduled in the future.
 
 Trace: DD-002
