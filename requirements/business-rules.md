@@ -2,34 +2,257 @@
 
 Only Accepted rules constitute the current baseline. Derived rules are plausible consequences to confirm before normative formalization.
 
-| ID | Status | Rule | Trace |
-|---|---|---|---|
-| RN-001 | Accepted | Every social interaction is scoped to an event-associated Social Space. | DD-001, DD-002 |
-| RN-002 | Accepted | Interacting users share the relevant Social Space. | DD-001, DD-002 |
-| RN-003 | Accepted | A community subscription alone does not enable social interaction. | DD-001 |
-| RN-004 | Accepted | Every Social Space is associated with an Event. | DD-002 |
-| RN-005 | Accepted | Every Social Space has an identifiable creator. | DD-002 |
-| RN-006 | Accepted | An Event may have multiple Social Spaces. | DD-002 |
-| RN-007 | Accepted | Social Space creation may be automatic or human-initiated. | DD-002 |
-| RN-008 | Derived | The Platform provides a catalog of capabilities. | DD-003 |
-| RN-009 | Accepted | Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor. | DD-003 |
-| RN-010 | Accepted | Nodes may compose a local selection of available capabilities. | DD-003 |
-| RN-011 | Accepted | Sibling spaces can have distinct capability selections. | DD-003 |
-| RN-012 | Accepted | Ancestor restrictions suspend effective capabilities without erasing descendant configuration. | DD-003 |
-| RN-013 | Accepted | A node can have one or multiple direct owners. | DD-004 |
-| RN-014 | Accepted | Owners have authority over their node and its descendants. | DD-004 |
-| RN-015 | Accepted | Authority does not propagate upward or to siblings outside the owned subtree. | DD-004 |
-| RN-016 | Accepted | Subscription does not require social participation. | DD-006 |
-| RN-017 | Accepted | Participation does not require thematic subscription. | DD-006 |
-| RN-018 | Accepted | Participation does not automatically subscribe the user. | DD-006 |
-| RN-019 | Derived | Unsubscribing does not itself terminate participation. | DD-006 |
-| RN-020 | Accepted | Users may express interest in events. | DD-006 |
-| RN-021 | Accepted | Event interest enables event following without social participation. | DD-006 |
-| RN-022 | Accepted | Subscription, event interest and participation are independent. | DD-006 |
-| RN-023 | Derived | Event deletion removes its interest relationships. | DD-002, DD-006 |
-| RN-024 | Accepted | Direct and inherited owners have equal local configuration authority. | DD-004 |
-| RN-025 | Accepted | Persistent individual activity summaries are permitted; contextual social activity remains ephemeral. | DD-005 |
-| RN-026 | Accepted | Restricted access is optional. | DD-007 |
-| RN-027 | Proposed | Descendants cannot relax ancestral visibility or access constraints; precise policy composition requires approval. | DD-007 |
+## RN-001
+
+**UID**: RN-001 \
+**Status**: Accepted
+
+Every social interaction is scoped to an event-associated Social Space.
+
+Trace: DD-001, DD-002
+
+## RN-002
+
+**UID**: RN-002 \
+**Status**: Accepted
+
+Interacting users share the relevant Social Space.
+
+Trace: DD-001, DD-002
+
+## RN-003
+
+**UID**: RN-003 \
+**Status**: Accepted
+
+A community subscription alone does not enable social interaction.
+
+Trace: DD-001
+
+## RN-004
+
+**UID**: RN-004 \
+**Status**: Accepted
+
+Every Social Space is associated with an Event.
+
+Trace: DD-002
+
+## RN-005
+
+**UID**: RN-005 \
+**Status**: Accepted
+
+Every Social Space has an identifiable creator.
+
+Trace: DD-002
+
+## RN-006
+
+**UID**: RN-006 \
+**Status**: Accepted
+
+An Event may have multiple Social Spaces.
+
+Trace: DD-002
+
+## RN-007
+
+**UID**: RN-007 \
+**Status**: Accepted
+
+Social Space creation may be automatic or human-initiated.
+
+Trace: DD-002
+
+## RN-008
+
+**UID**: RN-008 \
+**Status**: Derived
+
+The Platform provides a catalog of capabilities.
+
+Trace: DD-003
+
+## RN-009
+
+**UID**: RN-009 \
+**Status**: Accepted
+
+**Implementation:** Implemented for valid bounded hierarchies; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+
+Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
+
+Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
+
+## RN-010
+
+**UID**: RN-010 \
+**Status**: Accepted
+
+**Implementation:** Implemented for admissible local selection edits only; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
+
+Nodes may compose a local selection of available capabilities.
+
+Trace: DD-003
+
+## RN-011
+
+**UID**: RN-011 \
+**Status**: Accepted
+
+**Implementation:** Implemented for existing sibling nodes; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/README.md#work-and-verification-record).
+
+Sibling spaces can have distinct capability selections.
+
+Trace: DD-003
+
+## RN-012
+
+**UID**: RN-012 \
+**Status**: Accepted
+
+**Implementation:** Implemented for configuration preservation and effective-set suspension/restoration, not runtime effects; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+
+Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
+
+Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
+
+## RN-013
+
+**UID**: RN-013 \
+**Status**: Accepted
+
+A node can have one or multiple direct owners.
+
+Trace: DD-004
+
+## RN-014
+
+**UID**: RN-014 \
+**Status**: Accepted
+
+Owners have authority over their node and its descendants.
+
+Trace: DD-004
+
+## RN-015
+
+**UID**: RN-015 \
+**Status**: Accepted
+
+Authority does not propagate upward or to siblings outside the owned subtree.
+
+Trace: DD-004
+
+## RN-016
+
+**UID**: RN-016 \
+**Status**: Accepted
+
+Subscription does not require social participation.
+
+Trace: DD-006
+
+## RN-017
+
+**UID**: RN-017 \
+**Status**: Accepted
+
+Participation does not require thematic subscription.
+
+Trace: DD-006
+
+## RN-018
+
+**UID**: RN-018 \
+**Status**: Accepted
+
+Participation does not automatically subscribe the user.
+
+Trace: DD-006
+
+## RN-019
+
+**UID**: RN-019 \
+**Status**: Derived
+
+Unsubscribing does not itself terminate participation.
+
+Trace: DD-006
+
+## RN-020
+
+**UID**: RN-020 \
+**Status**: Accepted
+
+Users may express interest in events.
+
+Trace: DD-006
+
+## RN-021
+
+**UID**: RN-021 \
+**Status**: Accepted
+
+Event interest enables event following without social participation.
+
+Trace: DD-006
+
+## RN-022
+
+**UID**: RN-022 \
+**Status**: Accepted
+
+Subscription, event interest and participation are independent.
+
+Trace: DD-006
+
+## RN-023
+
+**UID**: RN-023 \
+**Status**: Derived
+
+Event deletion removes its interest relationships.
+
+Trace: DD-002, DD-006
+
+## RN-024
+
+**UID**: RN-024 \
+**Status**: Accepted
+
+Direct and inherited owners have equal local configuration authority.
+
+Trace: DD-004
+
+## RN-025
+
+**UID**: RN-025 \
+**Status**: Accepted
+
+Persistent individual activity summaries are permitted; contextual social activity remains ephemeral.
+
+Trace: DD-005
+
+## RN-026
+
+**UID**: RN-026 \
+**Status**: Accepted
+
+Restricted access is optional.
+
+Trace: DD-007
+
+## RN-027
+
+**UID**: RN-027 \
+**Status**: Proposed
+
+Descendants cannot relax ancestral visibility or access constraints; precise policy composition requires approval.
+
+Trace: DD-007
+
+## Notes
 
 The earlier IDs RN-001–023 and RF-001–010 are retained where practical; wording reflects the latest agreed domain vocabulary. No invariant has yet been formally verified.

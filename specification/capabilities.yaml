@@ -1,0 +1,20 @@
+# Experimental postcondition, not an application configuration or selected schema.
+# Apply at each non-root node after an ancestor-only selection change.
+# Inputs: state.{local_before,local,parent_effective,effective}: lists of strings.
+# Lists represent sets; order and multiplicity do not matter.
+# parent_effective is the actual parent's effective set, not its local selection.
+# Assume a valid finite hierarchy; root effective = configured root catalog.
+# The same intersection at every edge gives the transitive ancestor bound.
+# @relation(RF-014, scope=range_start)
+# @relation(RN-009, scope=range_start)
+# @relation(RN-012, scope=range_start)
+# @relation(DD-003, scope=range_start)
+constraint: >-
+  state.effective.all(c, c in state.local && c in state.parent_effective) &&
+  state.local.all(c, !(c in state.parent_effective) || c in state.effective) &&
+  state.local.all(c, c in state.local_before) &&
+  state.local_before.all(c, c in state.local)
+# @relation(DD-003, scope=range_end)
+# @relation(RN-012, scope=range_end)
+# @relation(RN-009, scope=range_end)
+# @relation(RF-014, scope=range_end)

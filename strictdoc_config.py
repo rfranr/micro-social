@@ -1,0 +1,19 @@
+from strictdoc.core.project_config import ProjectConfig
+
+
+def create_config() -> ProjectConfig:
+    return ProjectConfig(
+        project_title="Micro-social specification workspace",
+        project_features=["REQUIREMENT_TO_SOURCE_TRACEABILITY"],
+        include_doc_paths=[
+            "/requirements/functional.md",
+            "/requirements/business-rules.md",
+            "/decisions/003-capability-composition.md",
+        ],
+        include_source_paths=[
+            "/specification/capabilities.feature",
+            "/specification/capabilities.yaml",
+        ],
+        exclude_doc_paths=["/experiments/**", "/build/**", "/.venv/**"],
+        exclude_source_paths=["/experiments/**", "/build/**", "/.venv/**"],
+    )

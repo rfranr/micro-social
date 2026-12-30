@@ -11,6 +11,8 @@ flowchart TD
 
 This is a conceptual hierarchy, not a database schema or object-oriented inheritance model. All four nodes share ownership and capability composition behavior. Visibility and access policies are an accepted optional direction with detailed semantics pending.
 
+For the bounded single-parent capability slice, the [minimal configured/effective state and operation contracts](policies.md#minimal-domain-state) refine this model without adding an implementation model. Their bounded TypeScript model is provisionally approved for implementation; [acceptance derivations and unresolved decisions](../../specification/README.md#capability-contract-review) delimit readiness.
+
 ## Social relationships
 
 ```mermaid

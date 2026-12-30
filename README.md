@@ -6,12 +6,12 @@ An event-centric social platform for ephemeral communities, developed through to
 
 Micro-social organizes temporary social interaction around events, while persistent thematic communities support event discovery and subscriptions. The first intended proof of concept is an indie music community; the same domain should support other contexts, such as live discussion of a film.
 
-This repository currently contains domain analysis, not application code. The baseline records accepted human decisions separately from proposals and unresolved questions.
+This repository contains domain analysis and a bounded TypeScript capability-composition implementation, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
 
 ## Reading order
 
 1. [Product vision](discovery/vision.md), [scope](discovery/scope.md), and [principles](discovery/design-principles.md)
-2. [Glossary](domain/glossary.md), [conceptual model](domain/conceptual-model.md), [relationships](domain/relationships.md), [lifecycles](domain/lifecycles.md), and [policies](domain/policies.md)
+2. [Glossary](docs/domain/glossary.md), [conceptual model](docs/domain/conceptual-model.md), [relationships](docs/domain/relationships.md), [lifecycles](docs/domain/lifecycles.md), and [policies](docs/domain/policies.md)
 3. [Functional requirements](requirements/functional.md), [business rules](requirements/business-rules.md), and [candidate scenarios](requirements/scenarios.md)
 4. [Domain decision records](decisions/README.md) and [open questions](discovery/open-questions.md)
 5. [Structured specification and verification](specification/README.md)
@@ -26,4 +26,54 @@ These are iterative, mutually informing activities, not sequential project-wide 
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
-No DSL, architecture, infrastructure or implementation has been selected.
+The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for the bounded capability-composition slice, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
+
+The [capability domain state and operation contracts](docs/domain/policies.md#capability-composition--accepted-dd-003) and [consistency review, acceptance derivations and readiness assessment](specification/README.md#capability-contract-review) have a provisionally approved bounded TypeScript model and implementation. OQ-005 remains open; no merge is approved.
+
+## Editor traceability (optional proof of concept)
+
+[Traceability LSP](tooling/traceability-lsp/README.md) provides source-based definition, references and hover for Markdown UIDs and TypeScript/Gherkin/YAML relation annotations. It uses an isolated Python environment and project-local VS Code generic-client settings; see its installation instructions, client review, protocol tests and explicitly unverified editor integration. It does not replace or change the StrictDoc workflow below.
+
+## Install, validate and generate specification documentation
+
+### Installation (one-time)
+
+Tested on Linux x86_64 with Python 3.14.4 and Node.js 24.16.0 (native TypeScript execution). Run from the repository root; requires `python3`, `node`, `npm`, `curl` and access to PyPI/npm. The manifest pins all direct and transitive specification dependencies. Bootstrap pip explicitly because the tested Python installation lacks `ensurepip`:
+
+```sh
+python3 -m venv --without-pip .venv
+curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
+.venv/bin/python /tmp/micro-social-get-pip.py pip==25.3
+.venv/bin/python -m pip install -r specification/requirements.txt
+.venv/bin/python -m pip check
+```
+
+No `npm install` is needed. Type checking reuses `npx --yes --package typescript@5.9.3`; npm obtains that pinned compiler on demand or reuses its cache.
+
+### Daily verification
+
+```sh
+npm run verify
+```
+
+Runs these commands in order, stopping immediately if any fails:
+
+| Command | Validation |
+|---|---|
+| `npm test` | Existing TypeScript domain tests using `node:test` |
+| `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
+| `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
+
+Expected: 11 passing Node tests, four passing specification tests (including seven CEL cases and 708 CEL checks of actual implementation results), and successful TypeScript compilation. Both Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
+
+### Generate specification documentation (independent)
+
+StrictDoc export is not part of `npm run verify`. Run it separately when needed:
+
+```sh
+.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
+```
+
+Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-014**, **Business rules → RN-009 / RN-012**, or **DD-003 — Hierarchical capability composition → Decision**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+
+The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and capability-composition decision, plus the two DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.
