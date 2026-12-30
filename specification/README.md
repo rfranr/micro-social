@@ -417,6 +417,13 @@ Add bounded RF-011/RN-006 source ranges to the reused model/DSL/tests and valida
 
 **Pause:** no new RF-011 normative scenario, constraint, acceptance criterion or runtime behavior is introduced pending approval. RF-011 metadata records partial existing support, not completion. RN-006 metadata records only evidenced multiplicity under existing creation preconditions. Duplicate-identity outcomes and all excluded behaviors remain outside this iteration; no open question is closed.
 
+### Assessment verification evidence
+
+- At base `4c5c51a`, `npm run verify` **passed**: all **35 existing Node tests**, **19 specification tests** (140 CEL fixtures and 2,003 actual-result checks) and TypeScript 5.9.3 compilation. This reruns the existing same-event creation/frame evidence; it does not supply an approved complete RF-011 acceptance boundary.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all **10 existing protocol regression tests**, including source-to-requirement and reverse navigation. Existing model/DSL/test annotations are unchanged.
+- After assessment commit `c0c00f7`, `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, six authoritative Markdown documents and twelve unchanged DSL sources; generated output remains ignored. No editor/browser UI verification is claimed.
+- After assessment/metadata edits, `npm run verify` and all 10 LSP tests **passed again** with the same counts. `git diff --check`: **passed**. No prior tests, runtime code, specification constraints, dependencies, tooling or framework files are changed. Separate Implementation metadata reports only evidenced partial support; functional Accepted statuses remain unchanged. No merge is performed.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.
