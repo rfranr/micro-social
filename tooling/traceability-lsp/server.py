@@ -16,6 +16,7 @@ REFERENCE = re.compile(r"@relation\(\s*(?P<uid>" + IDENTIFIER + r")(?=\s*[,\)])"
 SCOPES = {
     "requirements": {".md"},
     "decisions": {".md"},
+    "domain": {".ts"},
     "specification": {".feature", ".yaml", ".yml"},
 }
 server = LanguageServer("traceability-lsp", "0.1.0")

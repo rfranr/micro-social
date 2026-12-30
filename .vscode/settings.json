@@ -1,6 +1,6 @@
 {
     "glspc.server.command": "./tooling/traceability-lsp/.venv/bin/python",
     "glspc.server.commandArguments": ["tooling/traceability-lsp/server.py"],
-    "glspc.server.languageId": ["markdown", "feature", "yaml"],
+    "glspc.server.languageId": ["markdown", "feature", "yaml", "typescript"],
     "glspc.trace.server": "off"
 }

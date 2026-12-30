@@ -87,7 +87,7 @@ class TraceabilityTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="traceability space-λ-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        for directory in ("requirements", "decisions", "specification"):
+        for directory in ("requirements", "decisions", "specification", "domain"):
             shutil.copytree(REPOSITORY / directory, self.root / directory,
                             ignore=shutil.ignore_patterns("__pycache__"))
         if self._testMethodName in {"test_project_configuration_launches_over_stdio",
@@ -113,7 +113,9 @@ class TraceabilityTests(unittest.TestCase):
 
     def open(self, path, text=None):
         self.client.send("textDocument/didOpen", {"textDocument": {
-            "uri": path.as_uri(), "languageId": {".md": "markdown", ".feature": "feature"}.get(path.suffix, "yaml"),
+            "uri": path.as_uri(), "languageId": {
+                ".md": "markdown", ".feature": "feature", ".ts": "typescript",
+            }.get(path.suffix, "yaml"),
             "version": 1, "text": text if text is not None else path.read_text(),
         }})
 
@@ -154,7 +156,10 @@ class TraceabilityTests(unittest.TestCase):
             self.assertTrue(capabilities[name])
         for name in ("completionProvider", "renameProvider", "documentSymbolProvider"):
             self.assertFalse(capabilities.get(name))
-        sources = list((self.root / "specification").glob("*.feature")) + list((self.root / "specification").glob("*.yaml"))
+        sources = (list((self.root / "specification").glob("*.feature"))
+                   + list((self.root / "specification").glob("*.yaml"))
+                   + list((self.root / "domain").rglob("*.ts")))
+        self.assertTrue(any(source.suffix == ".ts" for source in sources))
         for source in sources:
             self.open(source)
         ids = sorted({match[1] for source in sources for match in RELATION.finditer(source.read_text())})
@@ -168,8 +173,11 @@ class TraceabilityTests(unittest.TestCase):
                             expected_definitions.append(path.as_uri())
                 expected_references = sum(match[1] == uid for source in sources
                                           for match in RELATION.finditer(source.read_text()))
-                for source in sources:
-                    params = self.params(source, uid)
+                queries = [(source, occurrence) for source in sources
+                           for occurrence in range(sum(match[1] == uid
+                               for match in RELATION.finditer(source.read_text())))]
+                for source, occurrence in queries:
+                    params = self.params(source, uid, occurrence=occurrence)
                     definitions = self.ask("definition", params)
                     self.assertEqual(sorted(item["uri"] for item in definitions), sorted(expected_definitions))
                     for location in definitions:
@@ -271,7 +279,7 @@ class TraceabilityTests(unittest.TestCase):
     def test_scope_and_symlink_escape(self):
         self.initialize()
         ignored = self.root / "domain"
-        ignored.mkdir()
+        ignored.mkdir(exist_ok=True)
         (ignored / "outside.md").write_text("**UID**: OUTSIDE-001\n")
         (self.root / "specification" / "not-authoritative.md").write_text("**UID**: OUTSIDE-001\n")
         source = self.root / "specification" / "scope.yaml"
@@ -288,12 +296,58 @@ class TraceabilityTests(unittest.TestCase):
             self.open(outside)
             self.assertIsNone(self.ask("hover", self.params(outside, "OUTSIDE-001")))
 
-    def test_project_configuration_launches_over_stdio(self):
+    def test_nested_typescript_disk_and_unsaved_bidirectional_navigation(self):
         self.initialize()
-        path = self.root / "specification" / "capabilities.feature"
-        uid = RELATION.search(path.read_text())[1]
-        self.open(path)
-        self.assertTrue(self.ask("definition", self.params(path, uid)))
+        directory = self.root / "domain" / "nested"
+        directory.mkdir()
+        source = directory / "model.ts"
+        text = "// 😀 @relation(RN-009)\nexport type Model = unknown;\n"
+        source.write_text(text)
+        params = self.params(source, "RN-009")
+        definitions = self.ask("definition", params)
+        self.assertEqual(len(definitions), 1)
+        self.assertEqual(definitions[0]["uri"],
+                         (self.root / "requirements" / "business-rules.md").as_uri())
+        self.assert_location(definitions[0], "RN-009")
+        declaration_params = {"textDocument": {"uri": definitions[0]["uri"]},
+                              "position": definitions[0]["range"]["start"]}
+        locations = [item for item in self.ask("references", declaration_params)
+                     if item["uri"] == source.as_uri()]
+        self.assertEqual(len(locations), 1)
+        self.assert_location(locations[0], "RN-009")
+
+        self.open(source)
+        changed = text.replace("RN-009", "RN-012")
+        self.change(source, changed)
+        self.assertFalse(any(item["uri"] == source.as_uri()
+                             for item in self.ask("references", declaration_params)))
+        params = self.params(source, "RN-012", changed)
+        definitions = self.ask("definition", params)
+        self.assertEqual(len(definitions), 1)
+        self.assert_location(definitions[0], "RN-012")
+        self.assertIn("Ancestor restrictions suspend", self.ask("hover", params)["contents"]["value"])
+        declaration_params = {"textDocument": {"uri": definitions[0]["uri"]},
+                              "position": definitions[0]["range"]["start"]}
+        locations = [item for item in self.ask("references", declaration_params)
+                     if item["uri"] == source.as_uri()]
+        self.assertEqual(len(locations), 1)
+        self.assert_location(locations[0], "RN-012", {source: changed})
+        self.client.send("textDocument/didClose", {"textDocument": {"uri": source.as_uri()}})
+        self.assertTrue(self.ask("definition", self.params(source, "RN-009")))
+        source.unlink()
+        self.assertEqual(self.ask("references", self.params(source, "RN-009", text)), [])
+
+    def test_project_configuration_launches_over_stdio(self):
+        config = json.loads((REPOSITORY / ".vscode" / "settings.json").read_text())
+        self.assertEqual(set(config["glspc.server.languageId"]),
+                         {"markdown", "feature", "yaml", "typescript"})
+        self.initialize()
+        for path in (self.root / "specification" / "capabilities.feature",
+                     self.root / "specification" / "capabilities.yaml",
+                     self.root / "domain" / "capabilities.ts"):
+            uid = RELATION.search(path.read_text())[1]
+            self.open(path)
+            self.assertTrue(self.ask("definition", self.params(path, uid)))
 
     def test_root_uri_fallback(self):
         self.initialize("rootUri")

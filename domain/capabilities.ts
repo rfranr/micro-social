@@ -31,7 +31,9 @@ export interface CapabilityComposition {
 
 /**
  * @see ./policies.md#inspect-capability-composition
- * @see RF-014, RN-009, DD-003, SC-004, SC-005
+ * @relation(RF-014)
+ * @relation(RN-009)
+ * @relation(DD-003)
  * Requires a valid snapshot and an existing node; changes no state.
  */
 export declare function inspectCapabilityComposition(
@@ -41,7 +43,12 @@ export declare function inspectCapabilityComposition(
 
 /**
  * @see ./policies.md#change-a-local-capability-selection
- * @see RF-014, RN-009, RN-010, RN-011, RN-012, DD-003, SC-004, SC-005
+ * @relation(RF-014)
+ * @relation(RN-009)
+ * @relation(RN-010)
+ * @relation(RN-011)
+ * @relation(RN-012)
+ * @relation(DD-003)
  * Requires a valid snapshot, an existing target and an otherwise admissible edit.
  * Only the target's configured set changes; the hierarchy stays fixed.
  * Effective sets are derived by inspection, not stored in the returned snapshot.
