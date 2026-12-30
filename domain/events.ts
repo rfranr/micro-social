@@ -61,11 +61,20 @@ export function incorporateEvent(
  * Temporal inequalities apply at this call, not as time-dependent state invariants.
  * Invalid inputs, repeats, rescheduling and cancellation are outside the contract.
  */
-export declare function scheduleEvent(
+export function scheduleEvent(
   before: EventSnapshot,
   id: EventId,
   schedule: EventSchedule,
   reference: EventInstant,
-): EventSnapshot;
+): EventSnapshot {
+  // reference participates in the admissibility precondition, not stored state.
+  // No clock read or validation/error policy is part of this partial contract.
+  const events = new Map(before.events);
+  events.set(id, {
+    ...before.events.get(id)!,
+    schedule: { start: schedule.start, end: schedule.end },
+  });
+  return { communities: before.communities, events };
+}
 
 // @relation(RF-010, scope=range_end)
