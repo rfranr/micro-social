@@ -1,6 +1,8 @@
-"""Validate the bounded specification, not an application implementation."""
+"""Validate the bounded specification and actual capability implementation results."""
+import json
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 from celpy import Environment, json_to_cel
@@ -37,6 +39,61 @@ class SpecificationTests(unittest.TestCase):
                 state = dict(local_before=["chat", "map"], local=local,
                              parent_effective=parent, effective=effective)
                 self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
+
+    def test_implementation_results_against_cel(self):
+        # @relation(RF-014)
+        # @relation(RN-009)
+        # @relation(RN-012)
+        # @relation(DD-003)
+        # Reuse the unchanged CEL source as an independent postcondition oracle.
+        document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["constraint"]))
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import { inspectCapabilityComposition as inspect,
+         changeLocalCapabilitySelection as change } from './domain/capabilities.ts';
+const both = ['chat', 'map'];
+const selections = [[], ['chat'], ['map'], both];
+const states = [];
+let transitions = 0;
+for (const community of selections) for (const event of selections)
+  for (const space of selections) {
+    const before = new Map([
+      ['platform', { parent: null, configured: new Set(both) }],
+      ['community', { parent: 'platform', configured: new Set(community) }],
+      ['event', { parent: 'community', configured: new Set(event) }],
+      ['space', { parent: 'event', configured: new Set(space) }],
+    ]);
+    for (const target of ['community', 'event']) for (const requested of selections) {
+      const current = before.get(target);
+      const available = inspect(before, current.parent).effective;
+      // OQ-005 remains open: test only edits satisfying the existing precondition.
+      if (requested.some(c => !current.configured.has(c) && !available.has(c))) continue;
+      const after = change(before, target, new Set(requested));
+      transitions++;
+      const descendants = target === 'community' ? ['event', 'space'] : ['space'];
+      for (const node of descendants) {
+        const actual = inspect(after, node);
+        states.push({
+          local_before: [...before.get(node).configured],
+          local: [...after.get(node).configured],
+          parent_effective: [...inspect(after, after.get(node).parent).effective],
+          effective: [...actual.effective],
+        });
+      }
+    }
+  }
+console.log(JSON.stringify({ transitions, states }));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        actual = json.loads(result.stdout)
+        self.assertEqual(actual["transitions"], 452)
+        self.assertEqual(len(actual["states"]), 708)
+        for number, state in enumerate(actual["states"]):
+            with self.subTest(case=number, state=state):
+                self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
 
     def test_traceability_ranges(self):
         for filename in ("capabilities.feature", "capabilities.yaml"):
