@@ -1,0 +1,508 @@
+[
+  {
+    "label": "java",
+    "command": [
+      ".tools/jre/bin/java",
+      "-version"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "openjdk version \"21.0.6\" 2025-01-21 LTS\nOpenJDK Runtime Environment Zulu21.40+17-CA (build 21.0.6+7-LTS)\nOpenJDK 64-Bit Server VM Zulu21.40+17-CA (build 21.0.6+7-LTS, mixed mode, sharing)\n"
+  },
+  {
+    "label": "oft-help",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "help"
+    ],
+    "exit": 0,
+    "stdout": "OpenFastTrace 4.10.0\n\nUsage:\n  oft command [option ...] [<input file or directory> ...]\n\nCommands:\n  trace                        Create a trace document\n  convert                      Convert to a different requirements format\n\nTracing options:\n  -o, --output-format          Report format, one of \"plain\", \"html\", \"aspec\"\n                               Defaults to \"plain\"\n  -v, --report-verbosity       Set how verbose the output is. One of \"quiet\",\n                               \"minimal\", \"summary\", \"failures\",\n                               \"direct_failures\", \"failure_summaries\",\n                               \"direct_failure_summaries\", \"failure_details\",\n                               \"direct_failure_details\", \"overview\", \"all\".\n                               Defaults to \"failure_details\"\n  --details-section-display status\n                               Initial display status of the details section\n                               in the HTML report. One of \"collapse\" or \"expand\".\n                               Defaults to \"collapse\"\n\nConverting options:\n  -o, --output-format format   Requirements format, one of \"specobject\"\n                               Defaults to \"specobject\"\n  -s, --show-origin            Show the origin of specification items\n                               (e.g. file and line number)             \n\nCommon options: \n  -a, --wanted-artifact-types  Import only specification items contained in the\n                               comma-separated list\n  -c, --color-scheme scheme    Color scheme for output. One of \"black-and-white\",\n                               \"monochrome\", \"color\". Defaults to \"color\".\n                               Note that this option is ignored when -f is also\n                               set.\n  -f, --output-file path       The output file. Defaults to STDOUT.\n  -w, --wanted-statuses        Import only specification items that have a\n                               status contained in the comma-separated list\n  -n, --newline format         Newline format. One of \"unix\", \"windows\", \"oldmac\"\n  -t, --wanted-tags            Import only specification items that have at\n                               least one tag contained in the comma-separated\n                               list. Add a single underscore as first item in\n                               the list to also import items without any tags.\n  -l, --log-level              Log level for console logging. One of\n                               \"OFF\", \"SEVERE\", \"WARNING\", \"INFO\", \"CONFIG\",\n                               \"FINE\", \"FINER\", \"FINEST\", \"ALL\".\n                               Defaults to \"WARNING\".\n\nReturns:\n  0   on success\n  1   on OFT error\n  2   on command line error\n\n",
+    "stderr": ""
+  },
+  {
+    "label": "python",
+    "command": [
+      "python3",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "Python 3.14.4\n",
+    "stderr": ""
+  },
+  {
+    "label": "node",
+    "command": [
+      "node",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "v24.16.0\n",
+    "stderr": ""
+  },
+  {
+    "label": "npm",
+    "command": [
+      "npm",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "11.13.0\n",
+    "stderr": ""
+  },
+  {
+    "label": "git",
+    "command": [
+      "git",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "git version 2.53.0\n",
+    "stderr": ""
+  },
+  {
+    "label": "quint-version",
+    "command": [
+      "node_modules/.bin/quint",
+      "--version"
+    ],
+    "exit": 0,
+    "stdout": "0.35.1\n",
+    "stderr": ""
+  },
+  {
+    "label": "dependencies",
+    "command": [
+      "npm",
+      "ls",
+      "--all",
+      "--json"
+    ],
+    "exit": 0,
+    "stdout": "{\n  \"version\": \"0.0.0\",\n  \"name\": \"micro-social-openfasttrace-experiment\",\n  \"dependencies\": {\n    \"@cucumber/gherkin\": {\n      \"version\": \"43.1.2\",\n      \"resolved\": \"https://registry.npmjs.org/@cucumber/gherkin/-/gherkin-43.1.2.tgz\",\n      \"overridden\": false,\n      \"dependencies\": {\n        \"@cucumber/messages\": {\n          \"version\": \"35.0.0\"\n        }\n      }\n    },\n    \"@cucumber/messages\": {\n      \"version\": \"35.0.0\",\n      \"resolved\": \"https://registry.npmjs.org/@cucumber/messages/-/messages-35.0.0.tgz\",\n      \"overridden\": false\n    },\n    \"@informalsystems/quint\": {\n      \"version\": \"0.35.1\",\n      \"resolved\": \"https://registry.npmjs.org/@informalsystems/quint/-/quint-0.35.1.tgz\",\n      \"overridden\": false,\n      \"dependencies\": {\n        \"@grpc/grpc-js\": {\n          \"version\": \"1.14.7\",\n          \"resolved\": \"https://registry.npmjs.org/@grpc/grpc-js/-/grpc-js-1.14.7.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@grpc/proto-loader\": {\n              \"version\": \"0.8.1\",\n              \"resolved\": \"https://registry.npmjs.org/@grpc/proto-loader/-/proto-loader-0.8.1.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"lodash.camelcase\": {\n                  \"version\": \"4.3.0\"\n                },\n                \"long\": {\n                  \"version\": \"5.3.2\"\n                },\n                \"protobufjs\": {\n                  \"version\": \"7.6.6\"\n                },\n                \"yargs\": {\n                  \"version\": \"17.7.3\"\n                }\n              }\n            },\n            \"@js-sdsl/ordered-map\": {\n              \"version\": \"4.4.2\",\n              \"resolved\": \"https://registry.npmjs.org/@js-sdsl/ordered-map/-/ordered-map-4.4.2.tgz\",\n              \"overridden\": false\n            }\n          }\n        },\n        \"@grpc/proto-loader\": {\n          \"version\": \"0.7.15\",\n          \"resolved\": \"https://registry.npmjs.org/@grpc/proto-loader/-/proto-loader-0.7.15.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"lodash.camelcase\": {\n              \"version\": \"4.3.0\",\n              \"resolved\": \"https://registry.npmjs.org/lodash.camelcase/-/lodash.camelcase-4.3.0.tgz\",\n              \"overridden\": false\n            },\n            \"long\": {\n              \"version\": \"5.3.2\",\n              \"resolved\": \"https://registry.npmjs.org/long/-/long-5.3.2.tgz\",\n              \"overridden\": false\n            },\n            \"protobufjs\": {\n              \"version\": \"7.6.6\"\n            },\n            \"yargs\": {\n              \"version\": \"17.7.3\"\n            }\n          }\n        },\n        \"@octokit/request\": {\n          \"version\": \"8.4.1\",\n          \"resolved\": \"https://registry.npmjs.org/@octokit/request/-/request-8.4.1.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@octokit/endpoint\": {\n              \"version\": \"9.0.6\",\n              \"resolved\": \"https://registry.npmjs.org/@octokit/endpoint/-/endpoint-9.0.6.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"@octokit/types\": {\n                  \"version\": \"13.10.0\"\n                },\n                \"universal-user-agent\": {\n                  \"version\": \"6.0.1\"\n                }\n              }\n            },\n            \"@octokit/request-error\": {\n              \"version\": \"5.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/@octokit/request-error/-/request-error-5.1.1.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"@octokit/types\": {\n                  \"version\": \"13.10.0\"\n                },\n                \"deprecation\": {\n                  \"version\": \"2.3.1\",\n                  \"resolved\": \"https://registry.npmjs.org/deprecation/-/deprecation-2.3.1.tgz\",\n                  \"overridden\": false\n                },\n                \"once\": {\n                  \"version\": \"1.4.0\",\n                  \"resolved\": \"https://registry.npmjs.org/once/-/once-1.4.0.tgz\",\n                  \"overridden\": false,\n                  \"dependencies\": {\n                    \"wrappy\": {\n                      \"version\": \"1.0.2\",\n                      \"resolved\": \"https://registry.npmjs.org/wrappy/-/wrappy-1.0.2.tgz\",\n                      \"overridden\": false\n                    }\n                  }\n                }\n              }\n            },\n            \"@octokit/types\": {\n              \"version\": \"13.10.0\",\n              \"resolved\": \"https://registry.npmjs.org/@octokit/types/-/types-13.10.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"@octokit/openapi-types\": {\n                  \"version\": \"24.2.0\",\n                  \"resolved\": \"https://registry.npmjs.org/@octokit/openapi-types/-/openapi-types-24.2.0.tgz\",\n                  \"overridden\": false\n                }\n              }\n            },\n            \"universal-user-agent\": {\n              \"version\": \"6.0.1\",\n              \"resolved\": \"https://registry.npmjs.org/universal-user-agent/-/universal-user-agent-6.0.1.tgz\",\n              \"overridden\": false\n            }\n          }\n        },\n        \"@sweet-monads/either\": {\n          \"version\": \"3.2.0\",\n          \"resolved\": \"https://registry.npmjs.org/@sweet-monads/either/-/either-3.2.0.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@sweet-monads/interfaces\": {\n              \"version\": \"3.3.0\",\n              \"resolved\": \"https://registry.npmjs.org/@sweet-monads/interfaces/-/interfaces-3.3.0.tgz\",\n              \"overridden\": false\n            }\n          }\n        },\n        \"@sweet-monads/maybe\": {\n          \"version\": \"3.2.0\",\n          \"resolved\": \"https://registry.npmjs.org/@sweet-monads/maybe/-/maybe-3.2.0.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@sweet-monads/interfaces\": {\n              \"version\": \"3.3.0\"\n            }\n          }\n        },\n        \"@types/line-column\": {\n          \"version\": \"1.0.2\",\n          \"resolved\": \"https://registry.npmjs.org/@types/line-column/-/line-column-1.0.2.tgz\",\n          \"overridden\": false\n        },\n        \"@types/lodash.clonedeep\": {\n          \"version\": \"4.5.0\",\n          \"resolved\": \"https://registry.npmjs.org/@types/lodash.clonedeep/-/lodash.clonedeep-4.5.0.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@types/lodash\": {\n              \"version\": \"4.17.28\",\n              \"resolved\": \"https://registry.npmjs.org/@types/lodash/-/lodash-4.17.28.tgz\",\n              \"overridden\": false\n            }\n          }\n        },\n        \"@types/seedrandom\": {\n          \"version\": \"3.0.8\",\n          \"resolved\": \"https://registry.npmjs.org/@types/seedrandom/-/seedrandom-3.0.8.tgz\",\n          \"overridden\": false\n        },\n        \"adm-zip\": {\n          \"version\": \"0.6.3\",\n          \"resolved\": \"https://registry.npmjs.org/adm-zip/-/adm-zip-0.6.3.tgz\",\n          \"overridden\": false\n        },\n        \"antlr4ts\": {\n          \"version\": \"0.5.0-alpha.4\",\n          \"resolved\": \"https://registry.npmjs.org/antlr4ts/-/antlr4ts-0.5.0-alpha.4.tgz\",\n          \"overridden\": false\n        },\n        \"bignumber.js\": {\n          \"version\": \"9.3.1\",\n          \"resolved\": \"https://registry.npmjs.org/bignumber.js/-/bignumber.js-9.3.1.tgz\",\n          \"overridden\": false\n        },\n        \"chalk\": {\n          \"version\": \"4.1.2\",\n          \"resolved\": \"https://registry.npmjs.org/chalk/-/chalk-4.1.2.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"ansi-styles\": {\n              \"version\": \"4.3.0\",\n              \"resolved\": \"https://registry.npmjs.org/ansi-styles/-/ansi-styles-4.3.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"color-convert\": {\n                  \"version\": \"2.0.1\",\n                  \"resolved\": \"https://registry.npmjs.org/color-convert/-/color-convert-2.0.1.tgz\",\n                  \"overridden\": false,\n                  \"dependencies\": {\n                    \"color-name\": {\n                      \"version\": \"1.1.4\",\n                      \"resolved\": \"https://registry.npmjs.org/color-name/-/color-name-1.1.4.tgz\",\n                      \"overridden\": false\n                    }\n                  }\n                }\n              }\n            },\n            \"supports-color\": {\n              \"version\": \"7.2.0\",\n              \"resolved\": \"https://registry.npmjs.org/supports-color/-/supports-color-7.2.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"has-flag\": {\n                  \"version\": \"4.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/has-flag/-/has-flag-4.0.0.tgz\",\n                  \"overridden\": false\n                }\n              }\n            }\n          }\n        },\n        \"cli-progress\": {\n          \"version\": \"3.12.0\",\n          \"resolved\": \"https://registry.npmjs.org/cli-progress/-/cli-progress-3.12.0.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"string-width\": {\n              \"version\": \"4.2.3\",\n              \"resolved\": \"https://registry.npmjs.org/string-width/-/string-width-4.2.3.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"emoji-regex\": {\n                  \"version\": \"8.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/emoji-regex/-/emoji-regex-8.0.0.tgz\",\n                  \"overridden\": false\n                },\n                \"is-fullwidth-code-point\": {\n                  \"version\": \"3.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/is-fullwidth-code-point/-/is-fullwidth-code-point-3.0.0.tgz\",\n                  \"overridden\": false\n                },\n                \"strip-ansi\": {\n                  \"version\": \"6.0.1\",\n                  \"resolved\": \"https://registry.npmjs.org/strip-ansi/-/strip-ansi-6.0.1.tgz\",\n                  \"overridden\": false,\n                  \"dependencies\": {\n                    \"ansi-regex\": {\n                      \"version\": \"5.0.1\",\n                      \"resolved\": \"https://registry.npmjs.org/ansi-regex/-/ansi-regex-5.0.1.tgz\",\n                      \"overridden\": false\n                    }\n                  }\n                }\n              }\n            }\n          }\n        },\n        \"cross-spawn\": {\n          \"version\": \"7.1.2\",\n          \"resolved\": \"https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.2.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"path-key\": {\n              \"version\": \"3.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/path-key/-/path-key-3.1.1.tgz\",\n              \"overridden\": false\n            },\n            \"shebang-command\": {\n              \"version\": \"2.0.0\",\n              \"resolved\": \"https://registry.npmjs.org/shebang-command/-/shebang-command-2.0.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"shebang-regex\": {\n                  \"version\": \"3.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/shebang-regex/-/shebang-regex-3.0.0.tgz\",\n                  \"overridden\": false\n                }\n              }\n            },\n            \"which\": {\n              \"version\": \"2.0.2\",\n              \"resolved\": \"https://registry.npmjs.org/which/-/which-2.0.2.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"isexe\": {\n                  \"version\": \"2.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/isexe/-/isexe-2.0.0.tgz\",\n                  \"overridden\": false\n                }\n              }\n            }\n          }\n        },\n        \"eol\": {\n          \"version\": \"0.9.1\",\n          \"resolved\": \"https://registry.npmjs.org/eol/-/eol-0.9.1.tgz\",\n          \"overridden\": false\n        },\n        \"immutable\": {\n          \"version\": \"4.3.9\",\n          \"resolved\": \"https://registry.npmjs.org/immutable/-/immutable-4.3.9.tgz\",\n          \"overridden\": false\n        },\n        \"json-bigint\": {\n          \"version\": \"1.0.0\",\n          \"resolved\": \"https://registry.npmjs.org/json-bigint/-/json-bigint-1.0.0.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"bignumber.js\": {\n              \"version\": \"9.3.1\"\n            }\n          }\n        },\n        \"line-column\": {\n          \"version\": \"1.0.2\",\n          \"resolved\": \"https://registry.npmjs.org/line-column/-/line-column-1.0.2.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"isarray\": {\n              \"version\": \"1.0.0\",\n              \"resolved\": \"https://registry.npmjs.org/isarray/-/isarray-1.0.0.tgz\",\n              \"overridden\": false\n            },\n            \"isobject\": {\n              \"version\": \"2.1.0\",\n              \"resolved\": \"https://registry.npmjs.org/isobject/-/isobject-2.1.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"isarray\": {\n                  \"version\": \"1.0.0\"\n                }\n              }\n            }\n          }\n        },\n        \"lodash.clonedeep\": {\n          \"version\": \"4.5.0\",\n          \"resolved\": \"https://registry.npmjs.org/lodash.clonedeep/-/lodash.clonedeep-4.5.0.tgz\",\n          \"overridden\": false\n        },\n        \"lodash\": {\n          \"version\": \"4.18.1\",\n          \"resolved\": \"https://registry.npmjs.org/lodash/-/lodash-4.18.1.tgz\",\n          \"overridden\": false\n        },\n        \"protobufjs\": {\n          \"version\": \"7.6.6\",\n          \"resolved\": \"https://registry.npmjs.org/protobufjs/-/protobufjs-7.6.6.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@protobufjs/aspromise\": {\n              \"version\": \"1.1.2\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/aspromise/-/aspromise-1.1.2.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/base64\": {\n              \"version\": \"1.1.2\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/base64/-/base64-1.1.2.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/codegen\": {\n              \"version\": \"2.0.5\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/codegen/-/codegen-2.0.5.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/eventemitter\": {\n              \"version\": \"1.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/eventemitter/-/eventemitter-1.1.1.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/fetch\": {\n              \"version\": \"1.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/fetch/-/fetch-1.1.1.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"@protobufjs/aspromise\": {\n                  \"version\": \"1.1.2\"\n                }\n              }\n            },\n            \"@protobufjs/float\": {\n              \"version\": \"1.0.2\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/float/-/float-1.0.2.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/path\": {\n              \"version\": \"1.1.2\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/path/-/path-1.1.2.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/pool\": {\n              \"version\": \"1.1.0\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/pool/-/pool-1.1.0.tgz\",\n              \"overridden\": false\n            },\n            \"@protobufjs/utf8\": {\n              \"version\": \"1.1.2\",\n              \"resolved\": \"https://registry.npmjs.org/@protobufjs/utf8/-/utf8-1.1.2.tgz\",\n              \"overridden\": false\n            },\n            \"@types/node\": {\n              \"version\": \"26.6.12\",\n              \"resolved\": \"https://registry.npmjs.org/@types/node/-/node-26.6.12.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"undici-types\": {\n                  \"version\": \"8.9.0\",\n                  \"resolved\": \"https://registry.npmjs.org/undici-types/-/undici-types-8.9.0.tgz\",\n                  \"overridden\": false\n                }\n              }\n            },\n            \"long\": {\n              \"version\": \"5.3.2\"\n            }\n          }\n        },\n        \"seedrandom\": {\n          \"version\": \"3.0.5\",\n          \"resolved\": \"https://registry.npmjs.org/seedrandom/-/seedrandom-3.0.5.tgz\",\n          \"overridden\": false\n        },\n        \"tar\": {\n          \"version\": \"7.5.24\",\n          \"resolved\": \"https://registry.npmjs.org/tar/-/tar-7.5.24.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"@isaacs/fs-minipass\": {\n              \"version\": \"4.0.1\",\n              \"resolved\": \"https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"minipass\": {\n                  \"version\": \"7.1.3\"\n                }\n              }\n            },\n            \"chownr\": {\n              \"version\": \"3.0.0\",\n              \"resolved\": \"https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz\",\n              \"overridden\": false\n            },\n            \"minipass\": {\n              \"version\": \"7.1.3\",\n              \"resolved\": \"https://registry.npmjs.org/minipass/-/minipass-7.1.3.tgz\",\n              \"overridden\": false\n            },\n            \"minizlib\": {\n              \"version\": \"3.1.0\",\n              \"resolved\": \"https://registry.npmjs.org/minizlib/-/minizlib-3.1.0.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"minipass\": {\n                  \"version\": \"7.1.3\"\n                }\n              }\n            },\n            \"yallist\": {\n              \"version\": \"5.0.0\",\n              \"resolved\": \"https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz\",\n              \"overridden\": false\n            }\n          }\n        },\n        \"yargs\": {\n          \"version\": \"17.7.3\",\n          \"resolved\": \"https://registry.npmjs.org/yargs/-/yargs-17.7.3.tgz\",\n          \"overridden\": false,\n          \"dependencies\": {\n            \"cliui\": {\n              \"version\": \"8.0.1\",\n              \"resolved\": \"https://registry.npmjs.org/cliui/-/cliui-8.0.1.tgz\",\n              \"overridden\": false,\n              \"dependencies\": {\n                \"string-width\": {\n                  \"version\": \"4.2.3\"\n                },\n                \"strip-ansi\": {\n                  \"version\": \"6.0.1\"\n                },\n                \"wrap-ansi\": {\n                  \"version\": \"7.0.0\",\n                  \"resolved\": \"https://registry.npmjs.org/wrap-ansi/-/wrap-ansi-7.0.0.tgz\",\n                  \"overridden\": false,\n                  \"dependencies\": {\n                    \"ansi-styles\": {\n                      \"version\": \"4.3.0\"\n                    },\n                    \"string-width\": {\n                      \"version\": \"4.2.3\"\n                    },\n                    \"strip-ansi\": {\n                      \"version\": \"6.0.1\"\n                    }\n                  }\n                }\n              }\n            },\n            \"escalade\": {\n              \"version\": \"3.2.0\",\n              \"resolved\": \"https://registry.npmjs.org/escalade/-/escalade-3.2.0.tgz\",\n              \"overridden\": false\n            },\n            \"get-caller-file\": {\n              \"version\": \"2.0.5\",\n              \"resolved\": \"https://registry.npmjs.org/get-caller-file/-/get-caller-file-2.0.5.tgz\",\n              \"overridden\": false\n            },\n            \"require-directory\": {\n              \"version\": \"2.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/require-directory/-/require-directory-2.1.1.tgz\",\n              \"overridden\": false\n            },\n            \"string-width\": {\n              \"version\": \"4.2.3\"\n            },\n            \"y18n\": {\n              \"version\": \"5.0.8\",\n              \"resolved\": \"https://registry.npmjs.org/y18n/-/y18n-5.0.8.tgz\",\n              \"overridden\": false\n            },\n            \"yargs-parser\": {\n              \"version\": \"21.1.1\",\n              \"resolved\": \"https://registry.npmjs.org/yargs-parser/-/yargs-parser-21.1.1.tgz\",\n              \"overridden\": false\n            }\n          }\n        }\n      }\n    }\n  }\n}\n",
+    "stderr": ""
+  },
+  {
+    "label": "gherkin-syntax",
+    "command": [
+      "node",
+      "check-gherkin.cjs",
+      "artifacts/capabilities.feature"
+    ],
+    "exit": 0,
+    "stdout": "Gherkin syntax OK; 3 scenarios; behavior NOT executed\n",
+    "stderr": ""
+  },
+  {
+    "label": "quint-typecheck",
+    "command": [
+      "node_modules/.bin/quint",
+      "typecheck",
+      "artifacts/capabilities.qnt"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "cli-lowercase-probe",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "black-and-white",
+      "artifacts"
+    ],
+    "exit": 2,
+    "stdout": "",
+    "stderr": "oft: Cannot convert value 'black-and-white' to enum org.itsallcode.openfasttrace.api.ColorScheme. Allowed values: [BLACK_AND_WHITE, MONOCHROME, COLOR]\n"
+  },
+  {
+    "label": "baseline-supported",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "artifacts"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "baseline-full",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "artifacts"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (-mdl, scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (-mdl, scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (-mdl, scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "quint-direct-import",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "convert",
+      "-s",
+      "artifacts/capabilities.qnt"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<specdocument></specdocument>",
+    "stderr": ""
+  },
+  {
+    "label": "TC-01-02-html",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-a",
+      "req,rule,scn",
+      "-o",
+      "html",
+      "-f",
+      "output/navigation.html",
+      "artifacts"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "TC-01-02-origins",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "convert",
+      "-s",
+      "artifacts"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<specdocument>\n  <specobjects doctype=\"req\">\n    <specobject>\n      <id>RF-014</id>\n      <shortdesc>RF-014</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/functional.md</sourcefile>\n      <sourceline>11</sourceline>\n      <description>Compose and suspend capabilities hierarchically.</description>\n      <needscoverage>\n        <needsobj>rule</needsobj>\n      </needscoverage>\n    </specobject>\n  </specobjects>\n  <specobjects doctype=\"rule\">\n    <specobject>\n      <id>RN-009</id>\n      <shortdesc>RN-009</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/functional.md</sourcefile>\n      <sourceline>18</sourceline>\n      <description>Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>RN-010</id>\n      <shortdesc>RN-010</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/functional.md</sourcefile>\n      <sourceline>28</sourceline>\n      <description>Nodes may compose a local selection of available capabilities.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>RN-012</id>\n      <shortdesc>RN-012</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/functional.md</sourcefile>\n      <sourceline>38</sourceline>\n      <description>Ancestor restrictions suspend effective capabilities without erasing descendant configuration.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n  </specobjects>\n  <specobjects doctype=\"scn\">\n    <specobject>\n      <id>intersection</id>\n      <shortdesc>Restriction applies to a locally selected capability</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/capabilities.feature</sourcefile>\n      <sourceline>5</sourceline>\n      <description>Given Map is locally selected at a descendant and effective at its ancestors\n    When its immediate parent no longer has Map effective\n    Then Map is not effective at the descendant</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-009</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n        <provcov>\n          <linksto>rule:RN-010</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>suspend</id>\n      <shortdesc>Suspension preserves an existing selection</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/capabilities.feature</sourcefile>\n      <sourceline>12</sourceline>\n      <description>Given Map is locally selected at a descendant and effective at its ancestors\n    When an ancestor disables Map\n    Then Map is not effective at the descendant\n    And its local selection of Map is preserved</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-009</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n        <provcov>\n          <linksto>rule:RN-012</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>restore</id>\n      <shortdesc>Restoration respects remaining restrictions</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>artifacts/capabilities.feature</sourcefile>\n      <sourceline>20</sourceline>\n      <description>Given a previously effective Map selection suspended only by an ancestor restriction\n    When that restriction is removed and other constraints allow Map\n    Then the preserved selection can be effective again</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-012</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n  </specobjects>\n</specdocument>",
+    "stderr": ""
+  },
+  {
+    "label": "TC-03",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-03"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose capabilities without hierarchical suspension. (INTENTIONAL MUTANT)\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-04",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-04"
+    ],
+    "exit": 1,
+    "stdout": "not ok [ in:  0 /  3 \u2718 | out:  0 /  0   ] req~RF-014~2 (-rule)\n\n  Compose capabilities without hierarchical suspension. (INTENTIONAL MUTANT)\n\n  [outdated coverage] \u2190 rule~RN-009~1\n  [outdated coverage] \u2190 rule~RN-010~1\n  [outdated coverage] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  0 /  2 \u2718 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [outdated         ] \u2192 req~RF-014~2\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  0 /  2 \u2718 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [outdated         ] \u2192 req~RF-014~2\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  0 /  2 \u2718 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [outdated         ] \u2192 req~RF-014~2\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 4 direct, 0 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-05-typecheck",
+    "command": [
+      "node_modules/.bin/quint",
+      "typecheck",
+      "output/cases/TC-05/capabilities.qnt"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "label": "TC-05-supported",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-05"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-05-full",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "output/cases/TC-05"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (-mdl, scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (-mdl, scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (-mdl, scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-06-full",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "output/cases/TC-06"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (-mdl, scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (-mdl, scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (-mdl, scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-06-gherkin-control",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-06-gherkin-control"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~2\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~2\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~2 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-07-supported",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-07"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose capabilities without hierarchical suspension. (INTENTIONAL MUTANT)\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-07-full",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "output/cases/TC-07"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose capabilities without hierarchical suspension. (INTENTIONAL MUTANT)\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (-mdl, scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (-mdl, scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (-mdl, scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-08",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-08"
+    ],
+    "exit": 1,
+    "stdout": "not ok [ in:  2 /  2 \u2714 | out:  0 /  1 \u2718 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  0 /  1 \u2718 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  0 /  1 \u2718 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [orphaned         ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 6 total, 3 direct, 0 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-09",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-09"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  0 /  0   ] scn~no-origin~1 ()\n\n  Given an experimental fixture\n      Then no functional origin is declared\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 8 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-09-unannotated",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-09"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  0 /  0   ] scn~no-origin~1 ()\n\n  Given an experimental fixture\n      Then no functional origin is declared\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 8 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-10",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-10"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-10-full",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "output/cases/TC-10"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (-mdl, scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (-mdl, scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nnot ok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (-mdl, scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-10-origins",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "convert",
+      "-s",
+      "output/cases/TC-10"
+    ],
+    "exit": 0,
+    "stdout": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<specdocument>\n  <specobjects doctype=\"scn\">\n    <specobject>\n      <id>intersection</id>\n      <shortdesc>Restriction applies to a locally selected capability</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/behavior-renamed.feature</sourcefile>\n      <sourceline>5</sourceline>\n      <description>Given Map is locally selected at a descendant and effective at its ancestors\n    When its immediate parent no longer has Map effective\n    Then Map is not effective at the descendant</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-009</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n        <provcov>\n          <linksto>rule:RN-010</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>suspend</id>\n      <shortdesc>Suspension preserves an existing selection</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/behavior-renamed.feature</sourcefile>\n      <sourceline>12</sourceline>\n      <description>Given Map is locally selected at a descendant and effective at its ancestors\n    When an ancestor disables Map\n    Then Map is not effective at the descendant\n    And its local selection of Map is preserved</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-009</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n        <provcov>\n          <linksto>rule:RN-012</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>restore</id>\n      <shortdesc>Restoration respects remaining restrictions</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/behavior-renamed.feature</sourcefile>\n      <sourceline>20</sourceline>\n      <description>Given a previously effective Map selection suspended only by an ancestor restriction\n    When that restriction is removed and other constraints allow Map\n    Then the preserved selection can be effective again</description>\n      <providescoverage>\n        <provcov>\n          <linksto>rule:RN-012</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n  </specobjects>\n  <specobjects doctype=\"req\">\n    <specobject>\n      <id>RF-014</id>\n      <shortdesc>RF-014</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/requirements-renamed.md</sourcefile>\n      <sourceline>11</sourceline>\n      <description>Compose and suspend capabilities hierarchically.</description>\n      <needscoverage>\n        <needsobj>rule</needsobj>\n      </needscoverage>\n    </specobject>\n  </specobjects>\n  <specobjects doctype=\"rule\">\n    <specobject>\n      <id>RN-009</id>\n      <shortdesc>RN-009</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/requirements-renamed.md</sourcefile>\n      <sourceline>18</sourceline>\n      <description>Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>RN-010</id>\n      <shortdesc>RN-010</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/requirements-renamed.md</sourcefile>\n      <sourceline>28</sourceline>\n      <description>Nodes may compose a local selection of available capabilities.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n    <specobject>\n      <id>RN-012</id>\n      <shortdesc>RN-012</shortdesc>\n      <status>approved</status>\n      <version>1</version>\n      <sourcefile>output/cases/TC-10/moved/requirements-renamed.md</sourcefile>\n      <sourceline>38</sourceline>\n      <description>Ancestor restrictions suspend effective capabilities without erasing descendant configuration.</description>\n      <needscoverage>\n        <needsobj>scn</needsobj>\n        <needsobj>mdl</needsobj>\n      </needscoverage>\n      <providescoverage>\n        <provcov>\n          <linksto>req:RF-014</linksto>\n          <dstversion>1</dstversion>\n        </provcov>\n      </providescoverage>\n    </specobject>\n  </specobjects>\n</specdocument>",
+    "stderr": ""
+  },
+  {
+    "label": "TC-11",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "artifacts"
+    ],
+    "exit": 0,
+    "stdout": "ok [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~1\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-009~1 (scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nok [ in:  0 /  0   | out:  2 /  2 \u2714 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [covers           ] \u2192 rule~RN-009~1\n  [covers           ] \u2192 rule~RN-012~1\n\n\nok - 7 total\n",
+    "stderr": ""
+  },
+  {
+    "label": "TC-12",
+    "command": [
+      ".tools/jre/bin/java",
+      "-jar",
+      ".tools/openfasttrace-4.10.0.jar",
+      "trace",
+      "-c",
+      "BLACK_AND_WHITE",
+      "-v",
+      "ALL",
+      "-a",
+      "req,rule,scn",
+      "output/cases/TC-12"
+    ],
+    "exit": 1,
+    "stdout": "not ok (transitive) [ in:  3 /  3 \u2714 | out:  0 /  0   ] req~RF-014~1 (rule)\n\n  Compose and suspend capabilities hierarchically.\n\n  [covered shallow  ] \u2190 rule~RN-009~2\n  [covered shallow  ] \u2190 rule~RN-010~1\n  [covered shallow  ] \u2190 rule~RN-012~1\n\nnot ok [ in:  0 /  2 \u2718 | out:  1 /  1 \u2714 ] rule~RN-009~2 (-scn)\n\n  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.\n\n  [covers           ] \u2192 req~RF-014~1\n  [outdated coverage] \u2190 scn~intersection~1\n  [outdated coverage] \u2190 scn~suspend~1\n\nok [ in:  1 /  1 \u2714 | out:  1 /  1 \u2714 ] rule~RN-010~1 (scn)\n\n  Nodes may compose a local selection of available capabilities.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~intersection~1\n\nok [ in:  2 /  2 \u2714 | out:  1 /  1 \u2714 ] rule~RN-012~1 (scn)\n\n  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.\n\n  [covers           ] \u2192 req~RF-014~1\n  [covered shallow  ] \u2190 scn~restore~1\n  [covered shallow  ] \u2190 scn~suspend~1\n\nnot ok [ in:  0 /  0   | out:  1 /  3 \u2718 ] scn~intersection~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When its immediate parent no longer has Map effective\n      Then Map is not effective at the descendant\n\n  [orphaned         ] \u2192 rule~RN-009~1\n  [outdated         ] \u2192 rule~RN-009~2\n  [covers           ] \u2192 rule~RN-010~1\n\nok [ in:  0 /  0   | out:  1 /  1 \u2714 ] scn~restore~1 ()\n\n  Given a previously effective Map selection suspended only by an ancestor restriction\n      When that restriction is removed and other constraints allow Map\n      Then the preserved selection can be effective again\n\n  [covers           ] \u2192 rule~RN-012~1\n\nnot ok [ in:  0 /  0   | out:  1 /  3 \u2718 ] scn~suspend~1 ()\n\n  Given Map is locally selected at a descendant and effective at its ancestors\n      When an ancestor disables Map\n      Then Map is not effective at the descendant\n      And its local selection of Map is preserved\n\n  [orphaned         ] \u2192 rule~RN-009~1\n  [outdated         ] \u2192 rule~RN-009~2\n  [covers           ] \u2192 rule~RN-012~1\n\n\nnot ok - 7 total, 3 direct, 1 transitive defects\n",
+    "stderr": ""
+  }
+]

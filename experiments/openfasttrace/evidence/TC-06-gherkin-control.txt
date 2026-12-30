@@ -1,0 +1,60 @@
+ok [ in:  3 /  3 ✔ | out:  0 /  0   ] req~RF-014~1 (rule)
+
+  Compose and suspend capabilities hierarchically.
+
+  [covered shallow  ] ← rule~RN-009~1
+  [covered shallow  ] ← rule~RN-010~1
+  [covered shallow  ] ← rule~RN-012~1
+
+ok [ in:  2 /  2 ✔ | out:  1 /  1 ✔ ] rule~RN-009~1 (scn)
+
+  Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
+
+  [covers           ] → req~RF-014~1
+  [covered shallow  ] ← scn~intersection~2
+  [covered shallow  ] ← scn~suspend~1
+
+ok [ in:  1 /  1 ✔ | out:  1 /  1 ✔ ] rule~RN-010~1 (scn)
+
+  Nodes may compose a local selection of available capabilities.
+
+  [covers           ] → req~RF-014~1
+  [covered shallow  ] ← scn~intersection~2
+
+ok [ in:  2 /  2 ✔ | out:  1 /  1 ✔ ] rule~RN-012~1 (scn)
+
+  Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
+
+  [covers           ] → req~RF-014~1
+  [covered shallow  ] ← scn~restore~1
+  [covered shallow  ] ← scn~suspend~1
+
+ok [ in:  0 /  0   | out:  2 /  2 ✔ ] scn~intersection~2 ()
+
+  Given Map is locally selected at a descendant and effective at its ancestors
+      When its immediate parent no longer has Map effective
+      Then Map is not effective at the descendant
+
+  [covers           ] → rule~RN-009~1
+  [covers           ] → rule~RN-010~1
+
+ok [ in:  0 /  0   | out:  1 /  1 ✔ ] scn~restore~1 ()
+
+  Given a previously effective Map selection suspended only by an ancestor restriction
+      When that restriction is removed and other constraints allow Map
+      Then the preserved selection can be effective again
+
+  [covers           ] → rule~RN-012~1
+
+ok [ in:  0 /  0   | out:  2 /  2 ✔ ] scn~suspend~1 ()
+
+  Given Map is locally selected at a descendant and effective at its ancestors
+      When an ancestor disables Map
+      Then Map is not effective at the descendant
+      And its local selection of Map is preserved
+
+  [covers           ] → rule~RN-009~1
+  [covers           ] → rule~RN-012~1
+
+
+ok - 7 total

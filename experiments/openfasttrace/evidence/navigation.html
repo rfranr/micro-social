@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <style>
+* {
+  font-family: helvetica, arial;
+}
+
+html {
+  color: black;
+  background-color: white;
+  scroll-padding-top: 2.5em;
+}
+
+nav {
+  width: 100%;
+  position: fixed;
+  top: 0px;
+  left: 0px;
+  padding: 0.5em 1em;
+  z-index: 100;
+  background-color: white;
+  border-bottom: 1px solid lightgrey;
+}
+
+main {
+  position: absolute;
+  margin-top: 2em;
+}
+
+del, ins, .red {
+  color: red;
+}
+
+.green {
+  color: limegreen;
+}
+
+p, h6 {
+  margin-top: 16px;
+  margin-bottom: 16px;
+}
+
+
+.in, .out {
+  display: flex;
+}
+
+.in ul, .out ul {
+  list-style: none;
+  padding-left: 1em;
+  flex: auto;
+}
+
+.in h6, .out h6 {
+  width: 4em;
+}
+
+.in li:before {
+  content: "\2192";
+  margin: 0 1em;
+}
+
+.out li:before {
+  content: "\2190";
+  margin: 0 1em;
+}
+
+.sitem {
+  border-left: 2px solid dimgrey;
+  margin-left: 4em;
+  padding-left: 1em;
+}
+
+.sitem h6 {
+  padding-left: 1em;
+  font-size: inherit;
+  font-weight: normal;
+}
+
+.sitem p {
+  padding-left: 2em;
+}
+
+.sitem pre {
+  background: #EEEEEE;
+  margin: 2em;
+  padding: 0.5em 
+}
+.sitem ol, ul {
+  margin-left: 0em;
+  padding-left: 4em;
+  list-style-position: inside; 
+}
+
+.artifact {
+  border-radius: 1em;
+  background: dimgrey;
+  color: white;
+  padding: 0em 0.5em 0.25em 0.5em;
+  font-size: 65%;
+  vertical-align: middle;
+}
+
+.tag {
+  border-radius: 1em;
+  padding: 0.125em 0.5em 0.125em 0.5em;
+  border: 1px solid black;
+  font-size: 75%
+}
+
+.sitem .details {
+  display: none;
+}
+
+.sitem:hover .details {
+  display: block;
+}
+
+small {
+  color: dimgrey;
+}
+
+summary .title {
+  font-weight: bold;
+  color: black;
+}
+
+.id {
+  color: dimgrey;
+  font-size: 75%;
+  text-align: right;
+  border-top: 1px solid lightgrey;
+  font-family: courier;
+}
+
+.origin:before {
+  content: "\1F3AF";
+  margin: 0 0.5em;
+}
+
+.origin {
+  font-family: courier;
+}
+
+.sitem p.origin {
+  padding-left: 0.5em;
+}
+
+
+@media (prefers-color-scheme: dark) {
+  html {
+    color: #dddddd;
+    background-color: #181818;
+  }
+
+  nav {
+    background-color: #303030;
+    color: white;
+    border-bottom: 1px solid grey;
+  }
+
+  a {
+    color: dodgerblue;
+  }
+
+  a:visited {
+    color: #8638b5;
+  }
+
+  del, ins, .red {
+    color: tomato;
+  }
+
+  .green {
+    color: lightgreen;
+  }
+  .sitem {
+    border-left: 2px solid #606060;
+  }
+  .sitem pre {
+    background: #282828;
+  }
+  .artifact {
+    background: dimgrey;
+    color: white;
+  }
+  .tag {
+    border: 1px solid black;
+  }
+  small {
+    color: darkgrey;
+  }
+  summary .title {
+    color: lightgrey;
+  }
+  .id {
+    color: darkgrey;
+    border-top: 1px solid lightgrey;
+  }
+}
+    </style>
+    <title>Specification items by artifact type</title>
+  </head>
+  <body>
+  <main>
+    <section id="req">
+      <h3>req</h3>
+      <section class="sitem" id="req~RF-014~1">
+        <details>
+          <summary title="req~RF-014~1"><span class="green">&check;</span> <b>RF-014</b><small>, rev. 1, req</small></summary>
+          <p class="id">req~RF-014~1</p>
+          <p>Compose and suspend capabilities hierarchically.</p>
+          <h6>Needs: rule</h6>
+          <p class="origin">artifacts/functional.md:11</p>
+          <div class="in">
+            <h6>In: 3</h6>
+            <ul>
+              <li><a href="#rule~RN-009~1">rule~RN-009~1</a> <span class="origin">artifacts/functional.md:18</span></li>
+              <li><a href="#rule~RN-010~1">rule~RN-010~1</a> <span class="origin">artifacts/functional.md:28</span></li>
+              <li><a href="#rule~RN-012~1">rule~RN-012~1</a> <span class="origin">artifacts/functional.md:38</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </section>
+    <section id="rule">
+      <h3>rule</h3>
+      <section class="sitem" id="rule~RN-009~1">
+        <details>
+          <summary title="rule~RN-009~1"><span class="green">&check;</span> <b>RN-009</b><small>, rev. 1, rule</small></summary>
+          <p class="id">rule~RN-009~1</p>
+          <p>Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.</p>
+          <h6>Needs: scn</h6>
+          <p class="origin">artifacts/functional.md:18</p>
+          <div class="in">
+            <h6>In: 2</h6>
+            <ul>
+              <li><a href="#scn~intersection~1">scn~intersection~1</a> <span class="origin">artifacts/capabilities.feature:5</span></li>
+              <li><a href="#scn~suspend~1">scn~suspend~1</a> <span class="origin">artifacts/capabilities.feature:12</span></li>
+            </ul>
+          </div>
+          <div class="out">
+            <h6>Out: 1</h6>
+            <ul>
+              <li><a href="#req~RF-014~1">req~RF-014~1</a> <span class="origin">artifacts/functional.md:11</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section class="sitem" id="rule~RN-010~1">
+        <details>
+          <summary title="rule~RN-010~1"><span class="green">&check;</span> <b>RN-010</b><small>, rev. 1, rule</small></summary>
+          <p class="id">rule~RN-010~1</p>
+          <p>Nodes may compose a local selection of available capabilities.</p>
+          <h6>Needs: scn</h6>
+          <p class="origin">artifacts/functional.md:28</p>
+          <div class="in">
+            <h6>In: 1</h6>
+            <ul>
+              <li><a href="#scn~intersection~1">scn~intersection~1</a> <span class="origin">artifacts/capabilities.feature:5</span></li>
+            </ul>
+          </div>
+          <div class="out">
+            <h6>Out: 1</h6>
+            <ul>
+              <li><a href="#req~RF-014~1">req~RF-014~1</a> <span class="origin">artifacts/functional.md:11</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section class="sitem" id="rule~RN-012~1">
+        <details>
+          <summary title="rule~RN-012~1"><span class="green">&check;</span> <b>RN-012</b><small>, rev. 1, rule</small></summary>
+          <p class="id">rule~RN-012~1</p>
+          <p>Ancestor restrictions suspend effective capabilities without erasing descendant configuration.</p>
+          <h6>Needs: scn</h6>
+          <p class="origin">artifacts/functional.md:38</p>
+          <div class="in">
+            <h6>In: 2</h6>
+            <ul>
+              <li><a href="#scn~restore~1">scn~restore~1</a> <span class="origin">artifacts/capabilities.feature:20</span></li>
+              <li><a href="#scn~suspend~1">scn~suspend~1</a> <span class="origin">artifacts/capabilities.feature:12</span></li>
+            </ul>
+          </div>
+          <div class="out">
+            <h6>Out: 1</h6>
+            <ul>
+              <li><a href="#req~RF-014~1">req~RF-014~1</a> <span class="origin">artifacts/functional.md:11</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </section>
+    <section id="scn">
+      <h3>scn</h3>
+      <section class="sitem" id="scn~restore~1">
+        <details>
+          <summary title="scn~restore~1"><span class="green">&check;</span> <b>Restoration respects remaining restrictions</b><small>, rev. 1, scn</small></summary>
+          <p class="id">scn~restore~1</p>
+          <p>Given a previously effective Map selection suspended only by an ancestor restriction</p><pre>When that restriction is removed and other constraints allow Map
+Then the preserved selection can be effective again</pre>
+          <p class="origin">artifacts/capabilities.feature:20</p>
+          <div class="out">
+            <h6>Out: 1</h6>
+            <ul>
+              <li><a href="#rule~RN-012~1">rule~RN-012~1</a> <span class="origin">artifacts/functional.md:38</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section class="sitem" id="scn~intersection~1">
+        <details>
+          <summary title="scn~intersection~1"><span class="green">&check;</span> <b>Restriction applies to a locally selected capability</b><small>, rev. 1, scn</small></summary>
+          <p class="id">scn~intersection~1</p>
+          <p>Given Map is locally selected at a descendant and effective at its ancestors</p><pre>When its immediate parent no longer has Map effective
+Then Map is not effective at the descendant</pre>
+          <p class="origin">artifacts/capabilities.feature:5</p>
+          <div class="out">
+            <h6>Out: 2</h6>
+            <ul>
+              <li><a href="#rule~RN-009~1">rule~RN-009~1</a> <span class="origin">artifacts/functional.md:18</span></li>
+              <li><a href="#rule~RN-010~1">rule~RN-010~1</a> <span class="origin">artifacts/functional.md:28</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+      <section class="sitem" id="scn~suspend~1">
+        <details>
+          <summary title="scn~suspend~1"><span class="green">&check;</span> <b>Suspension preserves an existing selection</b><small>, rev. 1, scn</small></summary>
+          <p class="id">scn~suspend~1</p>
+          <p>Given Map is locally selected at a descendant and effective at its ancestors</p><pre>When an ancestor disables Map
+Then Map is not effective at the descendant
+And its local selection of Map is preserved</pre>
+          <p class="origin">artifacts/capabilities.feature:12</p>
+          <div class="out">
+            <h6>Out: 2</h6>
+            <ul>
+              <li><a href="#rule~RN-009~1">rule~RN-009~1</a> <span class="origin">artifacts/functional.md:18</span></li>
+              <li><a href="#rule~RN-012~1">rule~RN-012~1</a> <span class="origin">artifacts/functional.md:38</span></li>
+            </ul>
+          </div>
+        </details>
+      </section>
+    </section>
+  </main>
+  <nav>
+    <span class="green">&check;</span> 7 total <meter value="7" max="7">100%</meter> | <a href="#req">req</a> &middot; <a href="#rule">rule</a> &middot; <a href="#scn">scn</a>  </nav>
+  </body>
+</html>
