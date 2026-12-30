@@ -36,6 +36,8 @@ The [capability domain state and operation contracts](docs/domain/policies.md#ca
 
 ## Install, validate and generate specification documentation
 
+### Installation (one-time)
+
 Tested on Linux x86_64 with Python 3.14.4 and Node.js 24.16.0 (native TypeScript execution). Run from the repository root; requires `python3`, `node`, `npm`, `curl` and access to PyPI/npm. The manifest pins all direct and transitive specification dependencies. Bootstrap pip explicitly because the tested Python installation lacks `ensurepip`:
 
 ```sh
@@ -44,13 +46,33 @@ curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
 .venv/bin/python /tmp/micro-social-get-pip.py pip==25.3
 .venv/bin/python -m pip install -r specification/requirements.txt
 .venv/bin/python -m pip check
-node --test domain/capabilities.test.ts
-npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json
-.venv/bin/python specification/validate.py
-.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Expected: 11 passing Node tests, successful TypeScript compilation, four passing specification tests (including seven CEL cases and 708 CEL checks of actual implementation results), and a successful HTML export. Validation exits nonzero on failure. Both Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
+No `npm install` is needed. Type checking reuses `npx --yes --package typescript@5.9.3`; npm obtains that pinned compiler on demand or reuses its cache.
+
+### Daily verification
+
+```sh
+npm run verify
+```
+
+Runs these commands in order, stopping immediately if any fails:
+
+| Command | Validation |
+|---|---|
+| `npm test` | Existing TypeScript domain tests using `node:test` |
+| `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
+| `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
+
+Expected: 11 passing Node tests, four passing specification tests (including seven CEL cases and 708 CEL checks of actual implementation results), and successful TypeScript compilation. Both Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings.
+
+### Generate specification documentation (independent)
+
+StrictDoc export is not part of `npm run verify`. Run it separately when needed:
+
+```sh
+.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
+```
 
 Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-014**, **Business rules → RN-009 / RN-012**, or **DD-003 — Hierarchical capability composition → Decision**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
 
