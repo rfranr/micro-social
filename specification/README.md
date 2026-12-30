@@ -129,6 +129,13 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 
 `npm run verify` passed on Node.js 24.16.0 at `555d782`: **11 domain tests**, **4 specification tests** (including the existing seven CEL cases and 708 actual capability-result checks), and TypeScript 5.9.3 typecheck. This is regression evidence for RF-014 only, not RF-001/RF-003 conformance. Functional `Status` values remain Accepted; their separate `Implementation` notes record the pending approval truthfully. No merge is performed.
 
+### Community tests-first evidence
+
+- Model/specification commit `68ad067` contains declaration-only operation contracts. The human clarification, Gherkin/CEL and traceability precede implementation.
+- Derived [`communities.test.ts`](../domain/communities.test.ts) retains all three Gherkin scenario names and adds identity separation and repeated-creation/read-only frame cases. `npm test` now discovers both domain test files through the existing script.
+- The existing validator now compiles both community CEL constraints, checks 18 positive/negative fixtures, validates Gherkin scenario names and relation ranges, and collects actual Node operation results for 45 creations plus 270 inspections. Negative fixtures cover missing/extra records, erased/changed existing communities, reused/duplicated identities and incorrect observations. No generator or dependency was added.
+- Before implementation: `npm test` **failed as expected** on the absent community runtime exports; all 11 existing capability tests passed. `npm run test:spec` likewise **failed as expected** only on the new implementation-results check. The new CEL fixtures/Gherkin checks and all previous specification tests passed. These failures establish test derivation, not conformance.
+
 ## Iterative development
 
 Refine domain models, requirements and these specifications together. Preserve source identifiers and bidirectional traceability when changing behavior. Derive acceptance tests for sufficiently understood scope; resolve relevant ambiguities before implementation. Other open questions need not block unrelated work. Formalize additional invariants only where justified and approved, and revisit affected artifacts when functional behavior changes.

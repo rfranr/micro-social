@@ -1,4 +1,4 @@
-"""Validate the bounded specification and actual capability implementation results."""
+"""Validate bounded specifications and actual TypeScript implementation results."""
 import json
 from pathlib import Path
 import re
@@ -96,14 +96,22 @@ console.log(JSON.stringify({ transitions, states }));
                 self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
 
     def test_traceability_ranges(self):
-        for filename in ("capabilities.feature", "capabilities.yaml"):
+        artifacts = {
+            "capabilities.feature": UIDS,
+            "capabilities.yaml": UIDS,
+            "communities.feature": {"RF-001", "RF-003", "DD-001"},
+            "communities.yaml": {"RF-001", "RF-003", "DD-001"},
+            "../domain/communities.ts": {"RF-001", "RF-003", "DD-001"},
+            "../domain/communities.test.ts": {"RF-001", "RF-003", "DD-001"},
+        }
+        for filename, uids in artifacts.items():
             with self.subTest(file=filename):
                 markers = re.findall(
                     r"@relation\(([\w-]+), scope=(range_start|range_end)\)",
                     (HERE / filename).read_text(),
                 )
-                self.assertEqual(len(markers), 8)
-                self.assertEqual({uid for uid, kind in markers if kind == "range_start"}, UIDS)
+                self.assertEqual(len(markers), 2 * len(uids))
+                self.assertEqual({uid for uid, kind in markers if kind == "range_start"}, uids)
                 stack = []
                 for uid, kind in markers:
                     if kind == "range_start":
@@ -112,6 +120,106 @@ console.log(JSON.stringify({ transitions, states }));
                         self.assertTrue(stack)
                         self.assertEqual(stack.pop(), uid)
                 self.assertEqual(stack, [])
+
+
+class CommunitySpecificationTests(unittest.TestCase):
+    # @relation(RF-001)
+    # @relation(RF-003)
+    # @relation(DD-001)
+    def programs(self):
+        document = yaml.safe_load((HERE / "communities.yaml").read_text())
+        self.assertEqual(set(document), {"constraints"})
+        self.assertEqual(set(document["constraints"]), {"create", "inspect"})
+        env = Environment()
+        return {name: env.program(env.compile(source))
+                for name, source in document["constraints"].items()}
+
+    def test_gherkin_syntax_and_acceptance_names(self):
+        feature = Parser().parse((HERE / "communities.feature").read_text())
+        scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+        tests = (HERE.parent / "domain" / "communities.test.ts").read_text()
+        self.assertEqual(len(scenarios), 3)
+        for scenario in scenarios:
+            self.assertGreaterEqual(len(scenario["steps"]), 5)
+            self.assertIn(f"test('{scenario['name']}'", tests)
+
+    def test_cel_positive_and_negative_postconditions(self):
+        programs = self.programs()
+        indie = {"id": "indie", "theme": "indie music"}
+        cinema = {"id": "cinema", "theme": "film discussion"}
+        jazz = {"id": "jazz", "theme": "jazz"}
+        changed = {**indie, "theme": "changed"}
+        create = dict(before=[indie], after=[indie, cinema], requested=cinema)
+        inspect = dict(before=[indie, cinema], after=[indie, cinema],
+                       id="indie", observed={"theme": "indie music"})
+        cases = [
+            ("create", "fresh addition", create, True),
+            ("create", "empty snapshot", {**create, "before": [], "after": [cinema]}, True),
+            ("create", "unordered entries", {**create, "after": [cinema, indie]}, True),
+            ("create", "missing addition", {**create, "after": [indie]}, False),
+            ("create", "wrong theme", {**create, "after": [indie, {**cinema, "theme": "wrong"}]}, False),
+            ("create", "existing theme changed", {**create, "after": [changed, cinema]}, False),
+            ("create", "existing community erased", {**create, "after": [cinema, jazz]}, False),
+            ("create", "extra addition", {**create, "after": [indie, cinema, jazz]}, False),
+            ("create", "identity reused", {**create, "requested": indie}, False),
+            ("create", "duplicate after identity", {**create, "after": [cinema, cinema]}, False),
+            ("inspect", "matching observation", inspect, True),
+            ("inspect", "unordered entries", {**inspect, "after": [cinema, indie]}, True),
+            ("inspect", "wrong observation", {**inspect, "observed": {"theme": "wrong"}}, False),
+            ("inspect", "missing identity", {**inspect, "id": "missing"}, False),
+            ("inspect", "snapshot mutated", {**inspect, "after": [changed, cinema]}, False),
+            ("inspect", "extra community", {**inspect, "after": [indie, cinema, jazz]}, False),
+            ("inspect", "community erased", {**inspect, "after": [indie]}, False),
+            ("inspect", "duplicate replaces another", {**inspect, "after": [indie, indie]}, False),
+        ]
+        for operation, name, state, expected in cases:
+            with self.subTest(operation=operation, case=name):
+                self.assertEqual(bool(programs[operation].evaluate({"state": json_to_cel(state)})),
+                                 expected)
+
+    def test_implementation_results_against_cel(self):
+        programs = self.programs()
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import { createCommunity as create, inspectCommunity as inspect } from './domain/communities.ts';
+const themes = ['indie music', 'film discussion', 'jazz'];
+const entries = snapshot => [...snapshot].map(([id, community]) => ({ id, theme: community.theme }));
+const creations = [];
+const inspections = [];
+for (let size = 0; size <= 4; size++) for (const existingTheme of themes)
+  for (const theme of themes) {
+    const before = new Map(Array.from({ length: size }, (_, i) =>
+      [`existing-${i}`, { theme: existingTheme }]));
+    // Capture before the call, never reconstruct the expected state from its result.
+    const original = entries(before);
+    const requested = { id: 'new-community', theme };
+    const after = create(before, requested.id, requested.theme);
+    creations.push({ before: original, after: entries(after), requested });
+    if (JSON.stringify(entries(before)) !== JSON.stringify(original))
+      throw new Error('creation mutated its input');
+    // Test-only external event context; no production event lifecycle is implied.
+    const context = new Set(['event-a', 'event-b']);
+    for (let phase = 0; phase < 2; phase++) {
+      if (phase === 1) context.clear();
+      for (const id of after.keys()) {
+        const prior = entries(after);
+        const observed = inspect(after, id);
+        inspections.push({ before: prior, after: entries(after), id, observed });
+      }
+    }
+  }
+console.log(JSON.stringify({ creations, inspections }));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        actual = json.loads(result.stdout)
+        self.assertEqual(len(actual["creations"]), 45)
+        self.assertEqual(len(actual["inspections"]), 270)
+        for operation, states in (("create", actual["creations"]),
+                                  ("inspect", actual["inspections"])):
+            for number, state in enumerate(states):
+                with self.subTest(operation=operation, case=number):
+                    self.assertTrue(bool(programs[operation].evaluate({"state": json_to_cel(state)})))
 
 
 if __name__ == "__main__":

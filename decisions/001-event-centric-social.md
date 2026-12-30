@@ -1,12 +1,13 @@
 # DD-001 — Event-centric interaction
 
-**UID**: DD-001 \
-**Status**: Accepted
-
 ## Context
 The product is a micro-social network organized around events. A thematic community may have no events but users still need to discover and receive notifications of new ones.
 
 ## Decision
+
+**UID**: DD-001 \
+**Status**: Accepted
+
 Persistent thematic communities support discovery and subscriptions. Social interaction exists only within an event context, not independently within a thematic community.
 
 ## Bounded implementation clarification
