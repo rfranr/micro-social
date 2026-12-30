@@ -364,6 +364,12 @@ The human approved fresh caller-supplied space identity, existing event identity
 
 Gherkin is syntax-checked and manually derived into executable Node tests, not step-bound. Finite tests/CEL checks are not a formal proof or whole-application verification. Invalid-call fixtures check oracle admissibility, not runtime rejection.
 
+### Social-space tests-first evidence
+
+- Modeling commit `4db2c69` records human approval, contracts, Gherkin/CEL and declaration-only TypeScript before implementation.
+- `npm test` **failed as expected** on the absent `createSocialSpace` runtime export; all **30 previous Node tests passed**. Five derived acceptance/property tests include the three exact Gherkin scenario names and 160 admissible requests, input/frame checks and provenance-request alias isolation.
+- `npm run test:spec` **failed as expected** only on the new actual-result collector's absent runtime export. All **16 previous specification tests**, new Gherkin/name/range checks and **33 positive/negative CEL fixtures passed**. The collector will evaluate 160 actual creations: five prior-space counts × scheduled/unscheduled snapshots × two event references × two creator kinds × two actor IDs × two space IDs. It captures all state before invocation and keeps expected provenance separate from the request argument. No conformance is claimed at this tests-first stage.
+
 ### Review verification evidence
 
 - `npm run verify` at base `544d17a`: **passed**, all **30 existing Node tests**, **16 specification tests** (107 positive/negative CEL fixtures and 1,843 actual-result checks) and TypeScript 5.9.3 compilation. No previous test was removed or changed.
