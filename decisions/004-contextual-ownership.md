@@ -15,7 +15,7 @@ The human approved explicit ownership snapshot data and an owner-aware local cap
 
 Non-owners and missing edit targets are rejected with plain `Error`, preserving the entire input state. Direct and inherited owners use the same local edit contract and remain subject to ancestor capability constraints. The actor-free lower-level transformation is preserved; no application-wide authorization is claimed. Nonempty explicit direct-owner sets, otherwise valid hierarchies and capability-edit admissibility remain unverified caller obligations.
 
-[Approved contract](../docs/domain/policies.md#bounded-ownership-contract), [functional review/approval](../docs/hierarchical-ownership-review.md), [Gherkin](../specification/ownership.feature) and [YAML + CEL](../specification/ownership.yaml). OQ-005 and remaining OQ-007 questions stay open. No ownership management, transfers, removal, authentication or RBAC is introduced.
+[Approved contract](../specification/ownership.md#bounded-ownership-contract), [functional review/approval](../docs/hierarchical-ownership-review.md), [Gherkin](../specification/ownership.feature) and [YAML + CEL](../specification/ownership.yaml). OQ-005 and remaining OQ-007 questions stay open. No ownership management, transfers, removal, authentication or RBAC is introduced.
 
 ## Alternatives
 Global administrators only; direct owners only; inherited owners with precedence; inherited owners with equal local authority.

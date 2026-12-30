@@ -16,7 +16,7 @@ Existing `SocialSpaceId`, `SocialSpace`, `UserId`, composite `Owner` and `Owners
 
 ## Contract and acceptance derivation
 
-See [domain contract](domain/policies.md#restricted-access-contract), [Gherkin](../specification/restricted-access.feature), [CEL](../specification/restricted-access.yaml) and [implementation/tests](../domain/restricted-access.test.ts).
+See [domain contract](../specification/restricted-access.md#restricted-access-contract), [Gherkin](../specification/restricted-access.feature), [CEL](../specification/restricted-access.yaml) and [implementation/tests](../domain/restricted-access.test.ts).
 
 - Inspect: existing space; eligibility is open/absent policy OR accepted invitation. Pending/absent invitations do not permit invitation-only access, including for owners. Read-only.
 - Issue: existing space and effective owner; add pending iff absent. Preserve accepted/pending entries on repeat.

@@ -8,13 +8,13 @@ The product is a micro-social network organized around events. A thematic commun
 **UID**: DD-001 \
 **Status**: Accepted
 
-**Implementation:** Implemented for the bounded in-memory RF-001/RF-003 create/inspect slice only; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [verification evidence and limits](../specification/README.md#community-implementation-and-conformance-evidence). Discovery, subscriptions and social-interaction enforcement remain outside this slice.
+**Implementation:** Implemented for the bounded in-memory RF-001/RF-003 create/inspect slice only; [code](../domain/communities.ts), [executable tests](../domain/communities.test.ts), [verification evidence and limits](../specification/communities.md#community-implementation-and-conformance-evidence). Discovery, subscriptions and social-interaction enforcement remain outside this slice.
 
 Persistent thematic communities support discovery and subscriptions. Social interaction exists only within an event context, not independently within a thematic community.
 
 ## Bounded implementation clarification
 
-The human approved RF-001/RF-003 as an in-memory domain slice: persistence refers to the functional lifecycle of communities independently of events, not storage durability. Storage, process-restart durability and infrastructure are outside this iteration; no database, repository abstraction or persistence adapter is approved. See the [domain contracts](../docs/domain/policies.md#persistent-community-contracts) and [specification review](../specification/README.md#persistent-community-readiness-review).
+The human approved RF-001/RF-003 as an in-memory domain slice: persistence refers to the functional lifecycle of communities independently of events, not storage durability. Storage, process-restart durability and infrastructure are outside this iteration; no database, repository abstraction or persistence adapter is approved. See the [domain contracts](../specification/communities.md#persistent-community-contracts) and [specification review](../specification/communities.md#persistent-community-readiness-review).
 
 ## Alternatives
 Ephemeral event-only communities; persistent communities with general social channels. Neither is the selected model.
