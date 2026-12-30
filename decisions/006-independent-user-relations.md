@@ -1,9 +1,12 @@
 # DD-006 — Independent user relations
 
+## Decision
+
 **UID**: DD-006 \
 **Status**: Accepted
 
-## Decision
+**Implementation:** Implemented only for bounded in-memory idempotent community subscription and membership inspection; [code](../domain/subscriptions.ts), [tests](../domain/subscriptions.test.ts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml), [verification evidence/limits](../specification/README.md#subscription-implementation-and-conformance-evidence). Event Interest, Participation, unsubscribe and application-level access enforcement remain outside this slice.
+
 Use Subscription for persistent thematic interest, Event Interest for temporary event following, and Participation for contextual social interaction. Establishing one relationship does not inherently establish the others.
 
 ## Community-subscription clarification

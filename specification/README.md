@@ -1,6 +1,6 @@
 # Specification workspace
 
-Minimal, executable specification tooling for **hierarchical capability composition** and **persistent thematic communities**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community slice. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
+Minimal, executable specification tooling for **hierarchical capability composition**, **persistent thematic communities** and **community subscriptions**. The capability tooling is reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf` and extended for the community and subscription slices. Only bounded in-memory domain operations are implemented; no infrastructure or complete application is claimed.
 
 ## Artifacts
 
@@ -8,10 +8,11 @@ Minimal, executable specification tooling for **hierarchical capability composit
 - [`capabilities.yaml`](capabilities.yaml): original CEL postcondition for effective-set intersection and preservation of descendant local configuration.
 - The authoritative [functional requirements](../requirements/functional.md), [business rules](../requirements/business-rules.md) and [decision](../decisions/003-capability-composition.md) contain native Markdown UID/status metadata. There is no copied requirement baseline.
 - [`communities.feature`](communities.feature), [`communities.yaml`](communities.yaml), [`../domain/communities.ts`](../domain/communities.ts) and [`../domain/communities.test.ts`](../domain/communities.test.ts): event-independent create/inspect contracts and derived acceptance tests, traced to RF-001/RF-003 and [DD-001](../decisions/001-event-centric-social.md).
-- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003, plus four DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
+- [`subscriptions.feature`](subscriptions.feature), [`subscriptions.yaml`](subscriptions.yaml), [`../domain/subscriptions.ts`](../domain/subscriptions.ts) and [`../domain/subscriptions.test.ts`](../domain/subscriptions.test.ts): idempotent subscribe/inspect contracts traced to RF-002, RN-003/RN-016/RN-022 and DD-006.
+- [`strictdoc_config.py`](../strictdoc_config.py): exports the functional requirements, business rules and decisions DD-001/DD-003/DD-006, plus six DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
 - [`../domain/capabilities.ts`](../domain/capabilities.ts) and [`../domain/capabilities.test.ts`](../domain/capabilities.test.ts): the bounded implementation and manually derived `node:test` / `node:assert/strict` acceptance/property tests, with navigable `@relation` annotations.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (25 positive/negative cases across both slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (51 positive/negative cases across all three slices), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
@@ -21,7 +22,7 @@ The following capability-specific limits remain unchanged. The separate [communi
 
 The two capability Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
 
-Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts give 14 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
+Four capability UIDs × two source artifacts plus three community UIDs × two source artifacts plus five subscription UIDs × two source artifacts give 24 native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
 
 ## Capability contract review
 
@@ -151,7 +152,7 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 
 ## Community-subscription functional review
 
-**Status:** OQ-013 resolved by explicit human approval of idempotence and unique user-community pairs; [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification) records the decision. RF-002 is modeled; tests and implementation follow. The initial pause and baseline below are historical, superseded only for this approved clarification. Branch `feature/community-subscriptions` starts from latest fetched `origin/main`, `f489d34`, which merged persistent communities in PR #2. This iteration follows Beyond Codegen Framework v0.2 and the existing scoped-contract, tests-first and evidence conventions. No functional approval is inferred from regression results.
+**Status:** OQ-013 resolved by explicit human approval of idempotence and unique user-community pairs; [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification) records the decision. RF-002's bounded subscribe/inspect operations are implemented and verified as recorded below. The initial pause and baseline below are historical, superseded only for this approved clarification. Branch `feature/community-subscriptions` starts from latest fetched `origin/main`, `f489d34`, which merged persistent communities in PR #2. This iteration follows Beyond Codegen Framework v0.2 and the existing scoped-contract, tests-first and evidence conventions. No functional approval is inferred from regression results.
 
 ### Functional sources and impact
 
@@ -186,6 +187,16 @@ Gherkin is syntax-checked and manually derived into Node tests, not step-bound. 
 - `npm test` **failed as expected** because the new subscription runtime exports do not yet exist; all 16 previous domain tests passed. Five new Node acceptance/property tests are manually derived from the structured contracts, including the exact repeated-subscription Gherkin scenario name.
 - `npm run test:spec` **failed as expected** only on the new actual subscription-results check. All seven previous specification tests, the new Gherkin/name/range checks and all 26 new positive/negative CEL fixtures passed. The new actual-results matrix will evaluate 128 subscribe results (including repeats) and 512 membership observations. No RF-002 conformance is claimed at this tests-first stage.
 
+### Subscription implementation and conformance evidence
+
+- Tests-first commit `f94462e` precedes implementation. `subscribeToCommunity` returns normally with the original snapshot when the pair exists; otherwise it returns a snapshot adding only the requested pair. `inspectSubscription` compares the two opaque identities directly. The existing `CommunitySnapshot` is reused without mutation; no community model is duplicated. Object identity is not part of the functional contract.
+- `npm run verify`: **passed**, all **21 Node tests** (16 previous plus five subscription tests), **10 specification tests** (all seven previous plus three subscription tests), and TypeScript 5.9.3 compilation of all three implementation files. Node tests execute natively on Node.js 24.16.0 and are not part of the compiler project, consistent with the existing convention.
+- The subscription CEL oracle checks **128 actual subscribe results** and **512 actual membership observations**: all 16 subsets of a two-user/two-community pair universe, each of four requested pairs, followed by a repeat and observations of every pair. Before-states are captured before calls; input preservation is also checked. All **26 positive/negative subscription fixtures** pass, including duplicate pairs, wrong user/community, missing/extra pairs, community mutation and false observations. All previous checks pass unchanged: **51 fixtures and 1,663 actual-result CEL evaluations total**.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all 10 protocol tests, scanning the new TypeScript/Gherkin/YAML annotations and checking bidirectional navigation to the authoritative Markdown definitions. No LSP implementation change was needed.
+- `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, five authoritative Markdown documents and six DSL sources. The initial export failed because DD-006's UID directly below its title was parsed as document metadata; placing UID/Status under `Decision`, matching DD-001/DD-003, fixed export without grammar or tooling changes. A one-off assertion check of the generated HTML verified all 10 new UID-to-source-range links and all 10 source-to-requirement backlinks (five UIDs × two DSL sources). No editor/browser UI verification is claimed.
+- `git diff --check`: **passed**. `Implementation` metadata records scoped evidence separately from unchanged Accepted functional statuses. OQ-013 is resolved only by explicit human approval; no other open question is closed.
+- These finite checks are not a formal proof or whole-application conformance. Invalid snapshots, missing community identities, registration, authorization, concurrency, unsubscribe, participation/event-interest operations, notifications, storage and restart durability remain outside this contract. RN-003/RN-022 metadata does not claim unimplemented application-level enforcement or converse relation operations. No dependency, tooling, authentication, user management or infrastructure was added; no merge is performed.
+
 ### Baseline verification evidence
 
 At `f489d34`, before subscription implementation:
@@ -193,7 +204,7 @@ At `f489d34`, before subscription implementation:
 - `npm run verify`: **passed**, all 16 previous Node domain tests, all seven specification tests and the existing TypeScript 5.9.3 typecheck. This includes the previous capability/community positive and negative fixtures and actual-result CEL checks; validator logic and fixtures are unchanged.
 - `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, all 10 previous protocol tests.
 - After the review/metadata edits, `npm run verify` and all 10 LSP tests passed again. `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` and `git diff --check` also passed. No dependencies or tooling changed.
-- These are regression checks only, not RF-002 acceptance tests or subscription conformance. RF-002's separate `Implementation` metadata records the actual pending state; its functional status remains Accepted. Gherkin/CEL, domain-model and executable-test links will be added when those artifacts exist, not fabricated in advance.
+- These are regression checks only, not RF-002 acceptance tests or subscription conformance. At that review stage, RF-002's separate `Implementation` metadata recorded the pending state; its functional status remained Accepted. Links to subsequent artifacts and scoped completion metadata were added only when those artifacts and evidence existed, as recorded above.
 
 ## Iterative development
 

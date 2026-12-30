@@ -26,18 +26,27 @@ export interface SubscriptionSnapshot {
  * Adds only the requested pair, or succeeds unchanged if it already exists.
  * Preserves all communities, other pairs and the input snapshot.
  */
-export declare function subscribeToCommunity(
+export function subscribeToCommunity(
   before: SubscriptionSnapshot,
   userId: UserId,
   communityId: CommunityId,
-): SubscriptionSnapshot;
+): SubscriptionSnapshot {
+  if (inspectSubscription(before, userId, communityId)) return before;
+  return {
+    communities: before.communities,
+    subscriptions: [...before.subscriptions, { userId, communityId }],
+  };
+}
 
 /** Read-only membership observation for an existing community in a valid snapshot. */
-export declare function inspectSubscription(
+export function inspectSubscription(
   snapshot: SubscriptionSnapshot,
   userId: UserId,
   communityId: CommunityId,
-): boolean;
+): boolean {
+  return snapshot.subscriptions.some(pair =>
+    pair.userId === userId && pair.communityId === communityId);
+}
 
 // @relation(DD-006, scope=range_end)
 // @relation(RN-022, scope=range_end)
