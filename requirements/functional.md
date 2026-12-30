@@ -161,6 +161,8 @@ Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/pol
 **UID**: RF-015 \
 **Status**: Accepted
 
+**Implementation:** Pending. [Functional review and proposed bounded contract](../docs/hierarchical-ownership-review.md) await human approval of unresolved ownership semantics; no ownership implementation or acceptance evidence is claimed.
+
 Nodes can have multiple owners with inherited authority.
 
 Trace: DD-004
