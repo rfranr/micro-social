@@ -27,7 +27,7 @@ After approval, intended deliverables are Gherkin and YAML + CEL contracts, a co
 
 The human explicitly approved fresh caller-supplied event identity, opaque description, one existing community for this iteration, no required/created social space, and the same transformation for users and automated agents with external eligibility. Actor provenance must retain opaque actor identity and kind (`user` or `automated-agent`), without implying ownership or authorization. This single-community projection is not a permanent global multi-community restriction. Repeated incorporation and duplicate-occurrence detection remain unspecified. No scheduling fields are included; RF-010 is separate. OQ-002/OQ-003 record only these bounded clarifications, not global resolution.
 
-[RF-004](../requirements/functional.md#rf-004) records that approval. The [contracts](../docs/domain/policies.md#event-incorporation-contracts), [code-only TypeScript model](../domain/events.ts), [Gherkin](events.feature) and [CEL](events.yaml) define a partial incorporate transformation reusing `CommunitySnapshot`. A map gives event identity uniqueness; event data retains community ID, description and provenance. Direct map observation suffices; no extra query API, actor hierarchy or managed identities are introduced.
+[RF-004](../requirements/functional.md#rf-004) records that approval. The [contracts](events.md#event-incorporation-contracts), [code-only TypeScript model](../domain/events.ts), [Gherkin](events.feature) and [CEL](events.yaml) define a partial incorporate transformation reusing `CommunitySnapshot`. A map gives event identity uniqueness; event data retains community ID, description and provenance. Direct map observation suffices; no extra query API, actor hierarchy or managed identities are introduced.
 
 | Structured contract | Executable acceptance derivation |
 | --- | --- |
@@ -82,7 +82,7 @@ The human-approved continuation of the [audit](../docs/framework-v0.3-conformanc
 
 ## Event incorporation contracts
 
-Source: [RF-004 and its explicitly human-approved bounded clarification](../requirements/functional.md#rf-004). [TypeScript model](../domain/events.ts), [Gherkin](events.feature), [CEL](events.yaml), [acceptance tests](../domain/events.test.ts) and [review/evidence](README.md#event-incorporation-functional-review).
+Source: [RF-004 and its explicitly human-approved bounded clarification](../requirements/functional.md#rf-004). [TypeScript model](../domain/events.ts), [Gherkin](events.feature), [CEL](events.yaml), [acceptance tests](../domain/events.test.ts) and [review/evidence](events.md#event-incorporation-functional-review).
 
 ### State and preconditions
 

@@ -19,7 +19,7 @@ After clarification, continue with Gherkin and YAML + CEL, domain state/contract
 
 ### Approved modeling and acceptance derivation
 
-The human selected idempotent success, not rejection or exclusion of repeats. [Gherkin](subscriptions.feature), [YAML + CEL](subscriptions.yaml) and [domain contracts](../docs/domain/policies.md#community-subscription-contracts) now model subscribe as set union of one pair and inspection as a read-only boolean observation. They reuse the existing community snapshot and preserve community state. Explicit relation ranges link all new DSL/model artifacts to RF-002, RN-003, RN-016, RN-022 and DD-006; DD-006 uses existing native UID metadata and is included in StrictDoc export. No new dependency or tooling is added.
+The human selected idempotent success, not rejection or exclusion of repeats. [Gherkin](subscriptions.feature), [YAML + CEL](subscriptions.yaml) and [domain contracts](subscriptions.md#community-subscription-contracts) now model subscribe as set union of one pair and inspection as a read-only boolean observation. They reuse the existing community snapshot and preserve community state. Explicit relation ranges link all new DSL/model artifacts to RF-002, RN-003, RN-016, RN-022 and DD-006; DD-006 uses existing native UID metadata and is included in StrictDoc export. No new dependency or tooling is added.
 
 | Structured contract / source | Executable acceptance derivation |
 | --- | --- |
@@ -59,7 +59,7 @@ At `f489d34`, before subscription implementation:
 
 ## Community subscription contracts
 
-Sources: [RF-002](../requirements/functional.md#rf-002), [RN-003](../requirements/business-rules.md#rn-003), [RN-016](../requirements/business-rules.md#rn-016), [RN-022](../requirements/business-rules.md#rn-022), [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification). [TypeScript model](../domain/subscriptions.ts), [Gherkin](subscriptions.feature), [CEL](subscriptions.yaml), [acceptance tests](../domain/subscriptions.test.ts), [review/evidence](README.md#community-subscription-functional-review).
+Sources: [RF-002](../requirements/functional.md#rf-002), [RN-003](../requirements/business-rules.md#rn-003), [RN-016](../requirements/business-rules.md#rn-016), [RN-022](../requirements/business-rules.md#rn-022), [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification). [TypeScript model](../domain/subscriptions.ts), [Gherkin](subscriptions.feature), [CEL](subscriptions.yaml), [acceptance tests](../domain/subscriptions.test.ts), [review/evidence](subscriptions.md#community-subscription-functional-review).
 
 The explicitly approved clarification makes subscription idempotent and each user-community pair unique. Use an in-memory projection containing the **existing `CommunitySnapshot`** and a collection of `{userId, communityId}` pairs with set semantics. User identities are opaque caller-supplied strings, not managed users. No separate subscription identity, timestamp, status, event reference or participant record is needed. Community themes do not determine subscription identity.
 

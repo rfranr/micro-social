@@ -15,7 +15,7 @@
 
 The human resolved [OQ-012](../discovery/open-questions.md): persistence means **functional lifecycle independent of events**, not storage durability. Proceed with an in-memory domain model. Storage, process-restart durability and infrastructure are excluded; no database, repository abstraction or adapter is approved. This clarification is recorded in [DD-001](../decisions/001-event-centric-social.md#bounded-implementation-clarification).
 
-The [domain contracts](../docs/domain/policies.md#persistent-community-contracts) and [TypeScript model](../domain/communities.ts) define create/inspect transformations with caller-supplied identity and opaque theme. Fresh identity, existing identity and otherwise admissible creation are explicit preconditions, following RF-014's partial-contract convention. No duplicate/missing identity error policy, ownership initialization or theme-validation semantics are adopted.
+The [domain contracts](communities.md#persistent-community-contracts) and [TypeScript model](../domain/communities.ts) define create/inspect transformations with caller-supplied identity and opaque theme. Fresh identity, existing identity and otherwise admissible creation are explicit preconditions, following RF-014's partial-contract convention. No duplicate/missing identity error policy, ownership initialization or theme-validation semantics are adopted.
 
 | Functional source | Structured behavior / constraint | Executable acceptance derivation |
 | --- | --- | --- |
@@ -51,7 +51,7 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 
 ## Persistent community contracts
 
-Sources: [RF-001](../requirements/functional.md#rf-001), [RF-003](../requirements/functional.md#rf-003), [DD-001](../decisions/001-event-centric-social.md). [TypeScript model](../domain/communities.ts), [Gherkin](communities.feature), [CEL](communities.yaml) and [review/evidence](README.md#persistent-community-readiness-review).
+Sources: [RF-001](../requirements/functional.md#rf-001), [RF-003](../requirements/functional.md#rf-003), [DD-001](../decisions/001-event-centric-social.md). [TypeScript model](../domain/communities.ts), [Gherkin](communities.feature), [CEL](communities.yaml) and [review/evidence](communities.md#persistent-community-readiness-review).
 
 The human clarification approves an **in-memory domain model**: persistence means community lifecycle independent of events, not technical storage durability. No database, repository abstraction or adapter is introduced.
 

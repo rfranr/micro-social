@@ -64,7 +64,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
 | `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
 
-Expected: 71 passing Node tests, 36 passing specification tests, and successful TypeScript compilation. Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings. See the [restricted-access verification evidence](specification/README.md#restricted-access-conformance) for the latest coverage and limitations.
+Expected: 71 passing Node tests, 36 passing specification tests, and successful TypeScript compilation. Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings. See the [restricted-access verification evidence](specification/restricted-access.md#restricted-access-conformance) for the latest coverage and limitations.
 
 ### Generate specification documentation (independent)
 

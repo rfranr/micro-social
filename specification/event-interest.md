@@ -2,9 +2,9 @@
 
 ## Event-interest implementation and conformance evidence
 
-**Functional review:** [DD-006](../decisions/006-independent-user-relations.md), [RF-005/RF-017](../requirements/functional.md#rf-005), RN-020/RN-021/RN-022 and OQ-001/OQ-008/OQ-009/OQ-013/RN-023 were reviewed against beyond-codegen-framework v0.3 at `f79f253b8f1804ff051c8698409542d38dc01ec0`. OQ-013 did not authorize interest idempotence. The human subsequently approved [OQ-017](../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract) in full, explicitly approving one interest/following relation, unique pairs, idempotence and missing-event plain Error rejection. Other open questions are unchanged.
+**Functional review:** [DD-006](../decisions/006-independent-user-relations.md), [RF-005/RF-017](../requirements/functional.md#rf-005), RN-020/RN-021/RN-022 and OQ-001/OQ-008/OQ-009/OQ-013/RN-023 were reviewed against beyond-codegen-framework v0.3 at `f79f253b8f1804ff051c8698409542d38dc01ec0`. OQ-013 did not authorize interest idempotence. The human subsequently approved [OQ-017](../discovery/open-questions.md#oq-017-rf-005rf-017-event-interest-contract) in full, explicitly approving one interest/following relation, unique pairs, idempotence and missing-event plain Error rejection. Other open questions are unchanged.
 
-**Trace and derivation:** [bounded contract](../docs/domain/policies.md#event-interest-contract) ↔ [Gherkin](event-interest.feature) / [YAML + CEL](event-interest.yaml) ↔ [TypeScript model/implementation](../domain/event-interest.ts) ↔ [manually derived executable acceptance tests](../domain/event-interest.test.ts). Each artifact has nested UID range annotations for RF-005/RF-017/RN-020/RN-021/RN-022/DD-006; authoritative requirements link back to these artifacts. `validate.py` checks ranges, parses Gherkin and checks scenario/test names; Gherkin has no step runner. StrictDoc includes both new specification files without changing framework code or adding dependencies.
+**Trace and derivation:** [bounded contract](event-interest.md#event-interest-contract) ↔ [Gherkin](event-interest.feature) / [YAML + CEL](event-interest.yaml) ↔ [TypeScript model/implementation](../domain/event-interest.ts) ↔ [manually derived executable acceptance tests](../domain/event-interest.test.ts). Each artifact has nested UID range annotations for RF-005/RF-017/RN-020/RN-021/RN-022/DD-006; authoritative requirements link back to these artifacts. `validate.py` checks ranges, parses Gherkin and checks scenario/test names; Gherkin has no step runner. StrictDoc includes both new specification files without changing framework code or adding dependencies.
 
 | Behavior / contract boundary | Executable evidence |
 |---|---|
@@ -23,7 +23,7 @@
 
 ## Event-interest contract
 
-**Approved:** [OQ-017](../discovery/open-questions.md#oq-017--rf-005rf-017-event-interest-contract), realizing [RF-005](../requirements/functional.md#rf-005), [RF-017](../requirements/functional.md#rf-017), RN-020/RN-021 and the bounded RN-022/DD-006 independence.
+**Approved:** [OQ-017](../discovery/open-questions.md#oq-017-rf-005rf-017-event-interest-contract), realizing [RF-005](../requirements/functional.md#rf-005), [RF-017](../requirements/functional.md#rf-017), RN-020/RN-021 and the bounded RN-022/DD-006 independence.
 
 Event interest and event-specific following are one relation `{userId, eventId}`, with no separate identity. Reuse `UserId` and the existing event snapshot/identity; no new user model. `expressEventInterest` adds exactly one absent pair, or succeeds unchanged for an existing pair. Pair uniqueness and idempotence are explicitly human-approved for this relation, not inferred from subscriptions. `inspectEventInterest` returns pair membership, including `false` for an absent pair in an existing event. Both operations throw a plain `Error` for a nonexistent event before changing state.
 
@@ -31,7 +31,7 @@ The operations guarantee existing-target checks, unique-pair preservation from v
 
 Callers guarantee otherwise valid snapshots (unique interest pairs referring to existing events and otherwise valid event/community data), readonly use and external eligibility. No production boundary establishes or verifies these obligations; malformed snapshots are not validated and their outcomes are not specified. This is a bounded in-memory contract, not full invalid-state handling. Participation operations remain absent, so their independence cannot be verified. Existing domain operations use bounded projections, not a new aggregate or orchestration layer.
 
-[Model and implementation](../domain/event-interest.ts), [Gherkin](event-interest.feature), [YAML + CEL](event-interest.yaml), [acceptance tests](../domain/event-interest.test.ts), and [conformance evidence/limits](README.md#event-interest-implementation-and-conformance-evidence) form the navigable trace. Removing interest, notifications, event-deletion effects, participation, authentication, authorization and storage remain excluded; OQ-001/OQ-008/OQ-009 and Derived RN-023 are not resolved.
+[Model and implementation](../domain/event-interest.ts), [Gherkin](event-interest.feature), [YAML + CEL](event-interest.yaml), [acceptance tests](../domain/event-interest.test.ts), and [conformance evidence/limits](event-interest.md#event-interest-implementation-and-conformance-evidence) form the navigable trace. Removing interest, notifications, event-deletion effects, participation, authentication, authorization and storage remain excluded; OQ-001/OQ-008/OQ-009 and Derived RN-023 are not resolved.
 
 
 ## Functional artifacts

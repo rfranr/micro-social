@@ -58,7 +58,7 @@ Trace: DD-002
 **UID**: RN-006 \
 **Status**: Accepted
 
-**Implementation:** Implemented and verified with RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/social-spaces.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016--rf-011-meaning-of-independent-social-spaces). RF-012 now also enforces duplicate-space/missing-event Error rejection with entire input preservation. Otherwise valid state, actor kind and eligibility remain unverified caller obligations; independence of participation, capabilities, ownership and lifecycle is not claimed.
+**Implementation:** Implemented and verified with RF-012 [creation code](../domain/social-spaces.ts), extended [Gherkin](../specification/social-spaces.feature), [CEL](../specification/social-spaces.yaml) and [executable tests](../domain/social-spaces.test.ts): multiple distinct space identities may reference the same event and creator without merging or changing prior state. See [RF-011 conformance evidence/limits](../specification/social-spaces.md#independence-acceptance-verification) and [OQ-016 approval](../discovery/open-questions.md#oq-016-rf-011-meaning-of-independent-social-spaces). RF-012 now also enforces duplicate-space/missing-event Error rejection with entire input preservation. Otherwise valid state, actor kind and eligibility remain unverified caller obligations; independence of participation, capabilities, ownership and lifecycle is not claimed.
 
 An Event may have multiple Social Spaces.
 
@@ -93,7 +93,7 @@ Trace: DD-003
 
 Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
 
-Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/capabilities.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
+Trace: DD-003. Derived [invariants and contracts](../specification/capabilities.md#invariants); [acceptance tests and properties](../specification/capabilities.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RN-010
 

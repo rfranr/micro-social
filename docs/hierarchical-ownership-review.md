@@ -4,7 +4,7 @@
 
 - Branch: `feature/hierarchical-ownership`, created from latest fetched `origin/main`, `980bb5d`.
 - Methodology: beyond-codegen-framework v0.3, commit `f79f253b8f1804ff051c8698409542d38dc01ec0`; reviewed locally at that exact commit. No framework changes.
-- Sources: [DD-004](../decisions/004-contextual-ownership.md), [RF-015](../requirements/functional.md#rf-015), [RN-013–015](../requirements/business-rules.md#rn-013), [RN-024](../requirements/business-rules.md#rn-024), [OQ-007](../discovery/open-questions.md), existing [ownership equations](domain/policies.md#ownership--accepted-dd-004) and [governance cardinalities](domain/relationships.md).
+- Sources: [DD-004](../decisions/004-contextual-ownership.md), [RF-015](../requirements/functional.md#rf-015), [RN-013–015](../requirements/business-rules.md#rn-013), [RN-024](../requirements/business-rules.md#rn-024), [OQ-007](../discovery/open-questions.md), existing [ownership equations](../specification/ownership.md#ownership-accepted-dd-004) and [governance cardinalities](domain/relationships.md).
 - The proposals below are the historical review submitted in commit `49e5c27`. The human approved bounded continuation with the clarifications in the next section. Proposals inconsistent with those clarifications are superseded; approval itself is not implementation evidence.
 
 ## Human-approved continuation
@@ -15,7 +15,7 @@ Reuse the existing governance hierarchy. Effective authority is the union of dir
 
 Nonempty direct-owner sets, otherwise valid finite single-parent hierarchies, readonly use and capability-edit admissibility remain explicitly documented, unverified caller obligations. The approved bounded inspection/membership and missing-target semantics below apply, with composite actor identity replacing the proposed shared actor-ID namespace. Ownership management, transfers, removal, authentication and application-wide authorization remain excluded. OQ-005 and remaining OQ-007 questions stay open. Negative acceptance must exercise actor-kind collisions, creator-without-ownership, upward and sibling attempts against actual implementation.
 
-See the [approved domain contract](domain/policies.md#bounded-ownership-contract) and [ownership specifications](../specification/ownership.feature).
+See the [approved domain contract](../specification/ownership.md#bounded-ownership-contract) and [ownership specifications](../specification/ownership.feature).
 
 ## Already accepted
 
