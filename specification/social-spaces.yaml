@@ -4,6 +4,9 @@
 # events_before/after and communities_before/after capture complete existing records.
 # requested: exact space entry. Actor identities are opaque strings (no nonempty rule).
 # Input immutability and request alias isolation are also checked by executable tests.
+# Opening requires a scheduled event and strict openedAt < occurrence start.
+# Open rejection is implementation-verified; OQ-001 lifecycle semantics remain open.
+# @relation(RF-013, scope=range_start)
 # @relation(RF-011, scope=range_start)
 # @relation(RN-006, scope=range_start)
 # @relation(RF-012, scope=range_start)
@@ -39,6 +42,31 @@ constraints:
      !state.events_before.exists(e, e.id == state.requested.eventId)) &&
     state.after == state.before && state.events_after == state.events_before &&
     state.communities_after == state.communities_before
+  open: >-
+    state.before.exists(s, s.id == state.id && !has(s.openedAt)) &&
+    state.events_before.exists(e, e.id == state.eventId && has(e.schedule)) &&
+    type(state.openedAt) == int && state.openedAt >= -9007199254740991 &&
+    state.openedAt <= 9007199254740991 &&
+    state.openedAt < state.events_before.filter(e, e.id == state.eventId)[0].schedule.start &&
+    size(state.after) == size(state.before) &&
+    state.after.exists(s, s.id == state.id && s.openedAt == state.openedAt) &&
+    state.after.all(s, s.id != state.id ||
+      (s.eventId == state.eventId && s.openedAt == state.openedAt &&
+       s.provenance == state.before.filter(b, b.id == state.id)[0].provenance)) &&
+    state.before.all(s, s.id == state.id || s in state.after) &&
+    state.events_after == state.events_before &&
+    state.communities_after == state.communities_before
+  rejectOpen: >-
+    state.error == 'Error' &&
+    (!state.before.exists(s, s.id == state.id) ||
+     !state.events_before.exists(e, e.id == state.eventId && has(e.schedule)) ||
+     state.before.exists(s, s.id == state.id && has(s.openedAt)) ||
+     type(state.openedAt) != int || state.openedAt < -9007199254740991 ||
+     state.openedAt > 9007199254740991 ||
+     (state.events_before.exists(e, e.id == state.eventId && has(e.schedule)) &&
+      state.openedAt >= state.events_before.filter(e, e.id == state.eventId)[0].schedule.start)) &&
+    state.after == state.before && state.events_after == state.events_before &&
+    state.communities_after == state.communities_before
 # @relation(DD-002, scope=range_end)
 # @relation(RN-007, scope=range_end)
 # @relation(RN-005, scope=range_end)
@@ -46,3 +74,4 @@ constraints:
 # @relation(RF-012, scope=range_end)
 # @relation(RN-006, scope=range_end)
 # @relation(RF-011, scope=range_end)
+# @relation(RF-013, scope=range_end)

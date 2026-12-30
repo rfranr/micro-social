@@ -120,9 +120,10 @@ console.log(JSON.stringify({ transitions, states }));
             **{filename: {"RF-004"} for filename in
                ("events.feature", "events.yaml", "../domain/events.test.ts")},
             "../domain/events.ts": {"RF-004", "RF-010"},
-            **{filename: {"RF-011", "RN-006", "RF-012", "RN-004", "RN-005", "RN-007", "DD-002"}
+            **{filename: {"RF-011", "RN-006", "RF-012", "RF-013", "RN-004", "RN-005", "RN-007", "DD-002"}
                for filename in ("social-spaces.feature", "social-spaces.yaml",
                                 "../domain/social-spaces.ts", "../domain/social-spaces.test.ts")},
+
             **{filename: {"RF-010"} for filename in
                ("scheduling.feature", "scheduling.yaml", "../domain/scheduling.test.ts")},
             **{filename: {"RF-002", "RN-003", "RN-016", "RN-022", "DD-006"}
@@ -696,7 +697,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     def program(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"create", "reject"})
+        self.assertEqual(set(document["constraints"]), {"create", "reject", "open", "rejectOpen"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["create"]))
 
@@ -704,7 +705,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "social-spaces.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
-        self.assertEqual(len(scenarios), 6)
+        self.assertEqual(len(scenarios), 9)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
@@ -773,6 +774,49 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
             with self.subTest(case=name):
                 self.assertEqual(bool(program.evaluate({"state": json_to_cel(state)})), expected)
 
+    # @relation(RF-013)
+    def test_opening_cel_boundaries_and_negative_postconditions(self):
+        document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
+        env = Environment()
+        success = env.program(env.compile(document["constraints"]["open"]))
+        rejection = env.program(env.compile(document["constraints"]["rejectOpen"]))
+        base = dict(
+            before=[dict(id="space", eventId="event", provenance=dict(actorId="alice", kind="user"))],
+            events_before=[dict(id="event", schedule=dict(start=100, end=200))],
+            communities_before=[dict(id="community", theme="music")], id="space", eventId="event")
+        valid = {**base, "openedAt": 99,
+                 "after":[dict(id="space", eventId="event", openedAt=99,
+                               provenance=dict(actorId="alice", kind="user"))],
+                 "events_after":base["events_before"], "communities_after":base["communities_before"]}
+        self.assertTrue(bool(success.evaluate({"state": json_to_cel(valid)})))
+        for changed in [
+            {"openedAt": 100}, {"openedAt": 101}, {"openedAt": 1.5},
+            {"openedAt": 9007199254740992},
+            {"before":[dict(id="space", eventId="event", openedAt=1,
+                             provenance=dict(actorId="alice", kind="user"))]},
+            {"events_before":[dict(id="event")]}, {"after":[]},
+            {"events_after":[]}, {"communities_after":[]},
+            {"after":[dict(id="space", eventId="event", openedAt=99,
+                            provenance=dict(actorId="wrong", kind="user"))]},
+        ]:
+            self.assertFalse(bool(success.evaluate({"state": json_to_cel({**valid, **changed})})))
+        rejected_cases = [
+            {"before":[], "id":"missing"},
+            {"events_before":[dict(id="event")]},
+            {"before":[dict(id="space", eventId="event", openedAt=1,
+                             provenance=dict(actorId="alice", kind="user"))]},
+            {"openedAt":100}, {"openedAt":1.5}, {"openedAt":9007199254740992},
+        ]
+        for changes in rejected_cases:
+            state = {**base, "openedAt":99, "error":"Error",
+                     "after":changes.get("before", base["before"]),
+                     "events_after":changes.get("events_before", base["events_before"]),
+                     "communities_after":base["communities_before"], **changes}
+            with self.subTest(rejected=changes):
+                self.assertTrue(bool(rejection.evaluate({"state": json_to_cel(state)})))
+                self.assertFalse(bool(rejection.evaluate({"state": json_to_cel({**state,
+                    "communities_after":[]})})))
+
     def test_implementation_results_against_cel(self):
         program = self.program()
         result = subprocess.run(
@@ -820,6 +864,64 @@ console.log(JSON.stringify(states));
             with self.subTest(case=number):
                 self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
 
+
+    # @relation(RF-013)
+    def test_actual_opening_successes_and_rejections_against_cel(self):
+        document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
+        env = Environment()
+        success = env.program(env.compile(document["constraints"]["open"]))
+        rejection = env.program(env.compile(document["constraints"]["rejectOpen"]))
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { createCommunity } from './domain/communities.ts';
+import { incorporateEvent, scheduleEvent } from './domain/events.ts';
+import { createSocialSpace, openSocialSpace } from './domain/social-spaces.ts';
+const communities = createCommunity(new Map(), 'c', 'music');
+let events = incorporateEvent({communities, events:new Map()}, 'e', 'c', 'event',
+  {actorId:'event-owner', kind:'automated-agent'});
+events = scheduleEvent(events, 'e', {start:100, end:200}, 0);
+events = incorporateEvent(events, 'u', 'c', 'unscheduled', {actorId:'event-owner', kind:'user'});
+const capture = s => ({
+  spaces:[...s.spaces].map(([id,v])=>({id,...structuredClone(v)})),
+  events:[...s.events].map(([id,v])=>({id,...structuredClone(v)})),
+  communities:[...s.communities].map(([id,v])=>({id,...structuredClone(v)})),
+});
+const base = {...events, spaces:new Map([
+  ['space',{eventId:'e',provenance:{actorId:'alice',kind:'user'}}],
+  ['unscheduled',{eventId:'u',provenance:{actorId:'bot',kind:'automated-agent'}}],
+])};
+const states=[];
+for (const openedAt of [-9007199254740991, 0, 99]) {
+  const before=capture(base), after=openSocialSpace(base,'space',openedAt);
+  states.push({valid:true, id:'space',eventId:'e',openedAt,before:before.spaces,after:capture(after).spaces,
+    events_before:before.events,events_after:capture(after).events,
+    communities_before:before.communities,communities_after:capture(after).communities});
+}
+const already=openSocialSpace(base,'space',1);
+const requests=[['missing',0],['unscheduled',0],['space',1],['space',100],['space',101],['space',1.5],['space',9007199254740992]];
+for (const [id,openedAt] of requests) {
+  const beforeState=id==='space' && openedAt===1 ? already : base;
+  const before=capture(beforeState);
+  let rejected=false;
+  try { openSocialSpace(beforeState,id,openedAt); }
+  catch (error) { assert.equal(error.name,'Error'); rejected=true; }
+  assert.equal(rejected,true,`expected rejection for ${id} at ${openedAt}`);
+  const after=capture(beforeState);
+  states.push({valid:false,error:'Error',id,openedAt,
+    eventId:before.spaces.find(s=>s.id===id)?.eventId ?? (id==='unscheduled'?'u':'e'),
+    before:before.spaces,after:after.spaces,events_before:before.events,events_after:after.events,
+    communities_before:before.communities,communities_after:after.communities});
+}
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states), 10)
+        for state in states:
+            with self.subTest(state=state):
+                oracle = success if state["valid"] else rejection
+                self.assertTrue(bool(oracle.evaluate({"state": json_to_cel(state)})))
 
     # @relation(RF-011)
     # @relation(RN-006)
