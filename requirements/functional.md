@@ -124,9 +124,11 @@ Trace: DD-002
 **UID**: RF-014 \
 **Status**: Accepted
 
+**Implementation:** Implemented for the bounded capability-composition scope; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
+
 Compose and suspend capabilities hierarchically.
 
-Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/policies.md#capability-composition--accepted-dd-003); [specification review and acceptance derivations](../specification/README.md#capability-contract-review) (pending human review).
+Trace: DD-003. Derived [domain state and operation contracts](../docs/domain/policies.md#capability-composition--accepted-dd-003); [specification review and acceptance derivations](../specification/README.md#capability-contract-review) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RF-015
 

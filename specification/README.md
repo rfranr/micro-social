@@ -1,6 +1,6 @@
 # Specification workspace
 
-Minimal, executable specification tooling for **hierarchical capability composition**, reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf`. Other product behavior remains outside this slice; no application implementation or infrastructure is introduced.
+Minimal, executable specification tooling for **hierarchical capability composition**, reused from commit `fde52404b856d43381cebfdda9a23a6dc4260baf`. Other product behavior remains outside this slice; only the two provisionally approved domain operations are implemented, with no infrastructure or complete application.
 
 ## Artifacts
 
@@ -9,19 +9,20 @@ Minimal, executable specification tooling for **hierarchical capability composit
 - The authoritative [functional requirements](../requirements/functional.md), [business rules](../requirements/business-rules.md) and [decision](../decisions/003-capability-composition.md) contain native Markdown UID/status metadata. There is no copied requirement baseline.
 - [`strictdoc_config.py`](../strictdoc_config.py): exports those three original documents and the two DSL sources, using native requirement-to-source range traceability. Everything else is outside the export scope.
 - [`requirements.txt`](requirements.txt): pinned direct and transitive dependencies for the tested Linux/Python environment. StrictDoc supplies most dependencies; no additional service is needed.
-- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (seven positive/negative cases), and trace-range checks. Nonzero exit means failure.
+- [`../domain/capabilities.ts`](../domain/capabilities.ts) and [`../domain/capabilities.test.ts`](../domain/capabilities.test.ts): the bounded implementation and manually derived `node:test` / `node:assert/strict` acceptance/property tests, with navigable `@relation` annotations.
+- [`validate.py`](validate.py): official Gherkin parsing, YAML loading, CEL compilation/evaluation (seven positive/negative cases), trace-range checks, and CEL evaluation of actual Node implementation results. Nonzero exit means failure.
 
 Exact installation, validation and documentation generation commands are in the [root README](../README.md#install-validate-and-generate-specification-documentation).
 
 ## Scope and limits
 
-The two Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
+The two Gherkin scenarios describe a grandparent restriction and its reversal. They are syntax-checked, not bound to step implementations; their outcomes are also exercised by manually derived Node domain tests. CEL checks a proposed non-root node transition after an **ancestor-only** change; it does not compute the state. Apply the condition at every edge using the actual parent's effective set. Assume a valid finite hierarchy and a root effective set equal to its configured catalog, as in the reused experiment. Lists have set semantics. Hierarchy shape, concurrent changes and lifecycle policies are not checked.
 
 Four UIDs × two source artifacts give eight native StrictDoc trace relationships, with forward source-range links and requirement backlinks in generated HTML. Each UID resolves directly to its authoritative Markdown document, with no intermediate link table or duplicate excerpts. StrictDoc's Markdown support is experimental. Examples and finite evaluations are not a formal proof, an exhaustive hierarchy test, or evidence of application conformance. The semantic review and remaining coverage gaps are recorded below.
 
 ## Capability contract review
 
-**Status:** derived model and acceptance specifications awaiting human review; no new functional semantics approved and no application implementation. Reviewed source baseline: `276d314e4e4d37a8df4b502d5fb0c981a1e8f184` on `feature/specification-workspace`. This branch refines that baseline using Beyond Codegen Framework v0.2 (provisional). The existing Gherkin and CEL expressions are unchanged.
+**Status:** the bounded TypeScript domain model is provisionally approved by the human request for this iteration; the two operations are implemented and verified as recorded below. OQ-005 remains open and no additional functional semantics are adopted. Initial source review baseline: `276d314e4e4d37a8df4b502d5fb0c981a1e8f184` on `feature/specification-workspace`; implementation starts from `bd8f035`, with tests committed first as `396dbe3`. This branch follows Beyond Codegen Framework v0.2 (provisional). The existing Gherkin and CEL expressions are unchanged.
 
 ### Consistency and traceability
 
@@ -37,13 +38,13 @@ Findings:
 
 - No contradiction was found between RF-014, RN-009, RN-012, DD-003, the intersection policy and the two Gherkin examples. DD-003's “cannot enable” describes **effective** availability; it does not resolve first-time **configuration** of unavailable capabilities (OQ-005).
 - The first two CEL clauses enforce exactly `effective = local ∩ parent_effective`, not merely a subset. The last two enforce set equality of `local` and `local_before`. Together they describe an unchanged descendant after an ancestor edit, **not** the edit target. Names map to `C_before(n)`, `C_after(n)`, `E_after(parent(n))` and `E_after(n)` respectively.
-- To assess either Gherkin example, first establish the Community's after-selection, derive its effective set from the Platform, then check Event and Social Space against their actual parents. Supplying the parent's configured set would miss a grandparent restriction. Existing finite CEL cases do not perform this hierarchy-level composition.
+- To assess either Gherkin example, first establish the Community's after-selection, derive its effective set from the Platform, then check Event and Social Space against their actual parents. Supplying the parent's configured set would miss a grandparent restriction. The original seven finite CEL cases do not perform this hierarchy-level composition; the implementation-results check now does.
 - Root equality and a valid finite single-parent hierarchy are explicit existing workspace assumptions, not facts checked by CEL. The root catalog formulation agrees with the current policy but catalog definition/lifecycle remains Derived (RN-008). No new catalog semantics are adopted.
 - “Availability returns” is conditional on every path selection, not unconditional restoration. No stored suspended status or restoration action is implied. Capability independence in the glossary is a working vocabulary, not a resolution of OQ-005's dependency behavior.
 
 ### Derived acceptance tests
 
-These are **test specifications**, not additional passing tests. The Gherkin parser currently checks syntax only. Preserve the existing scenarios and identifiers; no step implementations are added.
+These acceptance derivations now have executable cases in [`capabilities.test.ts`](../domain/capabilities.test.ts). Both Gherkin scenario names are retained as Node test names. The Gherkin parser still checks syntax only; no application step implementations or test generator are added.
 
 Use the existing Platform > Community > Event > Social Space hierarchy and capability identities `chat` and `map`. Unless a row says otherwise, every initial configured set is `{chat, map}` and effective sets are derived from that snapshot. For every transition also assert all unedited configured sets and the hierarchy are unchanged.
 
@@ -61,7 +62,7 @@ Use the existing Platform > Community > Event > Social Space hierarchy and capab
 
 ### General properties to test
 
-These follow algebraically from the reviewed equations and frame conditions. They are candidates for acceptance, not formal verification results. Quantify over valid finite hierarchies and admissible edits under the [operation preconditions](../docs/domain/policies.md#operation-contracts).
+These follow algebraically from the reviewed equations and frame conditions. Executable tests check finite instances, not formal verification or exhaustive results over all hierarchies. They apply to valid finite hierarchies and admissible edits under the [operation preconditions](../docs/domain/policies.md#operation-contracts).
 
 - **Exactness and path bound:** each effective set equals the intersection of root-path selections, hence is contained in every path selection and ancestor effective set. Test a blocked grandparent even when the immediate parent retains the capability locally.
 - **Preservation and locality:** an edit changes only its target's configured set; effective sets outside its subtree stay unchanged. Ancestor restrictions affect all relevant branches, not sibling configuration.
@@ -71,7 +72,7 @@ These follow algebraically from the reviewed equations and frame conditions. The
 - **Set representation:** reordered or duplicate list entries in the CEL inputs do not change the constraint's result. Domain selections themselves are sets.
 - **No spontaneous availability:** restoration never enables a capability omitted anywhere along the node's path. Empty configured sets and complete suspension are valid algebraic boundary cases.
 
-The existing seven CEL evaluations cover successful suspension/restoration, ancestor-bound violation, erased configuration, missing restoration, full suspension and an extra effective capability. They do not execute the operations, cover every set/hierarchy, test siblings/root/local edits, or establish that any future implementation obeys these properties.
+The original seven CEL evaluations still cover successful suspension/restoration, ancestor-bound violation, erased configuration, missing restoration, full suspension and an extra effective capability. Separately, the Node tests now execute the operations, including sibling/root observations and local edits. No finite suite covers every set/hierarchy or proves these properties universally.
 
 ### Human decisions and implementation readiness
 
@@ -81,16 +82,20 @@ The existing seven CEL evaluations cover successful suspension/restoration, ance
 2. Does modifying the configured root catalog mean temporarily disabling an existing capability or changing catalog membership? What are the admissible identities, initialization/default selections, and effects of permanent catalog removal on retained selections? No catalog-management contract is claimed.
 3. What does suspension/reactivation do to ongoing operations, existing contextual data and dependent capabilities? The model covers effective availability only, not those runtime effects.
 
-Human review must also confirm the derived contracts, test expectations and the bounded single-parent scope (OQ-002 remains open outside that assumption). No decision on multi-parent composition is implied. Other open questions about notifications, retention, access, ownership management or proof-of-concept features do not block reviewing the pure composition model. They must be addressed only when an implementation scope includes their behavior.
+The current human request provisionally approves the bounded TypeScript model for this implementation iteration (OQ-002 remains open outside its single-parent assumption). Further functional decisions still require human approval. No decision on multi-parent composition is implied. Other open questions about notifications, retention, access, ownership management or proof-of-concept features do not block reviewing the pure composition model. They must be addressed only when an implementation scope includes their behavior.
 
-**Assessment:** the fixed-hierarchy, configured/effective-set calculation and admissible selection-change outcomes are modeled sufficiently to assess a bounded implementation proposal. They are **not approved for implementation**. General capability configuration remains partial until the relevant OQ-005 choices are approved; runtime use, catalog management, hierarchy mutation, authorization, concurrency and lifecycle are outside this deliverable. No merge or implementation should occur before human review.
+**Assessment:** the fixed-hierarchy configured/effective-set calculation and admissible selection-change outcomes are now implemented within the provisionally approved scope. General capability configuration remains partial until the relevant OQ-005 choices are approved; runtime use, catalog management, hierarchy mutation, authorization, concurrency and lifecycle remain outside this deliverable. Inputs are required to satisfy the existing preconditions; behavior outside them is not specified or tested. No merge or broader implementation is approved.
 
 ### Work and verification record
 
-- Reused the existing domain policy, requirement/scenario identifiers, Gherkin and CEL; added no application design, formal language or tooling. Native StrictDoc source ranges and the LSP integration are unchanged. The new domain-contract and acceptance links are ordinary Markdown navigation, not additional exported StrictDoc relationships.
-- `.venv/bin/python specification/validate.py`: **passed**, three tests including the existing seven positive/negative CEL evaluations, Gherkin parsing and trace-range checks. The new acceptance cases and general properties above remain unexecuted.
-- `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, HTML generated under `build/specification/html` (ignored output). No claim of browser/editor verification or application conformance.
-- `git diff --check`: **passed**. Source review found no semantic changes to the accepted baseline; the contracts and acceptance derivations remain subject to human approval.
+- Reused the existing domain policy, identifiers, Gherkin and CEL. No dependency, framework, generator or new tooling was added; the existing validator was extended. LSP scope already includes the TypeScript tests. StrictDoc source ranges/integration remain unchanged.
+- Tests-first commit `396dbe3`: Node tests and the implementation-results CEL check failed because declaration-only functions had no runtime exports. The implementation and evidence metadata follow in a separate commit. No functional `Status` values were changed.
+- `node --test domain/capabilities.test.ts`: **passed**, 11 tests on Node.js 24.16.0. Includes the two Gherkin examples, immediate-parent restriction/restoration, other blockers, intentional local removal, empty sets, siblings, root observation, set semantics, 256 two-capability hierarchy snapshots, and 256 admissible Community-edit cases checking frames, monotonicity, idempotence and conditional round trips. Tests execute natively with Node's TypeScript support.
+- `npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json`: **passed** for the domain implementation. Node tests are executed, not included in this compiler project; no Node type-package dependency was introduced.
+- `.venv/bin/python specification/validate.py`: **passed**, four tests. The new check invokes the actual TypeScript functions in Node, collects 708 unchanged-descendant observations from 452 admissible Community/Event transitions across 64 configured hierarchies, then evaluates each with the unchanged `capabilities.yaml` CEL expression using the existing CEL interpreter. `parent_effective` comes from inspection of the actual after-state parent. The root is fixed to `{chat, map}` in this matrix; newly unavailable selections are excluded by the existing precondition. These are actual results, not manually supplied effective-set fixtures. The seven original positive/negative CEL cases and Gherkin/trace checks also pass.
+- `tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v`: **passed**, 10 protocol tests, now also scanning the new TypeScript test annotations and checking bidirectional requirement navigation.
+- `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization`: **passed**, HTML generated under `build/specification/html` (ignored output). No browser/editor UI verification or whole-application conformance is claimed.
+- `git diff --check`: **passed**. `Implementation` notes record scoped completion and link to this evidence separately from unchanged functional approval statuses. They are requirement-body metadata, not new StrictDoc grammar fields: the initial native-field representation failed export and was corrected without changing the grammar/integration. They do not establish a new framework lifecycle vocabulary or claim that open questions are resolved.
 - Framework feedback: a per-edge postcondition is useful but easy to mistake for the edited node's full transition contract. Explicit before/after roles and the unchanged-descendant precondition expose that gap without adding another DSL. No framework change is proposed here.
 
 ## Iterative development

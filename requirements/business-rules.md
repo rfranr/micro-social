@@ -79,14 +79,18 @@ Trace: DD-003
 **UID**: RN-009 \
 **Status**: Accepted
 
+**Implementation:** Implemented for valid bounded hierarchies; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+
 Effective capabilities cannot exceed effective capabilities of the immediate parent or any ancestor.
 
-Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
+Trace: DD-003. Derived [invariants and contracts](../docs/domain/policies.md#invariants); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RN-010
 
 **UID**: RN-010 \
 **Status**: Accepted
+
+**Implementation:** Implemented for admissible local selection edits only; OQ-005 remains open. [Code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
 
 Nodes may compose a local selection of available capabilities.
 
@@ -97,6 +101,8 @@ Trace: DD-003
 **UID**: RN-011 \
 **Status**: Accepted
 
+**Implementation:** Implemented for existing sibling nodes; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence](../specification/README.md#work-and-verification-record).
+
 Sibling spaces can have distinct capability selections.
 
 Trace: DD-003
@@ -106,9 +112,11 @@ Trace: DD-003
 **UID**: RN-012 \
 **Status**: Accepted
 
+**Implementation:** Implemented for configuration preservation and effective-set suspension/restoration, not runtime effects; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [CEL verification evidence](../specification/README.md#work-and-verification-record).
+
 Ancestor restrictions suspend effective capabilities without erasing descendant configuration.
 
-Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (pending human review).
+Trace: DD-003. Derived [selection-change contract](../docs/domain/policies.md#change-a-local-capability-selection); [acceptance tests and properties](../specification/README.md#derived-acceptance-tests) (bounded TypeScript model provisionally approved; OQ-005 remains open).
 
 ## RN-013
 

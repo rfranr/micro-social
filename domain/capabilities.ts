@@ -36,10 +36,20 @@ export interface CapabilityComposition {
  * @relation(DD-003)
  * Requires a valid snapshot and an existing node; changes no state.
  */
-export declare function inspectCapabilityComposition(
+export function inspectCapabilityComposition(
   snapshot: CapabilitySnapshot,
   node: NodeId,
-): CapabilityComposition;
+): CapabilityComposition {
+  const local = snapshot.get(node)!;
+  let effective = new Set(local.configured);
+  let parent = local.parent;
+  while (parent !== null) {
+    const ancestor = snapshot.get(parent)!;
+    effective = new Set([...effective].filter(capability => ancestor.configured.has(capability)));
+    parent = ancestor.parent;
+  }
+  return { configured: local.configured, effective };
+}
 
 /**
  * @see ../docs/domain/policies.md#change-a-local-capability-selection
@@ -56,13 +66,17 @@ export declare function inspectCapabilityComposition(
  * OQ-005: newly selecting capabilities ineffective at the parent, root catalog
  * edits, defaults, dependencies and runtime suspension effects remain unspecified.
  * Retaining a suspended selection is not a new selection. Authority, invalid-input
- * outcomes and concurrent edits are not defined by this declaration.
+ * outcomes and concurrent edits are not defined by this contract.
  */
-export declare function changeLocalCapabilitySelection(
+export function changeLocalCapabilitySelection(
   before: CapabilitySnapshot,
   target: NodeId,
   selection: CapabilitySet,
-): CapabilitySnapshot;
+): CapabilitySnapshot {
+  const after = new Map(before);
+  after.set(target, { ...before.get(target)!, configured: new Set(selection) });
+  return after;
+}
 
 // @relation(DD-003, scope=range_end)
 // @relation(RN-012, scope=range_end)

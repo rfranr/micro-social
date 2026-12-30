@@ -8,6 +8,8 @@ Different communities, events and social spaces may require different contextual
 **UID**: DD-003 \
 **Status**: Accepted
 
+**Implementation:** Implemented for the bounded capability-composition scope; [code](../domain/capabilities.ts), [executable tests](../domain/capabilities.test.ts), [verification evidence and limits](../specification/README.md#work-and-verification-record).
+
 Capabilities are selected hierarchically. A descendant cannot enable a capability that is ineffective at any ancestor. A change to an ancestor suspends affected descendant capabilities while preserving local configuration.
 
 ## Alternatives
@@ -18,4 +20,4 @@ DP-004–005, RF-014, RN-008–012.
 
 Human approved transitive composition and explicitly selected Suspend.
 
-Derived [domain state and operation contracts](../docs/domain/policies.md#capability-composition--accepted-dd-003) and [specification review / acceptance derivations](../specification/README.md#capability-contract-review) await human review. They do not close OQ-005 or approve additional capability behavior.
+Derived [domain state and operation contracts](../docs/domain/policies.md#capability-composition--accepted-dd-003) and [specification review / acceptance derivations](../specification/README.md#capability-contract-review) now have a provisionally approved bounded TypeScript model and implementation. They do not close OQ-005 or approve additional capability behavior.

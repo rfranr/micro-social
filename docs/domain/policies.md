@@ -12,7 +12,7 @@ Thus effective capabilities always form subsets of their ancestors' effective ca
 
 The Suspend strategy is accepted: local selections survive an ancestor disabling a capability, but it becomes ineffective until ancestor availability returns. Restoration still requires selection at **every** intervening node. A locally unselected capability does not become effective merely because an ancestor restores it.
 
-The following state and contracts are **derived for human review**, not new functional approvals. Sources: [RF-014](../../requirements/functional.md#rf-014), [RN-009–012](../../requirements/business-rules.md#rn-009), [DD-003](../../decisions/003-capability-composition.md), [Gherkin](../../specification/capabilities.feature) and [CEL](../../specification/capabilities.yaml). Acceptance derivations and consistency findings are in the [specification workspace](../../specification/README.md#capability-contract-review).
+The following state and contracts are derived; the corresponding bounded TypeScript model is **provisionally approved** for implementation. This does not approve any additional functional semantics. Sources: [RF-014](../../requirements/functional.md#rf-014), [RN-009–012](../../requirements/business-rules.md#rn-009), [DD-003](../../decisions/003-capability-composition.md), [Gherkin](../../specification/capabilities.feature) and [CEL](../../specification/capabilities.yaml). Acceptance derivations and consistency findings are in the [specification workspace](../../specification/README.md#capability-contract-review).
 
 ### Minimal domain state
 
@@ -35,7 +35,7 @@ Configuration preservation is a **transition** invariant for nodes not being edi
 
 ### Operation contracts
 
-These are domain transformations on valid snapshots, not APIs. All contracts assume the fixed finite single-parent hierarchy above and use set semantics. They describe capability composition only: caller authority and lifecycle eligibility are external preconditions, not decided here. Invalid inputs, rejection behavior and concurrent edits are not specified. No executable application operation is introduced.
+These are domain transformations on valid snapshots, not APIs. All contracts assume the fixed finite single-parent hierarchy above and use set semantics. They describe capability composition only: caller authority and lifecycle eligibility are external preconditions, not decided here. Invalid inputs, rejection behavior and concurrent edits are not specified. The two bounded operations are implemented in the linked TypeScript model; no broader application behavior is introduced.
 
 #### Inspect capability composition
 

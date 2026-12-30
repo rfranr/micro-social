@@ -17,6 +17,6 @@ These are illustrative acceptance scenarios derived from the discussion, not exe
 | SC-011 | Given a closed social context, when its removal lifecycle completes, then its participation and conversation relationships do not persist; permitted individual summaries may remain. | RF-008, RN-025 |
 | SC-012 | Given an optional invitation-only space, when a user lacks an applicable invitation, then access is restricted under the eventual policy semantics. | RN-026, OQ-006 |
 
-For SC-004/SC-005, the [capability acceptance derivations](../specification/README.md#derived-acceptance-tests) connect these Event-level examples to the existing Community-level Gherkin examples and the [domain operation contracts](../docs/domain/policies.md#operation-contracts). These derivations await human review and are not executed application tests.
+For SC-004/SC-005, the [capability acceptance derivations](../specification/README.md#derived-acceptance-tests) connect these Event-level examples to the existing Community-level Gherkin examples and the [domain operation contracts](../docs/domain/policies.md#operation-contracts). The bounded TypeScript model is provisionally approved; these two capability scenarios now have [executable domain tests](../domain/capabilities.test.ts), without application-level Gherkin step bindings.
 
 Deletion ordering, authorization details, notifications delivery and policy semantics must be resolved before treating all these scenarios as executable specifications.
