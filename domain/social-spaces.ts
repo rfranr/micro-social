@@ -23,11 +23,12 @@ export interface SocialSpaceSnapshot extends EventSnapshot {
 
 /**
  * @see ../docs/domain/policies.md#social-space-creation-contract
- * Requires valid state, fresh space identity, existing event and external eligibility.
+ * Requires otherwise valid state, actor kind and external eligibility.
+ * Duplicate space ID or nonexistent event throws plain Error without input changes.
  * Adds only the requested space; preserves all prior data and input snapshots.
  * Both actor kinds use this operation; organizers are users, not a new actor kind.
  * Creation is not opening. No schedule prerequisite or automatic trigger is implied.
- * Invalid inputs and repeated identities are outside this partial contract.
+ * Other invalid inputs remain outside this partial contract.
  */
 export function createSocialSpace(
   before: SocialSpaceSnapshot,
@@ -35,6 +36,9 @@ export function createSocialSpace(
   eventId: EventId,
   provenance: EventProvenance,
 ): SocialSpaceSnapshot {
+  if (before.spaces.has(id) || !before.events.has(eventId)) {
+    throw new Error('Invalid social-space creation request');
+  }
   const spaces = new Map(before.spaces);
   spaces.set(id, { eventId, provenance: { ...provenance } });
   return { communities: before.communities, events: before.events, spaces };

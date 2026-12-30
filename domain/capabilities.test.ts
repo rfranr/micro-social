@@ -8,6 +8,8 @@ import type { CapabilitySnapshot } from './capabilities.ts';
 
 // @relation(RF-014, scope=range_start)
 // @relation(RN-009, scope=range_start)
+// @relation(RN-010, scope=range_start)
+// @relation(RN-011, scope=range_start)
 // @relation(RN-012, scope=range_start)
 // @relation(DD-003, scope=range_start)
 
@@ -189,7 +191,30 @@ test('selection order and duplicate identities have set semantics', () => {
   }
 });
 
+test('Reject capability operations for nonexistent targets', () => {
+  const opaque: CapabilitySnapshot = new Map([['', { parent: null, configured: new Set<string>() }]]);
+  for (const before of [new Map(), opaque, hierarchy({ community: [], space: ['map'] })]) {
+    for (const target of ['missing', '__proto__']) {
+      const prior = structuredClone(before);
+      assert.throws(() => inspect(before, target), { name: 'Error' });
+      assert.deepEqual(before, prior);
+      for (const values of selections) {
+        const requested = new Set(values);
+        const saved = structuredClone(requested);
+        assert.throws(() => change(before, target, requested), { name: 'Error' });
+        assert.deepEqual(before, prior);
+        assert.deepEqual(requested, saved);
+      }
+    }
+  }
+  assert.deepEqual(inspect(opaque, '').effective, new Set());
+  // Existing unchanged non-root selection remains an admissible successful edit.
+  const before = hierarchy();
+  assert.deepEqual(change(before, 'space', new Set(both)), before);
+});
 // @relation(DD-003, scope=range_end)
 // @relation(RN-012, scope=range_end)
+// @relation(RN-011, scope=range_end)
+// @relation(RN-010, scope=range_end)
 // @relation(RN-009, scope=range_end)
 // @relation(RF-014, scope=range_end)

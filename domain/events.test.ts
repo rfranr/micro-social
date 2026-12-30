@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createCommunity } from './communities.ts';
-import { incorporateEvent as incorporate } from './events.ts';
+import { scheduleEvent, incorporateEvent as incorporate } from './events.ts';
 import type { EventProvenance, EventSnapshot } from './events.ts';
 
 // @relation(RF-004, scope=range_start)
-// Manually derived from events.feature and events.yaml; valid inputs only.
+// Manually derived from events.feature and events.yaml, including actual rejections.
 function empty(): EventSnapshot {
   const indie = createCommunity(new Map(), 'indie', 'music');
   return { communities: createCommunity(indie, 'cinema', 'music'), events: new Map() };
@@ -85,4 +85,24 @@ test('opaque event and actor identities remain distinct without occurrence dedup
   assert.equal(first.events.size, 1);
 });
 
+test('Reject duplicate events and nonexistent communities', () => {
+  for (const kind of ['user', 'automated-agent'] as const) {
+    const communities = createCommunity(createCommunity(new Map(), '', ''), 'other', 'retained');
+    const provenance = { actorId: '', kind };
+    const first = incorporate({ communities, events: new Map() }, '', '', '', provenance);
+    const populated = scheduleEvent(first, '', { start: 1, end: 2 }, 0);
+    for (const before of [{ communities: new Map(), events: new Map() },
+      { communities, events: new Map() }, first, populated]) {
+      for (const [id, communityId] of [['fresh', 'missing'], ['', 'missing'], ['', '']]) {
+        if (id === '' && communityId === '' && !before.events.has('') && before.communities.has('')) continue;
+        const prior = structuredClone(before);
+        const requested = structuredClone(provenance);
+        assert.throws(() => incorporate(before, id, communityId, 'replacement', provenance),
+          { name: 'Error' });
+        assert.deepEqual(before, prior);
+        assert.deepEqual(provenance, requested);
+      }
+    }
+  }
+});
 // @relation(RF-004, scope=range_end)

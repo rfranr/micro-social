@@ -4,7 +4,8 @@
 # communities_before/communities_after: existing community {id, theme} projection.
 # requested: {userId, communityId}, referencing an existing community.
 # inspect additionally supplies observed: actual boolean returned by inspection.
-# Eligibility is external; no user registry, authorization or invalid-input policy.
+# Eligibility/otherwise valid snapshots are external; no user registry or authorization.
+# Requested community existence is enforced by both operations; reject models Error.
 # @relation(RF-002, scope=range_start)
 # @relation(RN-003, scope=range_start)
 # @relation(RN-016, scope=range_start)
@@ -34,6 +35,10 @@ constraints:
     state.after.all(p, size(state.after.filter(q,
       q.userId == p.userId && q.communityId == p.communityId)) == 1) &&
     state.observed == state.before.exists(p, p == state.requested)
+  reject: >-
+    state.operation in ['subscribe', 'inspect'] && state.error == 'Error' &&
+    !state.communities_before.exists(c, c.id == state.requested.communityId) &&
+    state.after == state.before && state.communities_after == state.communities_before
 # @relation(DD-006, scope=range_end)
 # @relation(RN-022, scope=range_end)
 # @relation(RN-016, scope=range_end)

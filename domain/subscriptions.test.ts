@@ -99,6 +99,25 @@ test('opaque user and community identities cannot collide or merge equal themes'
   assert.deepEqual(before, { communities, subscriptions: [] });
 });
 
+test('Reject subscription operations for a nonexistent community', () => {
+  const opaque: SubscriptionSnapshot = { communities: createCommunity(new Map(), '', ''), subscriptions: [] };
+  for (const before of [{ communities: new Map(), subscriptions: [] }, empty(),
+    subscribe(empty(), 'alice', 'indie'), opaque]) {
+    for (const operation of [subscribe, inspect]) {
+      for (const id of ['missing', '__proto__']) {
+        const prior = structuredClone(before);
+        assert.throws(() => operation(before, '', id), { name: 'Error' });
+        assert.deepEqual(before, prior);
+      }
+    }
+  }
+  const prior = structuredClone(opaque);
+  assert.equal(inspect(opaque, '', ''), false);
+  assert.deepEqual(opaque, prior);
+  const after = subscribe(opaque, '', '');
+  assert.equal(inspect(after, '', ''), true);
+  assert.deepEqual(subscribe(after, '', ''), after);
+});
 // @relation(DD-006, scope=range_end)
 // @relation(RN-022, scope=range_end)
 // @relation(RN-016, scope=range_end)

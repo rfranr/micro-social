@@ -2,7 +2,8 @@
 # before/after: unordered {id, communityId, description, provenance: {actorId, kind}} lists.
 # communities_before/communities_after: existing community {id, theme} projection.
 # requested: exact event entry, fresh id and existing community; kind is user or automated-agent.
-# Freshness is a precondition, not a duplicate/repeat rejection policy.
+# Duplicate event IDs and nonexistent communities are rejected with Error at runtime.
+# Other snapshot validity, actor kind and eligibility remain caller obligations.
 # Input immutability is additionally checked using a capture made before each call.
 # No scheduling, social-space, ownership or authorization semantics.
 # @relation(RF-004, scope=range_start)
@@ -19,4 +20,9 @@ constraints:
     state.after.exists(e, e == state.requested) &&
     state.before.all(e, e in state.after) &&
     state.after.all(e, e in state.before || e == state.requested)
+  reject: >-
+    state.error == 'Error' &&
+    (state.before.exists(e, e.id == state.requested.id) ||
+     !state.communities_before.exists(c, c.id == state.requested.communityId)) &&
+    state.after == state.before && state.communities_after == state.communities_before
 # @relation(RF-004, scope=range_end)

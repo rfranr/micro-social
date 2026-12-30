@@ -28,6 +28,13 @@ Feature: Independent community subscriptions
     And bob is not subscribed to cinema
     And inspecting any pair changes no domain state
     And the communities and earlier snapshots are unchanged
+  Scenario: Reject subscription operations for a nonexistent community
+    Given an otherwise valid empty or populated subscription snapshot
+    And a requested community that does not exist
+    When subscription or membership inspection is attempted
+    Then a plain Error is thrown
+    And the entire input state is unchanged
+    And an absent pair for an existing community still returns false
   # @relation(DD-006, scope=range_end)
   # @relation(RN-022, scope=range_end)
   # @relation(RN-016, scope=range_end)

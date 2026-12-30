@@ -11,7 +11,7 @@ Use Subscription for persistent thematic interest, Event Interest for temporary 
 
 ## Community-subscription clarification
 
-The human explicitly approved idempotent subscription in this iteration: subscribing an already subscribed user to the same community succeeds without changing domain state. A user-community pair has at most one subscription. This does not approve unsubscribe, user management, notifications or access-policy behavior.
+The human explicitly approved idempotent subscription in this iteration: subscribing an already subscribed user to the same community succeeds without changing domain state. A user-community pair has at most one subscription. The subsequent human-approved v0.3 clarification requires both subscribe and membership inspection to throw a plain `Error` for a nonexistent community, preserving the entire input state. An absent pair in an existing community returns `false`; repeated subscription still succeeds unchanged. This does not approve unsubscribe, user management, notifications or access-policy behavior.
 
 Bounded [domain contracts](../docs/domain/policies.md#community-subscription-contracts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml) and [review/evidence](../specification/README.md#community-subscription-functional-review) trace this clarification to RF-002 and OQ-013.
 

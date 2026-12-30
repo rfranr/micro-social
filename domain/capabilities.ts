@@ -1,5 +1,7 @@
 // @relation(RF-014, scope=range_start)
 // @relation(RN-009, scope=range_start)
+// @relation(RN-010, scope=range_start)
+// @relation(RN-011, scope=range_start)
 // @relation(RN-012, scope=range_start)
 // @relation(DD-003, scope=range_start)
 
@@ -34,12 +36,14 @@ export interface CapabilityComposition {
  * @relation(RF-014)
  * @relation(RN-009)
  * @relation(DD-003)
- * Requires a valid snapshot and an existing node; changes no state.
+ * Requires otherwise valid hierarchy; changes no state.
+ * Nonexistent target throws plain Error, preserving the entire input.
  */
 export function inspectCapabilityComposition(
   snapshot: CapabilitySnapshot,
   node: NodeId,
 ): CapabilityComposition {
+  if (!snapshot.has(node)) throw new Error('Capability target does not exist');
   const local = snapshot.get(node)!;
   let effective = new Set(local.configured);
   let parent = local.parent;
@@ -59,13 +63,14 @@ export function inspectCapabilityComposition(
  * @relation(RN-011)
  * @relation(RN-012)
  * @relation(DD-003)
- * Requires a valid snapshot, an existing target and an otherwise admissible edit.
+ * Requires otherwise valid hierarchy and an externally admissible/eligible edit.
+ * Nonexistent target throws plain Error, preserving the entire input.
  * Only the target's configured set changes; the hierarchy stays fixed.
  * Effective sets are derived by inspection, not stored in the returned snapshot.
  *
  * OQ-005: newly selecting capabilities ineffective at the parent, root catalog
  * edits, defaults, dependencies and runtime suspension effects remain unspecified.
- * Retaining a suspended selection is not a new selection. Authority, invalid-input
+ * Retaining a suspended selection is not a new selection. Authority, other invalid-input
  * outcomes and concurrent edits are not defined by this contract.
  */
 export function changeLocalCapabilitySelection(
@@ -73,6 +78,7 @@ export function changeLocalCapabilitySelection(
   target: NodeId,
   selection: CapabilitySet,
 ): CapabilitySnapshot {
+  if (!before.has(target)) throw new Error('Capability target does not exist');
   const after = new Map(before);
   after.set(target, { ...before.get(target)!, configured: new Set(selection) });
   return after;
@@ -80,5 +86,7 @@ export function changeLocalCapabilitySelection(
 
 // @relation(DD-003, scope=range_end)
 // @relation(RN-012, scope=range_end)
+// @relation(RN-011, scope=range_end)
+// @relation(RN-010, scope=range_end)
 // @relation(RN-009, scope=range_end)
 // @relation(RF-014, scope=range_end)

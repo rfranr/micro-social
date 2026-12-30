@@ -25,4 +25,10 @@ Feature: Bounded event incorporation with actor provenance
     Then exactly the requested event is added with its description and provenance
     And the existing event retains its description, community reference and provenance
     And all communities and earlier snapshots are unchanged
+  Scenario: Reject duplicate events and nonexistent communities
+    Given an otherwise valid snapshot with empty or opaque event and community identities
+    And a duplicate event identity or a nonexistent target community
+    When event incorporation is attempted
+    Then a plain Error is thrown
+    And the entire input state and requested provenance are unchanged
   # @relation(RF-004, scope=range_end)

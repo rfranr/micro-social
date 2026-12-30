@@ -10,19 +10,33 @@ from gherkin.parser import Parser
 import yaml
 
 HERE = Path(__file__).resolve().parent
-UIDS = {"RF-014", "RN-009", "RN-012", "DD-003"}
+UIDS = {"RF-014", "RN-009", "RN-010", "RN-011", "RN-012", "DD-003"}
 
 
 class SpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["reject"]))
+        for operation in ["inspect", "change"]:
+            before = [dict(id="", parent=None, configured=[])]
+            state = dict(operation=operation, error="Error", target="missing", before=before, after=before)
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"error": "none"}, {"target": ""}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     def test_gherkin_syntax(self):
         feature = Parser().parse((HERE / "capabilities.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
-        self.assertEqual(len(scenarios), 2)
+        self.assertEqual(len(scenarios), 3)
         self.assertTrue(all(len(scenario["steps"]) >= 5 for scenario in scenarios))
+        tests = (HERE.parent / "domain" / "capabilities.test.ts").read_text()
+        for scenario in scenarios:
+            self.assertIn(f"test('{scenario['name']}'", tests)
 
     def test_yaml_and_cel_postconditions(self):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
-        self.assertEqual(set(document), {"constraint"})
+        self.assertEqual(set(document), {"constraint", "reject"})
         env = Environment()
         program = env.program(env.compile(document["constraint"]))
         cases = [
@@ -134,13 +148,23 @@ console.log(JSON.stringify({ transitions, states }));
 
 
 class CommunitySpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        program = self.programs()["reject"]
+        before = [{"id": "", "theme": ""}, {"id": "other", "theme": "retained"}]
+        for operation, identity in [("create", ""), ("inspect", "missing")]:
+            state = dict(operation=operation, id=identity, before=before, after=before, error="Error")
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"error": "none"},
+                           {"id": "missing" if operation == "create" else ""}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-001)
     # @relation(RF-003)
     # @relation(DD-001)
     def programs(self):
         document = yaml.safe_load((HERE / "communities.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"create", "inspect"})
+        self.assertEqual(set(document["constraints"]), {"create", "inspect", "reject"})
         env = Environment()
         return {name: env.program(env.compile(source))
                 for name, source in document["constraints"].items()}
@@ -149,7 +173,7 @@ class CommunitySpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "communities.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "communities.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
@@ -234,6 +258,18 @@ console.log(JSON.stringify({ creations, inspections }));
 
 
 class SubscriptionSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        program = self.programs()["reject"]
+        for operation in ["subscribe", "inspect"]:
+            state = dict(operation=operation, error="Error", requested=dict(userId="", communityId="missing"),
+                         before=[dict(userId="alice", communityId="")],
+                         after=[dict(userId="alice", communityId="")],
+                         communities_before=[dict(id="", theme="")], communities_after=[dict(id="", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"},
+                           {"requested": dict(userId="", communityId="")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-002)
     # @relation(RN-003)
     # @relation(RN-016)
@@ -242,7 +278,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
     def programs(self):
         document = yaml.safe_load((HERE / "subscriptions.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"subscribe", "inspect"})
+        self.assertEqual(set(document["constraints"]), {"subscribe", "inspect", "reject"})
         env = Environment()
         return {name: env.program(env.compile(source))
                 for name, source in document["constraints"].items()}
@@ -251,7 +287,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "subscriptions.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "subscriptions.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
@@ -348,11 +384,24 @@ console.log(JSON.stringify({subscriptions, inspections}));
 
 
 class EventSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "events.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["constraints"]["reject"]))
+        for identity, community in [("", "c"), ("fresh", "missing"), ("", "missing")]:
+            state = dict(error="Error", requested=dict(id=identity, communityId=community),
+                         before=[dict(id="", description="retained")], after=[dict(id="", description="retained")],
+                         communities_before=[dict(id="c", theme="")], communities_after=[dict(id="c", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"},
+                           {"requested": dict(id="fresh", communityId="c")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-004)
     def program(self):
         document = yaml.safe_load((HERE / "events.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"incorporate"})
+        self.assertEqual(set(document["constraints"]), {"incorporate", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["incorporate"]))
 
@@ -360,7 +409,7 @@ class EventSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "events.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "events.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
@@ -453,7 +502,7 @@ class SchedulingSpecificationTests(unittest.TestCase):
     def program(self):
         document = yaml.safe_load((HERE / "scheduling.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"schedule"})
+        self.assertEqual(set(document["constraints"]), {"schedule", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["schedule"]))
 
@@ -461,10 +510,51 @@ class SchedulingSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "scheduling.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "scheduling.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
+
+    def test_actual_rejections_against_cel(self):
+        expression = yaml.safe_load((HERE / "scheduling.yaml").read_text())["constraints"]["reject"]
+        env = Environment()
+        program = env.program(env.compile(expression))
+        result = subprocess.run(
+            ["node", "--input-type=module", "--eval", r"""
+import assert from 'node:assert/strict';
+import { scheduleEvent } from './domain/events.ts';
+const before = {communities: new Map([['c', {theme: 'opaque'}]]), events: new Map([
+  ['target', {communityId: 'c', description: 'opaque', provenance: {actorId: 'a', kind: 'user'}}],
+  ['scheduled', {communityId: 'c', description: 'prior', provenance: {actorId: 'b', kind: 'automated-agent'}, schedule: {start: -2, end: -1}}],
+])};
+const capture = s => ({events: [...s.events].map(([id,e]) => ({id,...structuredClone(e)})),
+  communities: [...s.communities].map(([id,c]) => ({id,...structuredClone(c)}))});
+const cases = [['missing',1001,1002,1000], ['scheduled',1001,1002,1000],
+  ['target',1000,1002,1000], ['target',999,1002,1000],
+  ['target',1001,1001,1000], ['target',1002,1001,1000]];
+for (const value of [0.5, Number.MIN_SAFE_INTEGER - 1, Number.MAX_SAFE_INTEGER + 1])
+  cases.push(['target',1001,1002,value], ['target',value,1002,1000], ['target',1001,value,1000]);
+const states = [];
+for (const [id,start,end,reference] of cases) {
+  const prior = capture(before);
+  const requested = {start,end};
+  assert.throws(() => scheduleEvent(before,id,requested,reference),
+    {name:'Error', message:'Invalid scheduling request'});
+  const actual = capture(before);
+  assert.deepEqual(actual,prior);
+  assert.deepEqual(requested,{start,end});
+  states.push({id,reference,requested,error:'Error',before:prior.events,after:actual.events,
+    communities_before:prior.communities,communities_after:actual.communities});
+}
+console.log(JSON.stringify(states));
+"""], cwd=HERE.parent, capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        states = json.loads(result.stdout)
+        self.assertEqual(len(states), 15)
+        for state in states:
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
 
     def test_cel_positive_and_negative_postconditions(self):
         program = self.program()
@@ -582,6 +672,20 @@ console.log(JSON.stringify(states));
 
 
 class SocialSpaceSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["constraints"]["reject"]))
+        for identity, event in [("", "e"), ("fresh", "missing"), ("", "missing")]:
+            state = dict(error="Error", requested=dict(id=identity, eventId=event),
+                         before=[dict(id="", eventId="e")], after=[dict(id="", eventId="e")],
+                         events_before=[dict(id="e")], events_after=[dict(id="e")],
+                         communities_before=[dict(id="c", theme="")], communities_after=[dict(id="c", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"events_after": []}, {"communities_after": []},
+                           {"error": "none"}, {"requested": dict(id="fresh", eventId="e")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-011)
     # @relation(RN-006)
     # @relation(RF-012)
@@ -592,7 +696,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     def program(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"create"})
+        self.assertEqual(set(document["constraints"]), {"create", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["create"]))
 
@@ -600,7 +704,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "social-spaces.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "social-spaces.test.ts").read_text()
-        self.assertEqual(len(scenarios), 5)
+        self.assertEqual(len(scenarios), 6)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)

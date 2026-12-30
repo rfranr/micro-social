@@ -1,5 +1,5 @@
-# Valid before-state and external eligibility assumed; fresh identity/existing event
-# are call preconditions, not implemented validation or duplicate rejection policies.
+# Otherwise valid state, actor kind and external eligibility remain caller obligations.
+# Fresh space identity and event existence are enforced by createSocialSpace.
 # before/after: unordered {id, eventId, provenance: {actorId, kind}} lists.
 # events_before/after and communities_before/after capture complete existing records.
 # requested: exact space entry. Actor identities are opaque strings (no nonempty rule).
@@ -33,6 +33,12 @@ constraints:
     size(state.communities_after) == size(state.communities_before) &&
     state.communities_before.all(c, c in state.communities_after) &&
     state.communities_after.all(c, c in state.communities_before)
+  reject: >-
+    state.error == 'Error' &&
+    (state.before.exists(s, s.id == state.requested.id) ||
+     !state.events_before.exists(e, e.id == state.requested.eventId)) &&
+    state.after == state.before && state.events_after == state.events_before &&
+    state.communities_after == state.communities_before
 # @relation(DD-002, scope=range_end)
 # @relation(RN-007, scope=range_end)
 # @relation(RN-005, scope=range_end)

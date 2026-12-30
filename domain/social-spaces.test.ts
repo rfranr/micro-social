@@ -13,7 +13,7 @@ import type { SocialSpaceSnapshot } from './social-spaces.ts';
 // @relation(RN-005, scope=range_start)
 // @relation(RN-007, scope=range_start)
 // @relation(DD-002, scope=range_start)
-// Manually derived from social-spaces.feature and social-spaces.yaml; valid calls only.
+// Manually derived from social-spaces.feature and social-spaces.yaml, including rejections.
 function snapshot(scheduled = false): SocialSpaceSnapshot {
   const communities = createCommunity(createCommunity(new Map(), 'indie', 'music'), 'cinema', 'film');
   let events = incorporateEvent({ communities, events: new Map() }, 'concert', 'indie', 'opaque',
@@ -145,6 +145,28 @@ test('independent records and preserved history across 128 sequential creations'
   assert.equal(calls, 128);
 });
 
+test('Reject duplicate spaces and nonexistent events', () => {
+  for (const kind of ['user', 'automated-agent'] as const) for (const scheduled of [false, true]) {
+    const provenance = { actorId: '', kind };
+    const first = create(snapshot(scheduled), '', 'concert', provenance);
+    const populated = create(first, 'other', 'screening', provenance);
+    for (const before of [{ communities: new Map(), events: new Map(), spaces: new Map() },
+      snapshot(scheduled), first, populated]) {
+      for (const [id, eventId] of [['fresh', 'missing'], ['', 'missing'], ['', 'concert']]) {
+        if (id === '' && eventId === 'concert' && !before.spaces.has('') && before.events.has('concert')) continue;
+        const prior = structuredClone(before);
+        const requested = structuredClone(provenance);
+        assert.throws(() => create(before, id, eventId, provenance), { name: 'Error' });
+        assert.deepEqual(before, prior);
+        assert.deepEqual(provenance, requested);
+      }
+    }
+    // Equal creator/event data with a fresh identity is still an accepted creation.
+    const after = create(populated, 'fresh', 'concert', provenance);
+    assert.equal(after.spaces.size, 3);
+    assert.deepEqual(after.spaces.get('fresh'), after.spaces.get(''));
+  }
+});
 // @relation(DD-002, scope=range_end)
 // @relation(RN-007, scope=range_end)
 // @relation(RN-005, scope=range_end)
