@@ -98,6 +98,18 @@ One existing community is referenced per event in this iteration's projection, n
 
 
 
+## Completed-event removal contract
+
+Source: [RF-007 and approved bounded clarification](../requirements/functional.md#rf-007), [RN-023](../requirements/business-rules.md#rn-023), [OQ-001](../discovery/open-questions.md#oq-001). [Operation](../domain/event-removal.ts), [acceptance tests](../domain/event-removal.test.ts), [Gherkin](event-removal.feature) and [CEL](event-removal.yaml).
+
+`removeCompletedEvent(before, id, referenceTime)` is explicitly invoked by a caller. The target must exist and have an RF-010 schedule; the reference must be a JavaScript safe integer UTC epoch millisecond and satisfy `referenceTime >= schedule.end`. No associated social-space record may reference the event. Missing/unscheduled targets, invalid reference values, early references and associated spaces throw plain `Error` before changing state. Rejections preserve the entire input.
+
+Success removes exactly the event and its associated interest pairs. It preserves communities, subscriptions, unrelated events and schedules, spaces (none may reference the removed event), any additionally supplied individual history and all other unrelated state. Input snapshots remain unchanged. The generic snapshot transformation requires the event-interest and social-space projections so it can remove interests and guard references; unrelated supplied properties are preserved. This is a bounded in-memory operation, not a full state validator. No space cascade, timers, system clock, automatic lifecycle management, persistence or dependency is introduced. RF-008 and RF-016 remain separate iterations; OQ-001 remains open outside this approved ordering/eligibility boundary.
+
+### RF-007 acceptance evidence
+
+`node --test domain/event-removal.test.ts`: **passed**, covering exact removal and frames (including unrelated subscription/history), inclusive end boundary, and actual plain-Error rejection with entire-input preservation for missing, unscheduled, early, non-safe-integer and space-associated cases. Full verification evidence is recorded after completion.
+
 ## Functional artifacts
 
-[events.feature](events.feature) · [events.yaml](events.yaml)
+[events.feature](events.feature) · [events.yaml](events.yaml) · [event-removal.feature](event-removal.feature) · [event-removal.yaml](event-removal.yaml)

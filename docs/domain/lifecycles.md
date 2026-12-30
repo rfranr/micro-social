@@ -27,10 +27,10 @@ The originally discussed event states (scheduled, in progress, finished, deleted
 
 ## Deletion
 
-- Completed events are removed along with their event interest relationships.
-- Social spaces and contextual participation/interactions are ephemeral; they must not become permanent social relationships.
+- Completed events are removed along with their event interest relationships. The approved bounded RF-007 operation is explicit: a scheduled event is eligible at safe-integer `referenceTime >= end`; removal rejects if any social space still references it, preserving the entire input. It does not cascade-delete spaces.
+- Social spaces and contextual participation/interactions are ephemeral; they must not become permanent social relationships. RF-008 remains a separate functional iteration.
 - Subscriptions and user identities survive event and social-space removal.
-- Permitted individual aggregate activity summaries may survive.
-- If social spaces can outlive an event's actual end, coordinate event removal with the closure of remaining spaces. Exact logical deletion semantics, retention intervals and handling of references are open (OQ-001).
+- Permitted individual aggregate activity summaries may survive; RF-016 remains a separate functional iteration.
+- OQ-001 remains open for remaining lifecycle semantics, including cancellation/rescheduling effects, post-occurrence space lifetime and other deletion ordering.
 
 No database cascade, TTL, background scheduler or physical erasure mechanism is selected.

@@ -1,0 +1,25 @@
+# Caller-invoked only. No clock or automatic lifecycle behavior.
+# @relation(RF-007, scope=range_start)
+constraints:
+  remove: >-
+    type(state.reference) == int && state.reference >= -9007199254740991 &&
+    state.reference <= 9007199254740991 &&
+    size(state.before.filter(e, e.id == state.id)) == 1 &&
+    state.before.filter(e, e.id == state.id).all(e,
+      'schedule' in e && state.reference >= e.schedule.end) &&
+    state.spaces_before.all(s, s.eventId != state.id) &&
+    size(state.after) == size(state.before) - 1 &&
+    !state.after.exists(e, e.id == state.id) &&
+    state.before.filter(e, e.id != state.id).all(b, state.after.exists(a, a == b)) &&
+    state.interests_after == state.interests_before.filter(i, i.eventId != state.id) &&
+    state.communities_after == state.communities_before &&
+    state.subscriptions_after == state.subscriptions_before &&
+    state.spaces_after == state.spaces_before &&
+    state.history_after == state.history_before
+  reject: >-
+    state.error == 'Error' && state.after == state.before &&
+    !(size(state.before.filter(e, e.id == state.id)) == 1 &&
+      state.before.filter(e, e.id == state.id).all(e,
+        'schedule' in e && state.reference >= e.schedule.end) &&
+      state.spaces_before.all(s, s.eventId != state.id))
+# @relation(RF-007, scope=range_end)
