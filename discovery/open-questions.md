@@ -29,4 +29,14 @@ These are unresolved decisions, not automatically approved requirements.
 
 The human approved the proposed bounded continuation: both start/end required for this iteration only; all instants must be JavaScript safe integers; strict future/order comparisons apply at scheduling time only. Existing event data/provenance and other events must be preserved. Rescheduling, cancellation, lifecycle transitions, timers and automatic deletion remain outside scope. No scheduling-actor authority is inferred from incorporation provenance. OQ-001's social-space timing and deletion questions remain open.
 
+## OQ-015 — RF-012 social-space creation semantics
+
+**Status:** Awaiting human approval. Accepted creator/association intent does not yet specify the bounded creation contract. See the [functional review and proposed continuation](../specification/README.md#social-space-creation-functional-review).
+
+1. May the bounded creation data be only a fresh caller-supplied space identity, an existing event identity and creator provenance, with no name/description or other required fields?
+2. May existing `EventProvenance` be reused unchanged: human creators (including organizers) use `kind: 'user'`, and automatic/platform creation uses `kind: 'automated-agent'` with an identifiable caller-supplied actor ID? This would not introduce an organizer role, a platform actor kind or automatic triggering policy.
+3. May valid state, fresh space identity, existing event and external eligibility be partial-contract preconditions, leaving invalid-input/repeated-identity outcomes unspecified? No schedule prerequisite or timing behavior is proposed; creation is not opening/activation.
+
+Propose a separate pure create transformation preserving existing spaces, complete event/community data and input snapshots. No per-event uniqueness restriction would be introduced; RF-011 remains a separate functional iteration, not a one-space limit. These are proposals, not accepted semantics. OQ-003 permission/organizer questions and OQ-001 temporal/lifecycle questions remain open.
+
 Do not silently close questions while modeling, specifying, testing or implementing behavior. Record decisions and trace them to their human approval. Questions may remain open across iterations; identify which unresolved decisions affect the functional scope being implemented and resolve material ambiguities for that scope. No question is closed by this guidance.

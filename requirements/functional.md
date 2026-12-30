@@ -120,6 +120,8 @@ Trace: DD-002
 **UID**: RF-012 \
 **Status**: Accepted
 
+**Implementation:** Not implemented; functional review is paused for human approval of the bounded creation data, creator-kind mapping and operation preconditions in [OQ-015](../discovery/open-questions.md#oq-015--rf-012-social-space-creation-semantics). See the [review, proposed continuation and regression evidence](../specification/README.md#social-space-creation-functional-review). Accepted intent is unchanged; existing regressions are not RF-012 conformance evidence.
+
 Social spaces can be created automatically or by human actors, with identifiable provenance.
 
 Trace: DD-002
