@@ -13,11 +13,43 @@ HERE = Path(__file__).resolve().parent
 UIDS = {"RF-014", "RN-009", "RN-010", "RN-011", "RN-012", "DD-003"}
 
 
+def compile_cel(source):
+    env = Environment()
+    return env.program(env.compile(source))
+
+
+def run_node(source, cwd=HERE.parent):
+    result = subprocess.run(
+        ["node", "--input-type=module", "--eval", source], cwd=cwd,
+        capture_output=True, text=True, timeout=30,
+    )
+    if result.returncode != 0:
+        raise AssertionError(result.stderr)
+    return json.loads(result.stdout)
+
+
+def validate_scenarios(feature_path, test_path, minimum_steps=None):
+    feature = Parser().parse(feature_path.read_text())
+    scenarios = [child["scenario"] for child in feature["feature"]["children"]]
+    tests = test_path.read_text()
+    for scenario in scenarios:
+        if minimum_steps is not None:
+            if minimum_steps == 0:
+                continue
+            if minimum_steps < 0:
+                raise ValueError("minimum_steps must be non-negative")
+        if minimum_steps is not None and len(scenario["steps"]) < minimum_steps:
+            raise AssertionError(f"Scenario has too few steps: {scenario['name']}")
+        if f"test('{scenario['name']}'" not in tests:
+            raise AssertionError(f"Missing acceptance test: {scenario['name']}")
+    return scenarios
+
+
 class SpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
         env = Environment()
-        program = env.program(env.compile(document["reject"]))
+        program = compile_cel(document["reject"])
         for operation in ["inspect", "change"]:
             before = [dict(id="", parent=None, configured=[])]
             state = dict(operation=operation, error="Error", target="missing", before=before, after=before)
@@ -38,7 +70,7 @@ class SpecificationTests(unittest.TestCase):
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
         self.assertEqual(set(document), {"constraint", "reject"})
         env = Environment()
-        program = env.program(env.compile(document["constraint"]))
+        program = compile_cel(document["constraint"])
         cases = [
             ("suspend", ["chat", "map"], ["chat"], ["chat"], True),
             ("ancestor bound violated", ["chat", "map"], ["chat"], ["chat", "map"], False),
@@ -62,7 +94,7 @@ class SpecificationTests(unittest.TestCase):
         # Reuse the unchanged CEL source as an independent postcondition oracle.
         document = yaml.safe_load((HERE / "capabilities.yaml").read_text())
         env = Environment()
-        program = env.program(env.compile(document["constraint"]))
+        program = compile_cel(document["constraint"])
         result = subprocess.run(
             ["node", "--input-type=module", "--eval", r"""
 import { inspectCapabilityComposition as inspect,
@@ -176,7 +208,7 @@ class CommunitySpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"create", "inspect", "reject"})
         env = Environment()
-        return {name: env.program(env.compile(source))
+        return {name: compile_cel(source)
                 for name, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
@@ -290,7 +322,7 @@ class SubscriptionSpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"subscribe", "inspect", "reject"})
         env = Environment()
-        return {name: env.program(env.compile(source))
+        return {name: compile_cel(source)
                 for name, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
@@ -397,7 +429,7 @@ class EventSpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "events.yaml").read_text())
         env = Environment()
-        program = env.program(env.compile(document["constraints"]["reject"]))
+        program = compile_cel(document["constraints"]["reject"])
         for identity, community in [("", "c"), ("fresh", "missing"), ("", "missing")]:
             state = dict(error="Error", requested=dict(id=identity, communityId=community),
                          before=[dict(id="", description="retained")], after=[dict(id="", description="retained")],
@@ -413,7 +445,7 @@ class EventSpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"incorporate", "reject"})
         env = Environment()
-        return env.program(env.compile(document["constraints"]["incorporate"]))
+        return compile_cel(document["constraints"]["incorporate"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
         feature = Parser().parse((HERE / "events.feature").read_text())
@@ -514,7 +546,7 @@ class SchedulingSpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"schedule", "reject"})
         env = Environment()
-        return env.program(env.compile(document["constraints"]["schedule"]))
+        return compile_cel(document["constraints"]["schedule"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
         feature = Parser().parse((HERE / "scheduling.feature").read_text())
@@ -528,7 +560,7 @@ class SchedulingSpecificationTests(unittest.TestCase):
     def test_actual_rejections_against_cel(self):
         expression = yaml.safe_load((HERE / "scheduling.yaml").read_text())["constraints"]["reject"]
         env = Environment()
-        program = env.program(env.compile(expression))
+        program = compile_cel(expression)
         result = subprocess.run(
             ["node", "--input-type=module", "--eval", r"""
 import assert from 'node:assert/strict';
@@ -685,7 +717,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     def test_rejection_predicate(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         env = Environment()
-        program = env.program(env.compile(document["constraints"]["reject"]))
+        program = compile_cel(document["constraints"]["reject"])
         for identity, event in [("", "e"), ("fresh", "missing"), ("", "missing")]:
             state = dict(error="Error", requested=dict(id=identity, eventId=event),
                          before=[dict(id="", eventId="e")], after=[dict(id="", eventId="e")],
@@ -708,7 +740,7 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"create", "reject", "open", "rejectOpen"})
         env = Environment()
-        return env.program(env.compile(document["constraints"]["create"]))
+        return compile_cel(document["constraints"]["create"])
 
     def test_gherkin_syntax_and_acceptance_names(self):
         feature = Parser().parse((HERE / "social-spaces.feature").read_text())
@@ -787,8 +819,8 @@ class SocialSpaceSpecificationTests(unittest.TestCase):
     def test_opening_cel_boundaries_and_negative_postconditions(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         env = Environment()
-        success = env.program(env.compile(document["constraints"]["open"]))
-        rejection = env.program(env.compile(document["constraints"]["rejectOpen"]))
+        success = compile_cel(document["constraints"]["open"])
+        rejection = compile_cel(document["constraints"]["rejectOpen"])
         base = dict(
             before=[dict(id="space", eventId="event", provenance=dict(actorId="alice", kind="user"))],
             events_before=[dict(id="event", schedule=dict(start=100, end=200))],
@@ -878,8 +910,8 @@ console.log(JSON.stringify(states));
     def test_actual_opening_successes_and_rejections_against_cel(self):
         document = yaml.safe_load((HERE / "social-spaces.yaml").read_text())
         env = Environment()
-        success = env.program(env.compile(document["constraints"]["open"]))
-        rejection = env.program(env.compile(document["constraints"]["rejectOpen"]))
+        success = compile_cel(document["constraints"]["open"])
+        rejection = compile_cel(document["constraints"]["rejectOpen"])
         result = subprocess.run(
             ["node", "--input-type=module", "--eval", r"""
 import assert from 'node:assert/strict';
@@ -1049,7 +1081,7 @@ class EventInterestSpecificationTests(unittest.TestCase):
             self.assertIn(f"test('{child['scenario']['name']}'", tests)
         env = Environment()
         document = yaml.safe_load((HERE / "event-interest.yaml").read_text())
-        programs = {key: env.program(env.compile(value)) for key, value in document["constraints"].items()}
+        programs = {key: compile_cel(value) for key, value in document["constraints"].items()}
         result = subprocess.run(["node", "--input-type=module", "--eval", r'''
 import { expressEventInterest as add, inspectEventInterest as inspect } from './domain/event-interest.ts';
 import { incorporateEvent, scheduleEvent } from './domain/events.ts';
@@ -1118,7 +1150,7 @@ class OwnershipSpecificationTests(unittest.TestCase):
             self.assertIn(f"test('{scenario['name']}'", tests)
         document = yaml.safe_load((HERE / "ownership.yaml").read_text())
         env = Environment()
-        programs = {key: env.program(env.compile(value))
+        programs = {key: compile_cel(value)
                     for key, value in document["constraints"].items()}
         result = subprocess.run(["node", "--input-type=module", "--eval", r'''
 import {inspectOwnership, hasLocalConfigurationAuthority,
@@ -1228,7 +1260,7 @@ class RestrictedAccessSpecificationTests(unittest.TestCase):
         self.assertEqual(set(document), {"constraints"})
         self.assertEqual(set(document["constraints"]), {"eligibility", "transition", "reject"})
         env = Environment()
-        return {key: env.program(env.compile(source))
+        return {key: compile_cel(source)
                 for key, source in document["constraints"].items()}
 
     def test_gherkin_syntax_and_acceptance_names(self):
