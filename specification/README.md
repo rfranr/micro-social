@@ -151,7 +151,7 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 
 ## Community-subscription functional review
 
-**Status:** paused for human clarification of [OQ-013](../discovery/open-questions.md). RF-002 is Accepted, but not implemented. Branch `feature/community-subscriptions` starts from latest fetched `origin/main`, `f489d34`, which merged persistent communities in PR #2. This iteration follows Beyond Codegen Framework v0.2 and the existing scoped-contract, tests-first and evidence conventions. No functional approval is inferred from regression results.
+**Status:** OQ-013 resolved by explicit human approval of idempotence and unique user-community pairs; [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification) records the decision. RF-002 is modeled; tests and implementation follow. The initial pause and baseline below are historical, superseded only for this approved clarification. Branch `feature/community-subscriptions` starts from latest fetched `origin/main`, `f489d34`, which merged persistent communities in PR #2. This iteration follows Beyond Codegen Framework v0.2 and the existing scoped-contract, tests-first and evidence conventions. No functional approval is inferred from regression results.
 
 ### Functional sources and impact
 
@@ -160,11 +160,25 @@ Reuse the existing Node test runner, validator, npm scripts, StrictDoc source ra
 - [RN-019](../requirements/business-rules.md#rn-019) remains Derived. RF-002 does not specify unsubscribe or its effects; do not adopt either implicitly. RF-009 notifications and OQ-006 access policies remain separate, unimplemented scope.
 - Reuse [`CommunityId` and `CommunitySnapshot`](../domain/communities.ts) rather than create another community model. Proposed bounded operations would use opaque caller-supplied user identities and existing community identities, with eligibility external to the contract, following the existing partial-contract convention. This is not authentication, a user registry or an access-policy decision.
 
-### Blocking question and proposed continuation
+### Initial blocking question and proposed continuation (historical)
 
 The accepted sources do not specify the outcome of subscribing an already subscribed user/community pair. Idempotent success, explicit rejection and a partial contract excluding repeats lead to different acceptance criteria. **Human decision required:** select one; none is adopted by this review. A bounded first-subscription contract is an available option, not an assumed approval.
 
 After clarification, continue with Gherkin and YAML + CEL, domain state/contracts, tests-first derivation, implementation and independent conformance checks. Intended deliverables are in-memory subscribe/inspect operations with many-to-many isolation and input/community preservation, using existing tooling and bidirectional relation annotations. These are proposed boundaries pending clarification, not normative specifications. No authentication, user management, notifications, storage, infrastructure, unsubscribe, new dependency or tooling is introduced. No runtime or structured specification change is made while the relevant acceptance criterion is unresolved.
+
+### Approved modeling and acceptance derivation
+
+The human selected idempotent success, not rejection or exclusion of repeats. [Gherkin](subscriptions.feature), [YAML + CEL](subscriptions.yaml) and [domain contracts](../docs/domain/policies.md#community-subscription-contracts) now model subscribe as set union of one pair and inspection as a read-only boolean observation. They reuse the existing community snapshot and preserve community state. Explicit relation ranges link all new DSL/model artifacts to RF-002, RN-003, RN-016, RN-022 and DD-006; DD-006 uses existing native UID metadata and is included in StrictDoc export. No new dependency or tooling is added.
+
+| Structured contract / source | Executable acceptance derivation |
+| --- | --- |
+| Subscribe without events or participation; RF-002, RN-016/RN-022 | Create an eventless community with the existing operation, subscribe an opaque user, inspect true; input and communities unchanged; projection contains no other relations |
+| Repeated subscribe; RF-002, approved DD-006 clarification | Subscribe an existing pair repeatedly; normal return, exactly one pair, entire domain state unchanged, other pairs preserved |
+| Many-to-many independence; RF-002/DD-006 | Two users and two communities; three subscribed pairs, fourth false; repeated read-only inspections |
+| CEL union, uniqueness and frame clauses | All 16 subsets of a two-user/two-community pair universe, each of four requested pairs, then repeat; assert union, frames, original snapshots and unique pairs |
+| Opaque identities and existing community reuse | Equal community themes do not merge identities; delimiter-like user/community strings do not collide |
+
+Gherkin is syntax-checked and manually derived into Node tests, not step-bound. CEL independently checks serialized actual results, with before-state captured before calls, plus deliberately invalid fixtures. No formal proof, account validation, access enforcement, event/participation implementation or notification delivery is claimed.
 
 ### Baseline verification evidence
 

@@ -76,6 +76,21 @@ This bounded thematic projection does not model the full governance node: owners
 
 Map keys provide unique identities; freshness and existing-identity requirements are preconditions, not an adopted duplicate/missing-identity error policy. No theme uniqueness, normalization, default, generated identity or community expiration rule is introduced. These contracts do not resolve OQ-001–OQ-008 or implement event associations/lifecycles.
 
+## Community subscription contracts
+
+Sources: [RF-002](../../requirements/functional.md#rf-002), [RN-003](../../requirements/business-rules.md#rn-003), [RN-016](../../requirements/business-rules.md#rn-016), [RN-022](../../requirements/business-rules.md#rn-022), [DD-006](../../decisions/006-independent-user-relations.md#community-subscription-clarification). [TypeScript model](../../domain/subscriptions.ts), [Gherkin](../../specification/subscriptions.feature), [CEL](../../specification/subscriptions.yaml), [acceptance tests](../../domain/subscriptions.test.ts), [review/evidence](../../specification/README.md#community-subscription-functional-review).
+
+The explicitly approved clarification makes subscription idempotent and each user-community pair unique. Use an in-memory projection containing the **existing `CommunitySnapshot`** and a collection of `{userId, communityId}` pairs with set semantics. User identities are opaque caller-supplied strings, not managed users. No separate subscription identity, timestamp, status, event reference or participant record is needed. Community themes do not determine subscription identity.
+
+### State and operation contracts
+
+Valid snapshots contain at most one subscription per pair, each referring to an existing community. Readonly types express an input obligation, not runtime freezing. All operations assume valid snapshots and an existing requested community; caller eligibility is external to this partial contract. Invalid/missing identities, authorization and concurrent changes are unspecified, consistent with community create/inspect contracts.
+
+- **Subscribe:** given a valid before-snapshot, user identity and existing community identity for an otherwise admissible request, return a snapshot whose subscriptions equal the previous set union that pair. Preserve every community and every other pair; leave the input unchanged. If already present, succeed with no domain-state change and no duplicate. Success is normal return, not a new API response/error convention. Object allocation/identity is not prescribed.
+- **Inspect:** given a valid snapshot, user identity and existing community identity, return whether that pair is present. Both present and absent results are specified; no domain state changes. No user registration is required or inferred.
+
+Many users may subscribe to one community and a user may subscribe to many communities independently. No event or participation precondition is added. Neither operation creates participation, event interest, interaction authority or notifications. Their absence in this bounded projection does not constitute application-level enforcement of RN-003 or implementations of event/participation operations. No unsubscribe, account management, authentication, access policy, storage, restart durability or infrastructure is introduced. RN-019 remains Derived; OQ-006/OQ-008 remain unresolved outside this slice.
+
 ## Ownership — accepted (DD-004)
 
 Let O(n) be direct owners and A(n) effective authority.

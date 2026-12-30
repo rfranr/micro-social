@@ -18,9 +18,9 @@ Trace: DD-001
 **UID**: RF-002 \
 **Status**: Accepted
 
-**Implementation:** Not implemented. [Functional review and baseline verification](../specification/README.md#community-subscription-functional-review) recorded; repeated-subscription semantics await human approval ([OQ-013](../discovery/open-questions.md)). No RF-002 conformance is claimed.
+**Implementation:** Modeled; implementation and conformance pending. Approved idempotence is recorded in [DD-006](../decisions/006-independent-user-relations.md#community-subscription-clarification); [domain contracts](../docs/domain/policies.md#community-subscription-contracts), [Gherkin](../specification/subscriptions.feature), [CEL](../specification/subscriptions.yaml) and [review/evidence](../specification/README.md#community-subscription-functional-review).
 
-Users may subscribe to communities.
+Users may subscribe to communities. Subscribing is idempotent: if the user is already subscribed to that community, the operation succeeds without changing domain state. Each user-community pair has at most one subscription.
 
 Trace: DD-001, DD-006
 
