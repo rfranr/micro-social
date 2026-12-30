@@ -35,7 +35,8 @@ export interface EventSnapshot {
 
 /**
  * @see ../docs/domain/policies.md#event-incorporation-contracts
- * Requires valid state, a fresh identity, existing community and eligible request.
+ * Requires otherwise valid state, actor kind and external eligibility.
+ * Duplicate event ID or nonexistent community throws plain Error without input changes.
  * Adds only that event, retaining provenance; preserves input and communities.
  * No social space, ownership, authorization or schedule is established.
  */
@@ -46,6 +47,9 @@ export function incorporateEvent(
   description: string,
   provenance: EventProvenance,
 ): EventSnapshot {
+  if (before.events.has(id) || !before.communities.has(communityId)) {
+    throw new Error('Invalid event incorporation request');
+  }
   const events = new Map(before.events);
   events.set(id, { communityId, description, provenance: { ...provenance } });
   return { communities: before.communities, events };

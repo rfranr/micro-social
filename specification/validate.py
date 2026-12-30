@@ -370,11 +370,24 @@ console.log(JSON.stringify({subscriptions, inspections}));
 
 
 class EventSpecificationTests(unittest.TestCase):
+    def test_rejection_predicate(self):
+        document = yaml.safe_load((HERE / "events.yaml").read_text())
+        env = Environment()
+        program = env.program(env.compile(document["constraints"]["reject"]))
+        for identity, community in [("", "c"), ("fresh", "missing"), ("", "missing")]:
+            state = dict(error="Error", requested=dict(id=identity, communityId=community),
+                         before=[dict(id="", description="retained")], after=[dict(id="", description="retained")],
+                         communities_before=[dict(id="c", theme="")], communities_after=[dict(id="c", theme="")])
+            self.assertTrue(bool(program.evaluate({"state": json_to_cel(state)})))
+            for change in [{"after": []}, {"communities_after": []}, {"error": "none"},
+                           {"requested": dict(id="fresh", communityId="c")}]:
+                self.assertFalse(bool(program.evaluate({"state": json_to_cel({**state, **change})})))
+
     # @relation(RF-004)
     def program(self):
         document = yaml.safe_load((HERE / "events.yaml").read_text())
         self.assertEqual(set(document), {"constraints"})
-        self.assertEqual(set(document["constraints"]), {"incorporate"})
+        self.assertEqual(set(document["constraints"]), {"incorporate", "reject"})
         env = Environment()
         return env.program(env.compile(document["constraints"]["incorporate"]))
 
@@ -382,7 +395,7 @@ class EventSpecificationTests(unittest.TestCase):
         feature = Parser().parse((HERE / "events.feature").read_text())
         scenarios = [child["scenario"] for child in feature["feature"]["children"]]
         tests = (HERE.parent / "domain" / "events.test.ts").read_text()
-        self.assertEqual(len(scenarios), 3)
+        self.assertEqual(len(scenarios), 4)
         for scenario in scenarios:
             self.assertGreaterEqual(len(scenario["steps"]), 5)
             self.assertIn(f"test('{scenario['name']}'", tests)
