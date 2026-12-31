@@ -167,10 +167,16 @@ class TraceabilityTests(unittest.TestCase):
             self.assertTrue(capabilities[name])
         for name in ("completionProvider", "renameProvider", "documentSymbolProvider"):
             self.assertFalse(capabilities.get(name))
+        conformance_sources = list((self.root / "specification" / "conformance").rglob("*.ts"))
         sources = (list((self.root / "specification").glob("*.feature"))
                    + list((self.root / "specification").glob("*.yaml"))
+                   + conformance_sources
                    + list((self.root / "domain").rglob("*.ts")))
         self.assertTrue(any(source.suffix == ".ts" for source in sources))
+        self.assertTrue({"event-removal.cases.ts", "event-removal.test.ts",
+                         "ephemeral-context-removal.cases.ts",
+                         "ephemeral-context-removal.test.ts", "cel.test.ts"}
+                        <= {source.name for source in conformance_sources})
         for source in sources:
             self.open(source)
         ids = sorted({match[1] for source in sources for match in RELATION.finditer(source.read_text())})
