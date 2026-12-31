@@ -115,7 +115,7 @@ console.log(JSON.stringify({ transitions, states }));
             **{filename: {"RF-007", "RN-023"} for filename in
                ("event-removal.feature", "event-removal.yaml", "../domain/event-removal.ts",
                 "../domain/event-removal.test.ts", "conformance/event-removal.cases.ts",
-                "conformance/event-removal.conformance.ts", "conformance/event-removal.test.ts",
+                "conformance/event-removal.test.ts",
                 "validation/test_event_removal.py")},
 
 

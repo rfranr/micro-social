@@ -1,34 +1,33 @@
 # Caller-invoked only. No clock or automatic lifecycle behavior.
+# Map snapshots use ordered {key, value} entries in the common observation.
 # @relation(RF-007, scope=range_start)
 # @relation(RN-023, scope=range_start)
 constraints:
   remove: >-
-    state.exception == '' && state.returned != {} &&
-    state.input_after == state.input_before &&
-    type(state.reference) == int && state.reference >= -9007199254740991 &&
-    state.reference <= 9007199254740991 &&
-    size(state.before.filter(e, e.id == state.id)) == 1 &&
-    state.before.filter(e, e.id == state.id).all(e,
-      'schedule' in e && state.reference >= e.schedule.end) &&
-    state.spaces_before.all(s, s.eventId != state.id) &&
-    size(state.after) == size(state.before) - 1 &&
-    !state.after.exists(e, e.id == state.id) &&
-    state.before.filter(e, e.id != state.id).all(b, state.after.exists(a, a == b)) &&
-    state.interests_after == state.interests_before.filter(i, i.eventId != state.id) &&
-    state.communities_after == state.communities_before &&
-    state.subscriptions_after == state.subscriptions_before &&
-    state.spaces_after == state.spaces_before &&
-    state.history_after == state.history_before &&
-    state.returned.events == state.after &&
-    state.returned.interests == state.interests_after
+    state.error == null && state.result != null &&
+    state.inputAfter == state.inputBefore &&
+    type(state.request.referenceTime) == int && state.request.referenceTime >= -9007199254740991 &&
+    state.request.referenceTime <= 9007199254740991 &&
+    size(state.inputBefore.events.filter(e, e.key == state.request.id)) == 1 &&
+    state.inputBefore.events.filter(e, e.key == state.request.id).all(e,
+      'schedule' in e.value && state.request.referenceTime >= e.value.schedule.end) &&
+    state.inputBefore.spaces.all(s, s.value.eventId != state.request.id) &&
+    size(state.result.events) == size(state.inputBefore.events) - 1 &&
+    !state.result.events.exists(e, e.key == state.request.id) &&
+    state.inputBefore.events.filter(e, e.key != state.request.id).all(b, state.result.events.exists(a, a == b)) &&
+    state.result.interests == state.inputBefore.interests.filter(i, i.eventId != state.request.id) &&
+    state.result.communities == state.inputBefore.communities &&
+    state.result.subscriptions == state.inputBefore.subscriptions &&
+    state.result.spaces == state.inputBefore.spaces &&
+    state.result.history == state.inputBefore.history
   reject: >-
-    state.error == 'Error' && state.exception != '' && state.returned == {} &&
-    state.input_after == state.input_before && state.after == state.before &&
-    !(type(state.reference) == int && state.reference >= -9007199254740991 &&
-      state.reference <= 9007199254740991 &&
-      size(state.before.filter(e, e.id == state.id)) == 1 &&
-      state.before.filter(e, e.id == state.id).all(e,
-        'schedule' in e && state.reference >= e.schedule.end) &&
-      state.spaces_before.all(s, s.eventId != state.id))
+    state.error != null && state.error.plain && state.error.name == 'Error' && state.result == null &&
+    state.inputAfter == state.inputBefore &&
+    !(type(state.request.referenceTime) == int && state.request.referenceTime >= -9007199254740991 &&
+      state.request.referenceTime <= 9007199254740991 &&
+      size(state.inputBefore.events.filter(e, e.key == state.request.id)) == 1 &&
+      state.inputBefore.events.filter(e, e.key == state.request.id).all(e,
+        'schedule' in e.value && state.request.referenceTime >= e.value.schedule.end) &&
+      state.inputBefore.spaces.all(s, s.value.eventId != state.request.id))
 # @relation(RN-023, scope=range_end)
 # @relation(RF-007, scope=range_end)

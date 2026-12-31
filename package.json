@@ -10,6 +10,7 @@
     "verify": "npm test && npm run test:spec && npm run typecheck"
   },
   "devDependencies": {
-    "@bufbuild/cel": "^0.6.2"
+    "@bufbuild/cel": "^0.6.2",
+    "yaml": "^2.9.1"
   }
 }
