@@ -1,7 +1,7 @@
 import { createCommunity } from '../../domain/communities.ts';
 import { incorporateEvent } from '../../domain/events.ts';
 import { createSocialSpace } from '../../domain/social-spaces.ts';
-import type { EphemeralContextSnapshot } from '../../domain/ephemeral-context-removal.ts';
+import type { IndividualHistorySummary, EphemeralContextSnapshot } from '../../domain/ephemeral-context-removal.ts';
 import type { InvitationStatus } from '../../domain/restricted-access.ts';
 
 // @relation(RF-008, scope=range_start)
@@ -13,6 +13,7 @@ export interface EphemeralRemovalCase {
   readonly expected: 'remove' | 'reject';
   readonly before: EphemeralContextSnapshot;
   readonly id: string;
+  readonly expectedHistory?: readonly IndividualHistorySummary[];
 }
 
 function base(): EphemeralContextSnapshot {
@@ -38,7 +39,8 @@ function base(): EphemeralContextSnapshot {
     participation: new Map([['s', new Set(['guest'])], ['other', new Set(['peer'])]]),
     interests: [{ userId: 'guest', eventId: 'e' }],
     subscriptions: [{ userId: 'guest', communityId: 'c' }],
-    history: [{ userId: 'guest', summary: 'existing' }],
+    history: [{ userId: 'guest', removedSocialSpaceCount: 2 },
+      { userId: 'unrelated', removedSocialSpaceCount: 9 }],
   } as EphemeralContextSnapshot;
 }
 
@@ -50,7 +52,31 @@ const descendant: EphemeralContextSnapshot = { ...standard,
   hierarchy: new Map([...standard.hierarchy, ['child', { parent: 's', configured: new Set(['chat']) }]]),
 };
 export const EPHEMERAL_REMOVAL_CASES: readonly EphemeralRemovalCase[] = [
-  { name: 'remove local context data only', expected: 'remove', before: standard, id: 's' },
+  { name: 'remove local context and increment existing summary', expected: 'remove', before: standard, id: 's',
+    expectedHistory: [{ userId: 'guest', removedSocialSpaceCount: 3 }, { userId: 'unrelated', removedSocialSpaceCount: 9 }] },
+  { name: 'new summary and opaque empty user identity', expected: 'remove', before: { ...standard,
+    participation: new Map([['s', new Set(['', 'new', 'new'])]]) }, id: 's',
+    expectedHistory: [...standard.history, { userId: '', removedSocialSpaceCount: 1 }, { userId: 'new', removedSocialSpaceCount: 1 }] },
+  { name: 'absent participation creates no summary', expected: 'remove', before: { ...standard,
+    participation: new Map() }, id: 's', expectedHistory: standard.history },
+  { name: 'empty participation creates no summary', expected: 'remove', before: { ...standard,
+    participation: new Map([['s', new Set()]]) }, id: 's', expectedHistory: standard.history },
+  { name: 'zero count increments', expected: 'remove', before: { ...standard,
+    history: [{ userId: 'guest', removedSocialSpaceCount: 0 }] }, id: 's',
+    expectedHistory: [{ userId: 'guest', removedSocialSpaceCount: 1 }] },
+  { name: 'maximum safe result', expected: 'remove', before: { ...standard,
+    history: [{ userId: 'guest', removedSocialSpaceCount: Number.MAX_SAFE_INTEGER - 1 }] }, id: 's',
+    expectedHistory: [{ userId: 'guest', removedSocialSpaceCount: Number.MAX_SAFE_INTEGER }] },
+  { name: 'unrelated maximum count is preserved', expected: 'remove', before: { ...standard,
+    history: [{ userId: 'unrelated', removedSocialSpaceCount: Number.MAX_SAFE_INTEGER }] }, id: 's',
+    expectedHistory: [{ userId: 'unrelated', removedSocialSpaceCount: Number.MAX_SAFE_INTEGER },
+      { userId: 'guest', removedSocialSpaceCount: 1 }] },
+  ...[Number.MAX_SAFE_INTEGER, -1, 0.5, Number.MAX_SAFE_INTEGER + 1, Infinity].map(count => ({
+    name: `invalid or overflowing count ${count} rejects atomically after another participant`,
+    expected: 'reject' as const, before: { ...standard,
+      participation: new Map([['s', new Set(['new', 'guest'])]]),
+      history: [{ userId: 'guest', removedSocialSpaceCount: count }] }, id: 's',
+  })),
   { name: 'missing space', expected: 'reject', before: standard, id: 'missing' },
   { name: 'missing associated event', expected: 'reject', before: missingEvent, id: 's' },
   { name: 'would orphan descendant hierarchy node', expected: 'reject', before: descendant, id: 's' },

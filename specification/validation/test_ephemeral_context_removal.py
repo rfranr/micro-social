@@ -13,7 +13,7 @@ class EphemeralContextRemovalSpecificationTests(unittest.TestCase):
         scenarios = validate_scenarios(
             HERE / "ephemeral-context-removal.feature",
             HERE.parent / "domain" / "ephemeral-context-removal.test.ts", minimum_steps=4)
-        self.assertEqual(len(scenarios), 1)
+        self.assertEqual(len(scenarios), 2)
 
 # @relation(DD-002, scope=range_end)
 # @relation(RF-016, scope=range_end)
