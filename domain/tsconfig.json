@@ -9,5 +9,5 @@
     "lib": ["ES2022"],
     "types": []
   },
-  "files": ["capabilities.ts", "communities.ts", "subscriptions.ts", "events.ts", "social-spaces.ts", "ownership.ts", "event-removal.ts", "../specification/conformance/event-removal.cases.ts", "../specification/conformance/cel.ts", "../specification/conformance/node.d.ts"]
+  "files": ["capabilities.ts", "communities.ts", "subscriptions.ts", "events.ts", "social-spaces.ts", "ownership.ts", "event-removal.ts", "ephemeral-context-removal.ts", "../specification/conformance/event-removal.cases.ts", "../specification/conformance/ephemeral-context-removal.cases.ts", "../specification/conformance/cel.ts", "../specification/conformance/node.d.ts"]
 }

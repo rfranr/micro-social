@@ -8,6 +8,7 @@ export function celInput(value: unknown): CelInput {
   if (typeof value === 'number') return Number.isInteger(value) ? BigInt(value) : value;
   if (value === null || typeof value === 'string' || typeof value === 'boolean' || typeof value === 'bigint') return value;
   if (value instanceof Map) return [...value].map(([key, item]) => celInput({ key, value: item }));
+  if (value instanceof Set) return [...value].map(celInput);
   if (Array.isArray(value)) return value.map(celInput);
   if (typeof value === 'object' && (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)) {
     return new Map(Object.entries(value).map(([key, item]) => [key, celInput(item)]));

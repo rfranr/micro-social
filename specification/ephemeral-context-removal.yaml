@@ -1,0 +1,33 @@
+# @relation(RF-008, scope=range_start)
+# @relation(RF-016, scope=range_start)
+# @relation(DD-002, scope=range_start)
+constraints:
+  remove: >-
+    state.error == null && state.result != null && state.inputAfter == state.inputBefore &&
+    size(state.inputBefore.spaces.filter(s, s.key == state.request.id)) == 1 &&
+    state.inputBefore.spaces.all(s, s.key != state.request.id || state.inputBefore.events.exists(e, e.key == s.value.eventId)) &&
+    !state.inputBefore.hierarchy.exists(n, n.value.parent == state.request.id) &&
+    !state.result.spaces.exists(s, s.key == state.request.id) &&
+    state.inputBefore.spaces.all(s, s.key == state.request.id || state.result.spaces.exists(a, a == s)) &&
+    !state.result.hierarchy.exists(n, n.key == state.request.id) &&
+    state.inputBefore.hierarchy.all(n, n.key == state.request.id || state.result.hierarchy.exists(a, a == n)) &&
+    !state.result.participation.exists(p, p.key == state.request.id) &&
+    state.inputBefore.participation.all(p, p.key == state.request.id || state.result.participation.exists(a, a == p)) &&
+    !state.result.invitations.exists(i, i.key == state.request.id) &&
+    state.inputBefore.invitations.all(i, i.key == state.request.id || state.result.invitations.exists(a, a == i)) &&
+    !state.result.accessPolicies.exists(p, p.key == state.request.id) &&
+    state.inputBefore.accessPolicies.all(p, p.key == state.request.id || state.result.accessPolicies.exists(a, a == p)) &&
+    !state.result.directOwners.exists(o, o.key == state.request.id) &&
+    state.inputBefore.directOwners.all(o, o.key == state.request.id || state.result.directOwners.exists(a, a == o)) &&
+    state.result.events == state.inputBefore.events && state.result.interests == state.inputBefore.interests &&
+    state.result.communities == state.inputBefore.communities && state.result.subscriptions == state.inputBefore.subscriptions &&
+    state.result.history == state.inputBefore.history
+  reject: >-
+    state.error != null && state.error.plain && state.error.name == 'Error' && state.result == null &&
+    state.inputAfter == state.inputBefore &&
+    !(size(state.inputBefore.spaces.filter(s, s.key == state.request.id)) == 1 &&
+      state.inputBefore.spaces.all(s, s.key != state.request.id || state.inputBefore.events.exists(e, e.key == s.value.eventId)) &&
+      !state.inputBefore.hierarchy.exists(n, n.value.parent == state.request.id))
+# @relation(DD-002, scope=range_end)
+# @relation(RF-016, scope=range_end)
+# @relation(RF-008, scope=range_end)

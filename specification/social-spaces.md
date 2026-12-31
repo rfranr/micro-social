@@ -157,6 +157,14 @@ This operation does not schedule an event or automatically activate a space. No 
 
 
 
+## RF-008 — Ephemeral context removal
+
+Human-approved bounded contract: [RF-008](../requirements/functional.md#rf-008), [RF-016](../requirements/functional.md#rf-016), [DD-002](../decisions/002-social-space.md), [DD-005](../decisions/005-ephemerality.md), and the [RF-008 clarification in OQ-001](../discovery/open-questions.md#oq-001). `removeSocialSpace` is explicit and caller-invoked; caller readiness and authorization are unverified obligations. It removes the target space and its participation, invitations, local access policy, direct ownership and capability node. Missing space, missing associated event, or descendant hierarchy nodes reject with plain `Error`; all rejections preserve the entire input. No descendant or event cascade occurs.
+
+Success preserves the associated event, event interests, communities, subscriptions, existing individual history and all unrelated state. It generates no summaries; RF-016 remains separate and OQ-004 remains open. OQ-001 remains open for other lifecycle questions. RF-007's approved event-removal contract is unchanged.
+
+The implementation is [domain/ephemeral-context-removal.ts](../domain/ephemeral-context-removal.ts). [Gherkin](ephemeral-context-removal.feature), [YAML/CEL](ephemeral-context-removal.yaml), [shared executable cases](conformance/ephemeral-context-removal.cases.ts), and [acceptance tests](../domain/ephemeral-context-removal.test.ts) trace the contract. Mandatory native CEL execution uses the existing common observation and evaluator; no operation-specific adapter is introduced. Actual cases cover success and each rejection boundary. CEL independently checks target-only removal, preservation of complete unrelated data/history, and plain-Error rejection; Node assertions check actual output and full input preservation. This finite matrix is not a proof over all snapshots. Otherwise-valid state and readonly use remain caller obligations.
+
 ## Functional artifacts
 
-[social-spaces.feature](social-spaces.feature) · [social-spaces.yaml](social-spaces.yaml)
+[social-spaces.feature](social-spaces.feature) · [social-spaces.yaml](social-spaces.yaml) · [ephemeral-context-removal.feature](ephemeral-context-removal.feature) · [ephemeral-context-removal.yaml](ephemeral-context-removal.yaml)
