@@ -40,6 +40,9 @@ def in_scope(root: Path, path: Path) -> bool:
         relative = path.relative_to(root)
     except ValueError:
         return False
+    if (len(relative.parts) > 2 and relative.parts[0] == "specification"
+            and relative.parts[1] == "conformance"):
+        return path.suffix == ".ts"
     return len(relative.parts) > 1 and path.suffix in SCOPES.get(relative.parts[0], set())
 
 
