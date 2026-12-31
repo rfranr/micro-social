@@ -45,7 +45,7 @@ Persistent: user identities, thematic communities, subscriptions, user antiquity
 
 Temporary: events, event interests, social spaces, participations, conversations and shared contextual data such as locations.
 
-Aggregate activity history is acceptable, but exact retained fields and privacy safeguards are not specified. Avoid reconstructing deleted social relationships or conversations; this is a proposed privacy safeguard to formalize, not a defined retention algorithm.
+The [RF-016 approved bounded history](../../requirements/functional.md#rf-016) stores only user ID and aggregate removed-Social-Space count, independent of surviving events/spaces. The [typed summary and removal operation](../../domain/ephemeral-context-removal.ts) atomically count unique current participants during successful removal, not users who left earlier. No contextual identities, relationships or content are retained in the summary. Broader fields, retention and privacy-management policy remain open in OQ-004.
 
 ## Example
 

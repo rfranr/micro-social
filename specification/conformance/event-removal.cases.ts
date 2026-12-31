@@ -1,6 +1,7 @@
 import { createCommunity } from '../../domain/communities.ts';
 import { incorporateEvent, scheduleEvent } from '../../domain/events.ts';
 import { createSocialSpace } from '../../domain/social-spaces.ts';
+import type { IndividualHistorySummary } from '../../domain/ephemeral-context-removal.ts';
 import type { EventRemovalSnapshot } from '../../domain/event-removal.ts';
 
 // @relation(RF-007, scope=range_start)
@@ -8,7 +9,7 @@ import type { EventRemovalSnapshot } from '../../domain/event-removal.ts';
 
 export type EventRemovalTestSnapshot = EventRemovalSnapshot & {
   readonly subscriptions: readonly { readonly userId: string; readonly communityId: string }[];
-  readonly history: readonly { readonly userId: string; readonly summary: string }[];
+  readonly history: readonly IndividualHistorySummary[];
 };
 
 export interface EventRemovalCase {
@@ -30,7 +31,7 @@ function base(): EventRemovalTestSnapshot {
     interests: [{ userId: 'alice', eventId: 'done' }, { userId: 'bob', eventId: 'other' }],
     spaces: new Map(),
     subscriptions: [{ userId: 'alice', communityId: 'community' }],
-    history: [{ userId: 'alice', summary: 'retained' }],
+    history: [{ userId: 'alice', removedSocialSpaceCount: 2 }],
   };
 }
 

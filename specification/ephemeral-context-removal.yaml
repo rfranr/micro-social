@@ -7,27 +7,42 @@ constraints:
     size(state.inputBefore.spaces.filter(s, s.key == state.request.id)) == 1 &&
     state.inputBefore.spaces.all(s, s.key != state.request.id || state.inputBefore.events.exists(e, e.key == s.value.eventId)) &&
     !state.inputBefore.hierarchy.exists(n, n.value.parent == state.request.id) &&
-    !state.result.spaces.exists(s, s.key == state.request.id) &&
+    state.result.spaces == state.inputBefore.spaces.filter(s, s.key != state.request.id) &&
     state.inputBefore.spaces.all(s, s.key == state.request.id || state.result.spaces.exists(a, a == s)) &&
-    !state.result.hierarchy.exists(n, n.key == state.request.id) &&
+    state.result.hierarchy == state.inputBefore.hierarchy.filter(n, n.key != state.request.id) &&
     state.inputBefore.hierarchy.all(n, n.key == state.request.id || state.result.hierarchy.exists(a, a == n)) &&
-    !state.result.participation.exists(p, p.key == state.request.id) &&
+    state.result.participation == state.inputBefore.participation.filter(p, p.key != state.request.id) &&
     state.inputBefore.participation.all(p, p.key == state.request.id || state.result.participation.exists(a, a == p)) &&
-    !state.result.invitations.exists(i, i.key == state.request.id) &&
+    state.result.invitations == state.inputBefore.invitations.filter(i, i.key != state.request.id) &&
     state.inputBefore.invitations.all(i, i.key == state.request.id || state.result.invitations.exists(a, a == i)) &&
-    !state.result.accessPolicies.exists(p, p.key == state.request.id) &&
+    state.result.accessPolicies == state.inputBefore.accessPolicies.filter(p, p.key != state.request.id) &&
     state.inputBefore.accessPolicies.all(p, p.key == state.request.id || state.result.accessPolicies.exists(a, a == p)) &&
-    !state.result.directOwners.exists(o, o.key == state.request.id) &&
+    state.result.directOwners == state.inputBefore.directOwners.filter(o, o.key != state.request.id) &&
     state.inputBefore.directOwners.all(o, o.key == state.request.id || state.result.directOwners.exists(a, a == o)) &&
     state.result.events == state.inputBefore.events && state.result.interests == state.inputBefore.interests &&
     state.result.communities == state.inputBefore.communities && state.result.subscriptions == state.inputBefore.subscriptions &&
-    state.result.history == state.inputBefore.history
+    state.result.history.all(h,
+      size(h) == 2 && type(h.removedSocialSpaceCount) == int &&
+      h.removedSocialSpaceCount >= 0 && h.removedSocialSpaceCount <= 9007199254740991 &&
+      size(state.result.history.filter(a, a.userId == h.userId)) == 1 &&
+      (state.inputBefore.history.exists(b, b.userId == h.userId) ||
+        state.inputBefore.participation.exists(p, p.key == state.request.id && h.userId in p.value))) &&
+    state.inputBefore.history.all(b, state.result.history.exists(h, h.userId == b.userId &&
+      h.removedSocialSpaceCount == b.removedSocialSpaceCount +
+        (state.inputBefore.participation.exists(p, p.key == state.request.id && b.userId in p.value) ? 1 : 0))) &&
+    state.inputBefore.participation.all(p, p.key != state.request.id || p.value.all(u,
+      state.result.history.exists(h, h.userId == u &&
+        (state.inputBefore.history.exists(b, b.userId == u) || h.removedSocialSpaceCount == 1))))
   reject: >-
     state.error != null && state.error.plain && state.error.name == 'Error' && state.result == null &&
     state.inputAfter == state.inputBefore &&
     !(size(state.inputBefore.spaces.filter(s, s.key == state.request.id)) == 1 &&
       state.inputBefore.spaces.all(s, s.key != state.request.id || state.inputBefore.events.exists(e, e.key == s.value.eventId)) &&
-      !state.inputBefore.hierarchy.exists(n, n.value.parent == state.request.id))
+      !state.inputBefore.hierarchy.exists(n, n.value.parent == state.request.id) &&
+      state.inputBefore.history.all(h,
+        !state.inputBefore.participation.exists(p, p.key == state.request.id && h.userId in p.value) ||
+        (type(h.removedSocialSpaceCount) == int && h.removedSocialSpaceCount >= 0 &&
+          h.removedSocialSpaceCount < 9007199254740991)))
 # @relation(DD-002, scope=range_end)
 # @relation(RF-016, scope=range_end)
 # @relation(RF-008, scope=range_end)
