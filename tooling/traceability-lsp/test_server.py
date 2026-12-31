@@ -135,6 +135,17 @@ class TraceabilityTests(unittest.TestCase):
             "line": number, "character": len(prefix.encode("utf-16-le")) // 2,
         }}
 
+    def relation_params(self, path, uid, text=None, occurrence=0, offset=0):
+        text = path.read_text() if text is None else text
+        matches = [(number, match) for number, line in enumerate(text.splitlines())
+                   for match in RELATION.finditer(line) if match[1] == uid]
+        number, match = matches[occurrence]
+        column = match.start(1) + offset
+        prefix = text.splitlines()[number][:column]
+        return {"textDocument": {"uri": path.as_uri()}, "position": {
+            "line": number, "character": len(prefix.encode("utf-16-le")) // 2,
+        }}
+
     def ask(self, operation, params, include=False):
         params = dict(params)
         if operation == "references":
@@ -177,7 +188,7 @@ class TraceabilityTests(unittest.TestCase):
                            for occurrence in range(sum(match[1] == uid
                                for match in RELATION.finditer(source.read_text())))]
                 for source, occurrence in queries:
-                    params = self.params(source, uid, occurrence=occurrence)
+                    params = self.relation_params(source, uid, occurrence=occurrence)
                     definitions = self.ask("definition", params)
                     self.assertEqual(sorted(item["uri"] for item in definitions), sorted(expected_definitions))
                     for location in definitions:
@@ -193,6 +204,25 @@ class TraceabilityTests(unittest.TestCase):
                     declaration_params = {"textDocument": {"uri": definitions[0]["uri"]},
                                           "position": definitions[0]["range"]["start"]}
                     self.assertEqual(self.ask("references", declaration_params), references)
+
+    def test_relation_queries_use_marker_positions_not_ordinary_uid_text(self):
+        self.initialize()
+        source = self.root / "specification" / "relation-position-regression.feature"
+        text = ("# @relation(RF-008, scope=range_start)\n"
+                "Scenario: RF-008 appears as ordinary prose between markers\n"
+                "# @relation(RF-008, scope=range_end)\n")
+        source.write_text(text)
+        self.open(source, text)
+        expected_definition = (self.root / "requirements" / "functional.md").as_uri()
+        marker_lines = [0, 2]
+        for occurrence, line in enumerate(marker_lines):
+            params = self.relation_params(source, "RF-008", text, occurrence)
+            self.assertEqual(params["position"]["line"], line)
+            definitions = self.ask("definition", params)
+            self.assertEqual([item["uri"] for item in definitions], [expected_definition])
+            references = self.ask("references", params)
+            self.assertTrue(any(item["uri"] == source.as_uri() and
+                                item["range"]["start"]["line"] == line for item in references))
 
     def test_hyphens_cursor_boundaries_and_same_line_multiple_references(self):
         self.initialize()

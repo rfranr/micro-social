@@ -7,7 +7,7 @@ import { EPHEMERAL_REMOVAL_CASES } from '../specification/conformance/ephemeral-
 // @relation(RF-016, scope=range_start)
 // @relation(DD-002, scope=range_start)
 
-test('Remove only target social-space context or reject atomically', () => {
+test('RF-008 removes only target social-space context or rejects atomically', () => {
   for (const { name, expected, before, id } of EPHEMERAL_REMOVAL_CASES) {
     const original = structuredClone(before);
     if (expected === 'reject') {
