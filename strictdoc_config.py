@@ -36,6 +36,8 @@ def create_config() -> ProjectConfig:
             "/specification/scheduling.yaml",
             "/specification/event-removal.feature",
             "/specification/event-removal.yaml",
+            "/specification/ephemeral-context-removal.feature",
+            "/specification/ephemeral-context-removal.yaml",
             "/specification/social-spaces.feature",
             "/specification/social-spaces.yaml",
         ],

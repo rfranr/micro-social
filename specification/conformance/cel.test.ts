@@ -21,6 +21,10 @@ test('Common observation normalization preserves numeric types, nested state and
   assert.notDeepEqual(celInput(new Map([['a', 1], ['b', 2]])), celInput(new Map([['b', 2], ['a', 1]])));
 });
 
+test('Common normalization handles sets as ordered CEL lists', () => {
+  assert.deepEqual(celInput(new Set(['chat', 'map'])), ['chat', 'map']);
+});
+
 test('Conformance fails closed on false, CEL errors, malformed expressions and unknown selectors', () => {
   assert.throws(() => conformance({ bad: '(' }));
   const verify = conformance({ false: 'false', error: 'state.missing == 1', nonBoolean: '1' });

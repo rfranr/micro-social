@@ -88,6 +88,8 @@ Trace: DD-002, OQ-001, RN-023
 **UID**: RF-008 \
 **Status**: Accepted
 
+**Implementation:** Implemented and verified for explicit caller-invoked `removeSocialSpace`: removes the target space's participation, invitations, local access policy, direct ownership and capability node; rejects missing space, missing associated event and descendant hierarchy nodes with plain Error and entire-input preservation. Preserves its event, interests, communities, subscriptions, existing individual history and all unrelated state. Caller readiness and authorization remain unverified. See [contract/evidence](../specification/social-spaces.md#rf-008-ephemeral-context-removal), [operation](../domain/ephemeral-context-removal.ts), [acceptance tests](../domain/ephemeral-context-removal.test.ts), [Gherkin/CEL](../specification/ephemeral-context-removal.feature) and [shared executable cases](../specification/conformance/ephemeral-context-removal.cases.ts). RF-016 remains separate; OQ-001/OQ-004 remain open.
+
 Event and social-space relationships are ephemeral and removed with their context.
 
 Trace: DD-002, DD-005
@@ -181,6 +183,8 @@ Trace: DD-004, RN-013–015, RN-024. [Contracts](../specification/ownership.md#b
 **Status**: Accepted
 
 Preserve individual history summaries independently of removed social contexts.
+
+**Implementation:** Existing individual history is preserved without generating summaries during RF-008 context removal. RF-016's broader history-summary behavior is not implemented by that operation; exact fields, generation and retention remain open in OQ-004. See [RF-008 contract/evidence](../specification/social-spaces.md#rf-008-ephemeral-context-removal).
 
 Trace: DD-005
 
