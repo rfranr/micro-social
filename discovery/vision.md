@@ -1,6 +1,9 @@
 # Product vision
 
-**VP-001 — Event-centric social interaction (Accepted)**
+## VP-001 — Event-centric social interaction
+
+**UID**: VP-001 \
+**Status**: Accepted
 
 A micro-social platform where events are the primary unit of social interaction. Events are imported or registered by users and automated agents. People discover events, express interest, and join temporary social spaces associated with them.
 
