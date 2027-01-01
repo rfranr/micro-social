@@ -48,7 +48,7 @@ curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
 .venv/bin/python -m pip check
 ```
 
-No `npm install` is needed. Type checking reuses `npx --yes --package typescript@5.9.3`; npm obtains that pinned compiler on demand or reuses its cache.
+Install the lockfile-pinned Node dependencies with `npm ci`; the native CEL tests use them. Type checking uses `npx --yes --package typescript@5.9.3`, which obtains that pinned compiler on demand or reuses its cache.
 
 ### Daily verification
 
@@ -61,19 +61,20 @@ Runs these commands in order, stopping immediately if any fails:
 | Command | Validation |
 |---|---|
 | `npm test` | All `domain/*.test.ts` tests using `node:test` |
-| `npm run test:spec` | Existing Gherkin/CEL validator using `.venv/bin/python` |
-| `npm run typecheck` | Existing TypeScript 5.9.3 compiler command and `domain/tsconfig.json` |
+| `npm run test:spec` | Native TypeScript conformance tests and the Python Gherkin/CEL validator |
+| `npm run typecheck` | TypeScript 5.9.3 compiler with `domain/tsconfig.json` |
+| `npm run test:traceability` | Fresh temporary StrictDoc export; checks native file relations and backlinks for RN-010, RF-014, RF-016 and DD-005 |
 
-Expected: 71 passing Node tests, 36 passing specification tests, and successful TypeScript compilation. Gherkin scenarios have manually derived executable domain tests; Gherkin itself is parsed, without application step bindings. See the [restricted-access verification evidence](specification/restricted-access.md#restricted-access-conformance) for the latest coverage and limitations.
+Expected: 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and one HTML traceability regression test. Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
 
-### Generate specification documentation (independent)
+### Generate specification documentation
 
-StrictDoc export is not part of `npm run verify`. Run it separately when needed:
+The regression test discards its temporary export. To keep HTML for browsing, run:
 
 ```sh
 .venv/bin/strictdoc export . --output-dir build/specification --no-parallelization
 ```
 
-Open `build/specification/html/index.html`. Navigate to **Functional requirements → RF-001 / RF-002 / RF-003 / RF-004 / RF-010 / RF-011 / RF-012 / RF-014 / RF-015 / RF-018**, **Business rules → RN-003 / RN-004 / RN-005 / RN-006 / RN-007 / RN-009 / RN-012 / RN-013 / RN-014 / RN-015 / RN-016 / RN-022 / RN-024 / RN-026**, or the **Decision** sections of **DD-001 / DD-002 / DD-003 / DD-004 / DD-006 / DD-007**. Their native **RELATIONS (File)** links open the annotated Gherkin and CEL ranges; requirement links on those source pages return directly to the original document's UID.
+Open `build/specification/html/index.html` and select **Business rules → RN-010**. Under **RELATIONS (File)**, open `capabilities.feature`, `capabilities.yaml`, `capabilities.ts` and `capabilities.test.ts`. On each source page, use **Go to requirement in document** for RN-010 to return to the rule, or use the RF-014 entry to reach the functional requirement. For native conformance, try **Functional requirements → RF-016**, which also links to the shared TypeScript cases and their native test runner.
 
-The root `strictdoc_config.py` exports only the authoritative functional requirements, business rules and decisions DD-001/DD-002/DD-003/DD-004/DD-006/DD-007, plus twenty DSL source files. Repository READMEs and their manual navigation are not exported. Experiments, generated output and virtual environments are excluded; generated output and `.venv` are also ignored by Git.
+`strictdoc_config.py` exports authoritative functional requirements, business rules and decisions DD-001–DD-007. Source inclusion covers the listed Gherkin and YAML/CEL files, domain TypeScript and native conformance cases and tests. Only recognized `@relation` markers create native graph edges; prose links and unannotated helpers do not. Repository READMEs are not exported. Generated HTML is ignored by Git.

@@ -7,6 +7,7 @@ import type { UserId } from './subscriptions.ts';
 // @relation(RF-008, scope=range_start)
 // @relation(RF-016, scope=range_start)
 // @relation(DD-002, scope=range_start)
+// @relation(DD-005, scope=range_start)
 
 /** Aggregate only: no retained context identities or relationships. */
 export interface IndividualHistorySummary {
@@ -60,6 +61,7 @@ export function removeSocialSpace<T extends EphemeralContextSnapshot>(before: T,
   return { ...before, spaces, participation, invitations, accessPolicies, directOwners, hierarchy, history };
 }
 
+// @relation(DD-005, scope=range_end)
 // @relation(DD-002, scope=range_end)
 // @relation(RF-016, scope=range_end)
 // @relation(RF-008, scope=range_end)

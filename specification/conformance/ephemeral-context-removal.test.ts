@@ -11,6 +11,7 @@ import { EPHEMERAL_REMOVAL_CASES } from './ephemeral-context-removal.cases.ts';
 // @relation(RF-008, scope=range_start)
 // @relation(RF-016, scope=range_start)
 // @relation(DD-002, scope=range_start)
+// @relation(DD-005, scope=range_start)
 test('RF-008 mandatory executable CEL conformance: all actual cases', () => {
   const constraints = constraintsFromYaml(readFileSync(new URL('../ephemeral-context-removal.yaml', import.meta.url), 'utf8'));
   assert.deepEqual(Object.keys(constraints).sort(), ['reject', 'remove']);
@@ -39,6 +40,7 @@ test('RF-016 native CEL: summaries survive removal of all contexts and event', (
   assert.equal(removed.events.size, 0);
   assert.deepEqual(removed.history, [...base.history, { userId: 'peer', removedSocialSpaceCount: 1 }]);
 });
+// @relation(DD-005, scope=range_end)
 // @relation(DD-002, scope=range_end)
 // @relation(RF-016, scope=range_end)
 // @relation(RF-008, scope=range_end)

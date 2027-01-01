@@ -6,8 +6,9 @@
     "test": "node --test domain/*.test.ts",
     "test:spec": "npm run test:spec:native && .venv/bin/python specification/validate.py",
     "test:spec:native": "node --test specification/conformance/event-removal.test.ts specification/conformance/ephemeral-context-removal.test.ts && node --test specification/conformance/cel.test.ts",
+    "test:traceability": ".venv/bin/python specification/test_strictdoc_traceability.py",
     "typecheck": "npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json",
-    "verify": "npm test && npm run test:spec && npm run typecheck"
+    "verify": "npm test && npm run test:spec && npm run typecheck && npm run test:traceability"
   },
   "devDependencies": {
     "@bufbuild/cel": "^0.6.2",

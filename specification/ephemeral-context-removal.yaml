@@ -1,6 +1,7 @@
 # @relation(RF-008, scope=range_start)
 # @relation(RF-016, scope=range_start)
 # @relation(DD-002, scope=range_start)
+# @relation(DD-005, scope=range_start)
 constraints:
   remove: >-
     state.error == null && state.result != null && state.inputAfter == state.inputBefore &&
@@ -43,6 +44,7 @@ constraints:
         !state.inputBefore.participation.exists(p, p.key == state.request.id && h.userId in p.value) ||
         (type(h.removedSocialSpaceCount) == int && h.removedSocialSpaceCount >= 0 &&
           h.removedSocialSpaceCount < 9007199254740991)))
+# @relation(DD-005, scope=range_end)
 # @relation(DD-002, scope=range_end)
 # @relation(RF-016, scope=range_end)
 # @relation(RF-008, scope=range_end)

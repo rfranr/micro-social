@@ -1,9 +1,10 @@
 # DD-005 — Ephemeral social data and persistent individual history
 
+## Decision
+
 **UID**: DD-005 \
 **Status**: Accepted
 
-## Decision
 Event-associated relationships and social-context data disappear when their temporary lifecycle ends. Individual identity, antiquity and permitted activity summaries may persist. Individual history is independent of retaining social conversations or participant relationships.
 
 ### Bounded RF-008 clarification
