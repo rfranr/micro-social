@@ -7,6 +7,7 @@ import { EPHEMERAL_REMOVAL_CASES } from '../specification/conformance/ephemeral-
 // @relation(RF-008, scope=range_start)
 // @relation(RF-016, scope=range_start)
 // @relation(DD-002, scope=range_start)
+// @relation(DD-005, scope=range_start)
 
 test('RF-008 removes only target social-space context or rejects atomically', () => {
   for (const { name, expected, before, id, expectedHistory } of EPHEMERAL_REMOVAL_CASES) {
@@ -69,6 +70,7 @@ test('RF-016 rejects a NaN affected counter without mutation', () => {
   assert.deepEqual(before, original);
 });
 
+// @relation(DD-005, scope=range_end)
 // @relation(DD-002, scope=range_end)
 // @relation(RF-016, scope=range_end)
 // @relation(RF-008, scope=range_end)

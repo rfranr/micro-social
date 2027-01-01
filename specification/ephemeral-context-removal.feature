@@ -1,6 +1,7 @@
 # @relation(RF-008, scope=range_start)
 # @relation(RF-016, scope=range_start)
 # @relation(DD-002, scope=range_start)
+# @relation(DD-005, scope=range_start)
 Feature: Explicit social-space context removal
   Scenario: RF-008 removes only target social-space context or rejects atomically
     Given a social space with local context state and no descendant hierarchy node
@@ -15,6 +16,7 @@ Feature: Explicit social-space context removal
     Then only users still participating at each removal are counted
     And repeated removal or overflow rejects preserving the entire input
 
+# @relation(DD-005, scope=range_end)
 # @relation(DD-002, scope=range_end)
 # @relation(RF-016, scope=range_end)
 # @relation(RF-008, scope=range_end)

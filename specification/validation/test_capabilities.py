@@ -117,12 +117,12 @@ console.log(JSON.stringify({ transitions, states }));
                 "../domain/event-removal.test.ts", "conformance/event-removal.cases.ts",
                 "conformance/event-removal.test.ts",
                 "validation/test_event_removal.py")},
-            **{filename: {"RF-008", "RF-016", "DD-002"} for filename in
+            "validation/test_ephemeral_context_removal.py": {"RF-008", "RF-016", "DD-002"},
+            **{filename: {"RF-008", "RF-016", "DD-002", "DD-005"} for filename in
                ("ephemeral-context-removal.feature", "ephemeral-context-removal.yaml",
                 "../domain/ephemeral-context-removal.ts", "../domain/ephemeral-context-removal.test.ts",
                 "conformance/ephemeral-context-removal.cases.ts",
-                "conformance/ephemeral-context-removal.test.ts",
-                "validation/test_ephemeral_context_removal.py")},
+                "conformance/ephemeral-context-removal.test.ts")},
 
 
 

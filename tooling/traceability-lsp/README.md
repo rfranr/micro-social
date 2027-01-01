@@ -18,16 +18,16 @@ After reading the [client review](#generic-client-review), install **Generic LSP
 
 Open this repository root as a **single folder** in a trusted VS Code window. For WSL, use **Reopen Folder in WSL** and install the client in that WSL extension host: a Windows-local extension host cannot launch this Linux virtualenv. The committed `.vscode/settings.json` targets Linux/macOS paths. A native Windows setup would need its own virtualenv and a project-local command pointing at `./tooling/traceability-lsp/.venv/Scripts/python.exe`; that configuration is untested.
 
-Once installed, normal editing needs **no terminal commands, manual server startup or HTML generation**. The client activates automatically on startup and immediately starts the server (even before a supported document opens); it registers providers for `markdown`, `feature` and `yaml`. Open a supported source and use **Go to Definition**, **Find All References**, or hover **on the identifier itself**, including its hyphens. This startup behavior is established by source review, not an executed VS Code integration test. If setup is changed after startup, reload the window. Errors appear in **Output → Generic LSP Client**.
+Once installed, normal editing needs **no terminal commands, manual server startup or HTML generation**. The client activates automatically on startup and immediately starts the server (even before a supported document opens); it registers providers for `markdown`, `feature`, `yaml` and `typescript`. Open a supported source and use **Go to Definition**, **Find All References**, or hover **on the identifier itself**, including its hyphens. This startup behavior is established by source review, not an executed VS Code integration test. If setup is changed after startup, reload the window. Errors appear in **Output → Generic LSP Client**.
 
 ## Source conventions and behavior
 
 - Definitions: standalone `**UID**: RN-009` lines, with an optional trailing Markdown backslash, in `requirements/**/*.md` and `decisions/**/*.md`.
-- References: the first identifier in `@relation(RN-009, ...)` or `@relation(RN-009)` in `specification/**/*.feature`, `**/*.yaml`, and `**/*.yml`. Start and end annotations are separate reference locations.
+- References: the first identifier in `@relation(RN-009, ...)` or `@relation(RN-009)` in Gherkin and YAML under `specification/`, and TypeScript under `domain/` and `specification/conformance/`. Start and end annotations are separate reference locations. StrictDoc uses the same markers but applies its own export allowlist and renders recognized start/end pairs as ranges, so its HTML links are not a count of LSP reference locations.
 - IDs are case-sensitive alphanumeric segments separated by hyphens, with no fixed prefix, number or length. Only these marked occurrences are selectable; headings, prose IDs and other annotation arguments are not links.
 - Definition returns all matching declarations. References returns every matching annotation, adding declarations only when LSP `includeDeclaration` is true. Unresolved annotations still have references, return an empty definition list, and show an explicit unresolved hover. Ordinary text returns no hover.
 - Hover shows the declaration's source-relative path and its text up to the next Markdown heading or UID line, including status and description. Plain text avoids interpreting source Markdown as active links. Duplicate declarations are all returned/shown; no arbitrary winner is chosen.
-- The first `initialize.workspaceFolders` folder is the root, with `rootUri` as fallback. No root means no search; cwd is never used as a fallback. Only the three directories above are searched. Resolved paths outside the allowed scope, including escaping symlinks, are excluded.
+- The first `initialize.workspaceFolders` folder is the root, with `rootUri` as fallback. No root means no search; cwd is never used as a fallback. Only `requirements/`, `decisions/`, `domain/` and `specification/` are searched, with the file-type restrictions above. Resolved paths outside the allowed scope, including escaping symlinks, are excluded.
 - Each request rescans sources. Open synchronized buffers override disk, including new unsaved files; closing a buffer restores disk truth. Unopened disk edits, additions and deletions appear on the next request. Positions use pygls's negotiated encoding (VS Code's default is UTF-16).
 
 ## Generic client review
@@ -58,7 +58,7 @@ tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/tracea
 - Workspace-folder precedence over rootUri, rootUri fallback, missing root, unrelated cwd, restricted directories and symlink escape.
 - The exact executable/arguments from project-local VS Code settings launched from the repository root, still as a protocol test without VS Code.
 
-The existing `.venv/bin/python specification/validate.py` also passes all three tests (including seven CEL cases), unchanged. The existing `.venv/bin/strictdoc export . --output-dir build/specification --no-parallelization` succeeds with the original three documents and two sources. Tooling dependency `pip check` passes.
+Run `npm run test:traceability` separately to check the native StrictDoc HTML graph. The LSP protocol suite checks source locations and does not depend on generated HTML.
 
 **Actual VS Code integration: not tested.** Only client source/package and the installed `dev800.cucumber` manifest (`feature` language ID) were inspected. No client installation, automatic activation, provider registration or UI navigation was exercised in an extension host. The available VS Code CLI is Windows-side; the test interpreter is Linux-side.
 
@@ -66,7 +66,7 @@ Manual editor acceptance check after one-time installation:
 
 1. Open the root in the matching Linux/WSL extension host; open `specification/capabilities.feature`. Confirm automatic startup in Generic LSP Client output without running a terminal command.
 2. Go to Definition on `RN-009`: land on its UID in `requirements/business-rules.md`. Hover should show its status and rule text.
-3. Find All References from the UID: see four annotations across Gherkin and YAML (possibly also the declaration, depending on client context). Check `DD-003` resolves to its decision document.
+3. Find All References from the UID: check that Gherkin, YAML and TypeScript annotations appear (the declaration may also appear, depending on client context). Check `DD-003` resolves to its decision document.
 4. In disposable unsaved buffers, edit a UID/reference and insert lines above it. Repeat navigation and hover; undo changes afterward. Check an unresolved annotation returns no definition.
 
 ## Limits

@@ -7,6 +7,7 @@ import type { InvitationStatus } from '../../domain/restricted-access.ts';
 // @relation(RF-008, scope=range_start)
 // @relation(RF-016, scope=range_start)
 // @relation(DD-002, scope=range_start)
+// @relation(DD-005, scope=range_start)
 
 export interface EphemeralRemovalCase {
   readonly name: string;
@@ -82,6 +83,7 @@ export const EPHEMERAL_REMOVAL_CASES: readonly EphemeralRemovalCase[] = [
   { name: 'would orphan descendant hierarchy node', expected: 'reject', before: descendant, id: 's' },
 ];
 
+// @relation(DD-005, scope=range_end)
 // @relation(DD-002, scope=range_end)
 // @relation(RF-016, scope=range_end)
 // @relation(RF-008, scope=range_end)
