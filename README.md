@@ -63,7 +63,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm test` | All `domain/*.test.ts` tests using `node:test` |
 | `npm run test:spec` | Native TypeScript conformance tests and the Python Gherkin/CEL validator |
 | `npm run typecheck` | TypeScript 5.9.3 compiler with `domain/tsconfig.json` |
-| `npm run test:traceability` | Fresh temporary StrictDoc export; checks native file relations and backlinks for RN-010, RF-014, RF-016 and DD-005 |
+| `npm run test:traceability` | Fresh temporary StrictDoc export; checks both directions of the document trace graph and verifies native source links, backlinks and line anchors |
 
 Expected: 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and one HTML traceability regression test. Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
 
@@ -77,4 +77,6 @@ The regression test discards its temporary export. To keep HTML for browsing, ru
 
 Open `build/specification/html/index.html` and select **Business rules → RN-010**. Under **RELATIONS (File)**, open `capabilities.feature`, `capabilities.yaml`, `capabilities.ts` and `capabilities.test.ts`. On each source page, use **Go to requirement in document** for RN-010 to return to the rule, or use the RF-014 entry to reach the functional requirement. For native conformance, try **Functional requirements → RF-016**, which also links to the shared TypeScript cases and their native test runner.
 
-`strictdoc_config.py` exports authoritative functional requirements, business rules and decisions DD-001–DD-007. Source inclusion covers the listed Gherkin and YAML/CEL files, domain TypeScript and native conformance cases and tests. Only recognized `@relation` markers create native graph edges; prose links and unannotated helpers do not. Repository READMEs are not exported. Generated HTML is ignored by Git.
+To follow a document trace, open **Functional requirements → RF-014** and select **DD-003 (Decision basis)** under **RELATIONS (Parent)**. On DD-003, select **RF-014 (Basis for)** under **RELATIONS (Child)** to return. These are native StrictDoc relations; the role labels in [`traceability.gra.md`](traceability.gra.md) distinguish decision and vision bases, governing rules, open issues, and illustrative scenarios. An open-issue link does not imply approval or resolution.
+
+`strictdoc_config.py` selects the exported documents and source files. For source traceability, recognized `@relation` markers continue to link Gherkin, YAML/CEL, TypeScript and executable tests to their specification UIDs. Ordinary Markdown links are separate: StrictDoc does not rewrite relative repository paths to generated HTML pages. Follow those citations from the repository Markdown. Repository READMEs are not exported. Generated HTML is ignored by Git.

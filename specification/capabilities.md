@@ -1,5 +1,7 @@
 # Capabilities
 
+**Grammar**: @traceability
+
 ## Capability contract review
 
 **Status:** the bounded TypeScript domain model is provisionally approved by the human request for this iteration; the two operations are implemented and verified as recorded below. OQ-005 remains open and no additional functional semantics are adopted. Initial source review baseline: `276d314e4e4d37a8df4b502d5fb0c981a1e8f184` on `feature/specification-workspace`; implementation starts from `bd8f035`, with tests committed first as `396dbe3`. This branch follows Beyond Codegen Framework v0.2 (provisional). The existing Gherkin and CEL expressions are unchanged.
@@ -78,7 +80,6 @@ The current human request provisionally approves the bounded TypeScript model fo
 - `git diff --check`: **passed**. `Implementation` notes record scoped completion and link to this evidence separately from unchanged functional approval statuses. They are requirement-body metadata, not new StrictDoc grammar fields: the initial native-field representation failed export and was corrected without changing the grammar/integration. They do not establish a new framework lifecycle vocabulary or claim that open questions are resolved.
 - Framework feedback: a per-edge postcondition is useful but easy to mistake for the edited node's full transition contract. Explicit before/after roles and the unchanged-descendant precondition expose that gap without adding another DSL. No framework change is proposed here.
 
-
 ## Capability composition — accepted (DD-003)
 
 Let C(n) denote configured capabilities and E(n) effective capabilities. At the root, E(root) is the configured root catalog. For a non-root node:
@@ -118,13 +119,46 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 
 #### Inspect capability composition
 
+**UID**: CAP-INSPECT
+**Relations**:
+- **Type**: `Parent` \
+  **ID**: `RF-014` \
+  **Role**: `Contract basis`
+- **Type**: `Parent` \
+  **ID**: `DD-003` \
+  **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `RN-009` \
+  **Role**: `Governing rule`
+
 - **Inputs:** an otherwise valid snapshot and node `n`; nonexistent target rejection is enforced.
 - **Preconditions:** every node on its root path has a configured set.
 - **Output:** its configured and effective sets `(C(n), E(n))`; the suspended subset can be derived if needed.
 - **Postconditions:** the returned effective set satisfies the invariants; no state changes.
-- **Trace:** RF-014, RN-009, DD-003; CEL's intersection clauses. This supplies the observations used by SC-004/SC-005 and both Gherkin scenarios.
+- **Verification:** CEL's intersection clauses. This supplies the observations used by SC-004/SC-005 and both Gherkin scenarios.
 
 #### Change a local capability selection
+
+**UID**: CAP-CHANGE
+**Relations**:
+- **Type**: `Parent` \
+  **ID**: `RF-014` \
+  **Role**: `Contract basis`
+- **Type**: `Parent` \
+  **ID**: `DD-003` \
+  **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `RN-009` \
+  **Role**: `Governing rule`
+- **Type**: `Parent` \
+  **ID**: `RN-010` \
+  **Role**: `Governing rule`
+- **Type**: `Parent` \
+  **ID**: `RN-011` \
+  **Role**: `Governing rule`
+- **Type**: `Parent` \
+  **ID**: `RN-012` \
+  **Role**: `Governing rule`
 
 - **Inputs:** an otherwise valid before-snapshot, target node `t` (nonexistent target rejection is enforced), and the requested replacement set `S`. Replacement is a specification notation for the resulting local choice, not a chosen interaction design.
 - **Preconditions:** the hierarchy stays fixed; the change is otherwise permitted by the domain. For a non-root node, requests that newly select a capability currently ineffective at its parent are **outside this contract pending OQ-005**. Keeping an already-selected suspended capability is not a new selection. Root catalog membership changes and selection defaults also remain outside the reviewed contract pending clarification.
@@ -132,11 +166,9 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 - **Postconditions:** `C_after(t) = S`; for all `n != t`, `C_after(n) = C_before(n)`. Re-derive all effective sets using the after-state equations. The target and descendants therefore obey every ancestor restriction without losing their own configuration. Effective sets outside the target subtree are unchanged. The hierarchy is unchanged; effects on unmodeled runtime state are not specified here (OQ-005).
 - **Suspension case:** omitting a previously selected capability from `S` makes it ineffective at `t` and every descendant, preserving every descendant's selection (SC-004).
 - **Restoration case:** adding it back makes it effective at exactly those nodes whose whole root path selects it (SC-005). No separate restore operation or automatic descendant reconfiguration is needed.
-- **Trace:** RF-014, RN-009–012, DD-003; both Gherkin scenarios. CEL applies to each unchanged **non-root descendant**, using its actual after-state parent effective set. Its preservation clauses must **not** be applied to the edited target when its configuration changes.
+- **Verification:** both Gherkin scenarios. CEL applies to each unchanged **non-root descendant**, using its actual after-state parent effective set. Its preservation clauses must **not** be applied to the edited target when its configuration changes.
 
 The transformation defines the outcome of an admissible edit, not a total decision procedure for accepting any request. Whether owners may initially select unavailable capabilities, and what happens to ongoing use or existing data, remain [OQ-005](../discovery/open-questions.md). Those decisions must not be inferred from these equations. Root evaluation is covered; changing the root catalog is not thereby approved.
-
-
 
 ## Functional artifacts
 
