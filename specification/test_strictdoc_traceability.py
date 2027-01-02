@@ -9,6 +9,8 @@ from functools import cache
 from html.parser import HTMLParser
 from pathlib import Path
 
+from bs4 import BeautifulSoup
+
 
 ROOT = Path(__file__).resolve().parents[1]
 CAPABILITIES = (
@@ -30,18 +32,18 @@ CONTEXT_REMOVAL = (
 # Independent inventory of migrated edges, with reciprocal textual references
 # (RF-006/RN-017 and RF-006/RN-018) counted once.
 DOCUMENT_EDGES = """
-RF-001 DD-001
-RF-002 DD-001 DD-006
-RF-003 DD-001
-RF-004 VP-001
-RF-005 DD-006
-RF-006 DD-002 DD-003 DD-006 DD-007 RN-016 RN-022
+RF-001 DD-001 DC-COMMUNITY
+RF-002 DD-001 DD-006 DC-USER DC-COMMUNITY DC-SUBSCRIPTION
+RF-003 DD-001 DC-COMMUNITY DC-EVENT
+RF-004 VP-001 DC-ACTOR DC-EVENT DC-COMMUNITY
+RF-005 DD-006 DC-USER DC-EVENT DC-EVENT-INTEREST
+RF-006 DD-002 DD-003 DD-006 DD-007 RN-016 RN-022 DC-USER DC-SOCIAL-SPACE DC-PARTICIPATION DC-CAPABILITY
 RF-007 DD-002 OQ-001 RN-023
 RF-008 DD-002 DD-005
 RF-009 DD-001
-RF-010 DD-002
-RF-011 DD-002
-RF-012 DD-002
+RF-010 DD-002 DC-EVENT
+RF-011 DD-002 DC-EVENT DC-SOCIAL-SPACE
+RF-012 DD-002 DC-ACTOR DC-SOCIAL-SPACE DC-CREATOR
 RF-013 DD-002
 RF-014 DD-003
 RF-015 DD-004 RN-013 RN-014 RN-015 RN-024
@@ -88,6 +90,15 @@ SC-009 RN-020 RN-021 RN-022
 SC-010 RF-003 RF-009
 SC-011 RF-008 RN-025
 SC-012 RN-026 OQ-006
+DR-PLATFORM-COMMUNITY DC-PLATFORM DC-COMMUNITY
+DR-COMMUNITY-EVENT DC-COMMUNITY DC-EVENT
+DR-EVENT-SOCIAL-SPACE DC-EVENT DC-SOCIAL-SPACE
+DR-USER-COMMUNITY DC-USER DC-COMMUNITY DC-SUBSCRIPTION
+DR-USER-EVENT DC-USER DC-EVENT DC-EVENT-INTEREST
+DR-USER-SOCIAL-SPACE DC-USER DC-SOCIAL-SPACE DC-PARTICIPATION
+DR-NODE-OWNER DC-NODE DC-OWNER
+DR-SOCIAL-SPACE-CREATOR DC-SOCIAL-SPACE DC-CREATOR
+DR-NODE-CAPABILITY DC-NODE DC-CAPABILITY
 CAP-INSPECT RF-014 DD-003 RN-009
 CAP-CHANGE RF-014 DD-003 RN-009 RN-010 RN-011 RN-012
 """
@@ -134,6 +145,7 @@ class StrictDocTraceabilityTests(unittest.TestCase):
             html = Path(output) / "html"
             page = cache(Page)
             self.check_document_edges(html, page)
+            self.check_domain_navigation(html)
             self.check_source_edges(html, page)
             for uid, document, artifacts in (
                 ("RN-010", "requirements/business-rules.md", CAPABILITIES),
@@ -213,10 +225,32 @@ class StrictDocTraceabilityTests(unittest.TestCase):
                 self.assertEqual(result.returncode == 0, expected,
                                  result.stdout + result.stderr)
 
+    def check_domain_navigation(self, html):
+        glossary, = html.rglob("docs/domain/glossary.md.html")
+        soup = BeautifulSoup(glossary.read_text(encoding="utf-8"), "html.parser")
+        toc = soup.select_one("#toc")
+        self.assertIsNotNone(toc)
+
+        # Verify the generated navigation hierarchy, not just the input Markdown.
+        previous = None
+        for uid in ("DC-PLATFORM", "DC-COMMUNITY", "DC-EVENT", "DC-SOCIAL-SPACE"):
+            anchor = toc.select_one(f'a[href="#{uid}"]')
+            self.assertIsNotNone(anchor, uid)
+            self.assertIsNotNone(soup.find(id=uid))
+            item = anchor.find_parent("li")
+            if previous is not None:
+                self.assertIs(item.find_parent("li"), previous)
+            previous = item
+
+        # User is deliberately separate from the governance tree.
+        user = toc.select_one('a[href="#DC-USER"]')
+        self.assertIsNotNone(user)
+        self.assertNotIn(previous, user.find_parents("li"))
+
     def check_document_edges(self, html, page):
         definitions = {}
         forward, reverse = Counter(), Counter()
-        for document in html.glob("*/*/*.md.html"):
+        for document in html.rglob("*.md.html"):
             for uid in page(document).uids:
                 self.assertNotIn(uid, definitions)
                 definitions[uid] = document
@@ -242,7 +276,7 @@ class StrictDocTraceabilityTests(unittest.TestCase):
 
     def check_source_edges(self, html, page):
         forward, reverse = set(), set()
-        for document in html.glob("*/*/*.md.html"):
+        for document in html.rglob("*.md.html"):
             for uid, link in page(document).links:
                 if "requirement__link-file" not in link.get("class", "").split():
                     continue

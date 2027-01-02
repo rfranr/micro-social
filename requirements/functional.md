@@ -13,6 +13,9 @@ Baseline statuses: **Accepted** for explicit intent or approval, **Derived** for
 - **Type**: `Parent` \
   **ID**: `DD-001` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-COMMUNITY` \
+  **Role**: `Concerns concept`
 
 Support persistent thematic communities. **Approved v0.3 clarification:** `createCommunity` rejects a duplicate community identity and `inspectCommunity` rejects a nonexistent community by throwing a plain `Error`; every rejection preserves the entire input state. Identity and theme strings remain opaque, including empty strings; no naming validation is added.
 
@@ -28,6 +31,15 @@ Support persistent thematic communities. **Approved v0.3 clarification:** `creat
 - **Type**: `Parent` \
   **ID**: `DD-006` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-USER` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-COMMUNITY` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-SUBSCRIPTION` \
+  **Role**: `Concerns concept`
 
 Users may subscribe to communities. Subscribing is idempotent: if the user is already subscribed to that community, the operation succeeds without changing domain state. Each user-community pair has at most one subscription. **Approved v0.3 clarification:** both subscription and membership inspection reject a nonexistent community with a plain `Error`, preserving the entire input state. An absent subscription to an existing community returns `false`; opaque user/community identities, including empty strings, are not otherwise validated.
 
@@ -40,6 +52,12 @@ Users may subscribe to communities. Subscribing is idempotent: if the user is al
 - **Type**: `Parent` \
   **ID**: `DD-001` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-COMMUNITY` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT` \
+  **Role**: `Concerns concept`
 
 Communities can exist without events.
 
@@ -52,6 +70,15 @@ Communities can exist without events.
 - **Type**: `Parent` \
   **ID**: `VP-001` \
   **Role**: `Vision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-ACTOR` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-COMMUNITY` \
+  **Role**: `Concerns concept`
 
 Users or automated agents can incorporate events.
 
@@ -66,6 +93,15 @@ Users or automated agents can incorporate events.
 - **Type**: `Parent` \
   **ID**: `DD-006` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-USER` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT-INTEREST` \
+  **Role**: `Concerns concept`
 
 Users may express interest in events independently of other relations. **Human-approved bounded clarification:** event interest and event-specific following are one relation; each user-event pair is unique and repeated interest succeeds unchanged. Add and inspect reject nonexistent events with plain `Error`, preserving the entire input; an absent pair in an existing event returns `false`. Neither subscription, participation nor schedule is required. Opaque identities including empty strings are accepted for existing events. Preserve all unrelated state and input snapshots; otherwise valid snapshots are an explicitly unverified caller obligation. See [OQ-017 approval](../discovery/open-questions.md#oq-017-rf-005rf-017-event-interest-contract).
 
@@ -93,6 +129,18 @@ Users may express interest in events independently of other relations. **Human-a
 - **Type**: `Parent` \
   **ID**: `RN-022` \
   **Role**: `Governing rule`
+- **Type**: `Parent` \
+  **ID**: `DC-USER` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-SOCIAL-SPACE` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-PARTICIPATION` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-CAPABILITY` \
+  **Role**: `Concerns concept`
 
 Users may participate in social spaces and use available contextual capabilities. **Human-approved bounded clarification:** see [OQ-009](../discovery/open-questions.md#oq-009-rf-006-participation-and-capability-use-clarification) and [DD-006](../decisions/006-independent-user-relations.md#social-space-participation-clarification).
 
@@ -152,6 +200,9 @@ Subscribers can receive notifications about new or upcoming community events.
 - **Type**: `Parent` \
   **ID**: `DD-002` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT` \
+  **Role**: `Concerns concept`
 
 Events can be scheduled in the future.
 
@@ -166,6 +217,12 @@ Events can be scheduled in the future.
 - **Type**: `Parent` \
   **ID**: `DD-002` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-EVENT` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-SOCIAL-SPACE` \
+  **Role**: `Concerns concept`
 
 One event can support multiple independent social spaces.
 
@@ -180,6 +237,15 @@ One event can support multiple independent social spaces.
 - **Type**: `Parent` \
   **ID**: `DD-002` \
   **Role**: `Decision basis`
+- **Type**: `Parent` \
+  **ID**: `DC-ACTOR` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-SOCIAL-SPACE` \
+  **Role**: `Concerns concept`
+- **Type**: `Parent` \
+  **ID**: `DC-CREATOR` \
+  **Role**: `Concerns concept`
 
 Social spaces can be created automatically or by human actors, with identifiable provenance.
 

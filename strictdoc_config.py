@@ -8,6 +8,8 @@ def create_config() -> ProjectConfig:
         grammars={"@traceability": "traceability.gra.md"},
         include_doc_paths=[
             "/traceability.gra.md",
+            "/docs/domain/glossary.md",
+            "/docs/domain/relationships.md",
             "/requirements/scenarios.md",
             "/specification/capabilities.md",
             "/discovery/vision.md",
