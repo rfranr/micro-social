@@ -1,0 +1,14 @@
+# Complements traceability.gra.md: destination types for named Parent roles.
+# No source types, fields or outgoing role definitions are duplicated here.
+relation_targets:
+  Decision basis: [DOMAIN_DECISION]
+  Vision basis: [VISION_PRINCIPLE]
+  Governing rule: [BUSINESS_RULE]
+  Open issue: [OPEN_QUESTION]
+  Concerns concept: [ACTOR, DOMAIN_ENTITY, DOMAIN_CONCEPT]
+  Constrains requirement: [FUNCTIONAL_REQUIREMENT]
+  Illustrates: [BUSINESS_RULE, FUNCTIONAL_REQUIREMENT, CONTRACT]
+  Uses observations from: [CONTRACT]
+  Contract basis: [FUNCTIONAL_REQUIREMENT]
+  Endpoint: [ACTOR, DOMAIN_ENTITY, DOMAIN_CONCEPT]
+  Mediated by: [DOMAIN_CONCEPT]

@@ -1,8 +1,8 @@
 # Functional metamodel (M2)
 
-**Status:** provisional consolidation of the existing Micro-social method, not a new domain baseline or a released framework.
+**Status:** provisional executable metamodel for the existing Micro-social method, not a new domain baseline or a released framework.
 
-Start here when authoring or reviewing a functional model. This document explains what each artifact owns, how the artifacts connect, and which constraints are currently executable. The [native grammar](../../traceability.gra.md) remains the single executable definition of fields and outgoing relation roles; this guide does not introduce a second schema.
+Start here when authoring or reviewing a functional model. This document explains what each artifact owns, how the artifacts connect, and which constraints are currently executable. The [native grammar](../../traceability.gra.md) is the authoritative executable definition of fields and outgoing relation roles. [constraints.yaml](constraints.yaml) supplies only the complementary destination-type restrictions; this guide explains them, not a parallel schema.
 
 ## 1. Scope and modeling levels
 
@@ -40,7 +40,7 @@ Use `**Grammar**: @traceability` and the explicit node type in a document includ
 
 ## 3. Typed relation inventory
 
-Read each row as **source — role → target**. The outgoing source/role is already declared in the native grammar; the target types are **observed** in the current M1, not a new allow-list. The reverse labels are the native view of the same edge, not separately authored facts. StrictDoc calls these edges Parent relations even when the semantic relationship is not a hierarchy.
+Read each row as **source — role → target**. The outgoing source/role is declared in the native grammar. The following target types were observed in the baseline and are now enforced by [constraints.yaml](constraints.yaml) as a provisional role-based allow-list. The YAML is authoritative; this table explains the initial mapping. The reverse labels are the native view of the same edge, not separately authored facts. StrictDoc calls these edges Parent relations even when the semantic relationship is not a hierarchy.
 
 | Source | Role (reverse) | Observed target type(s) |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Read each row as **source — role → target**. The outgoing source/role is alr
 | DOMAIN_RELATION | Endpoint (Relationship) | ACTOR, DOMAIN_ENTITY, DOMAIN_CONCEPT |
 | DOMAIN_RELATION | Mediated by (Mediates) | DOMAIN_CONCEPT |
 
-For illustration, RF-002 has Decision basis links to DD-001 and DD-006, plus Concerns concept links to an actor, an entity and a domain concept. A different target type for Decision basis would not match observed semantics, but the grammar does not reject it today.
+For illustration, RF-002 has Decision basis links to DD-001 and DD-006, plus Concerns concept links to an actor, an entity and a domain concept. StrictDoc alone accepts a different target type for Decision basis; the complementary validator now rejects it.
 
 Two distinct cardinality concepts must remain separate:
 
@@ -83,14 +83,24 @@ The File relation is declared for FUNCTIONAL_REQUIREMENT, BUSINESS_RULE, DOMAIN_
 | UID uniqueness | Native document graph, regression | Duplicate UID within a document rejected by probe; existing export test also checks uniqueness across exported document UIDs. |
 | Directed Parent graph cycles | Native document graph | Two-node cycle rejected by export probe. This is not a proof of absence of cyclic business behavior. |
 | Document and file links, inverse navigation, source ranges | Existing regression | [Traceability tests](../test_strictdoc_traceability.py) compare expected document edges and check forward/backward links. Snapshot assertions protect this project, not general M2 cardinality or coverage. |
-| Target artifact type compatibility | Not enforced | Decision basis pointing to DOMAIN_CONCEPT accepted by export. |
+| Target artifact type compatibility | Complementary declarative validator | Native export accepts Decision basis pointing to DOMAIN_CONCEPT; `validate.py` rejects it under the current YAML. |
 | Relation minimum/maximum | Not enforced | DOMAIN_RELATION with no endpoints accepted by export. |
 | Status allowed values and transitions | Not enforced | Arbitrary status string accepted by export. |
 | Semantic content, EARS, atomicity, unique ownership of information | Human review | Free-form implementation prose accepted in a functional statement. |
 | Completeness, test coverage and test evidence sufficiency | Scoped human review and existing behavioral tests | A linked source or candidate scenario is not proof; no global coverage gate. |
 | Unresolved questions | Allowed | A valid OPEN_QUESTION without resolution accepted by export. |
 
-Run `npm run test:traceability` for current structural and traceability regressions; `npm run verify` for the existing behavior, DSL and type-check suite. Neither command establishes full metamodel conformance beyond the checks it actually runs.
+### Executable M2 and developer workflow
+
+The Python validator uses StrictDoc 0.33.1's project loader, traceability index and document iterator. It builds a transient in-memory view of the selected document graph; there is no second authored model, regex parser, HTML scraping or new dependency. Native document validation runs while building the index; File relationships remain handled by the existing traceability tests.
+
+- `npm run validate:metamodel`: validate the actual model against `constraints.yaml`.
+- `npm run test:metamodel`: run isolated positive/negative fixtures with the same grammar.
+- `npm run verify`: both of the above before the existing behavior, DSL, typecheck and traceability suite.
+
+Every named Parent role declared in the project grammar must have exactly one nonempty list of allowed target types in YAML. Unknown or missing roles, duplicate keys, unknown types and malformed lists are configuration errors. Role definitions and source types remain in StrictDoc. All current roles have consistent destination meaning across their declared sources; no source-specific override is needed yet. The initial checker handles named Parent edges only; other document relation kinds require explicit design rather than being silently accepted. A valid but incomplete model need not have any particular relationship or resolve open questions.
+
+The decisive regression uses the same syntactically valid wrong-target document and unchanged validator: the default constraints reject it, changing only the YAML accepts it, restoring the YAML rejects it again. The fixture tests also cover cross-document targets, incomplete link coverage and configuration mistakes. This is a local executable check, not a new remote branch-protection policy. Neither the complementary check nor native validation establishes completeness or semantic correctness.
 
 ## 5. Consolidation snapshot and next decisions
 
@@ -100,9 +110,9 @@ StrictDoc 0.33.1 was probed with isolated minimal documents using the unchanged 
 
 Review before imposing any additional gate:
 
-1. Approve the responsibilities and target types in this inventory; distinguish observed links from the intended general relation signatures.
+1. Review the responsibilities and provisional role-to-target policy before broadening it beyond Micro-social.
 2. Agree which M2 cardinalities and status semantics are useful, and which gaps should remain permissible during exploration.
-3. Add only missing deterministic checks with positive and negative fixtures; reuse native validation where available. Prioritize a wrong-target-type regression; do not make incomplete coverage a global merge blocker.
+3. Add further missing deterministic checks only when justified, with positive and negative fixtures; reuse native validation. The first wrong-target-type regression is implemented. Do not make incomplete coverage a global merge blocker.
 4. Keep functional truth and approval in M1, and implementation evidence outside its normative content. Resolve existing overlaps separately without rewriting approved semantics.
 
-Do not introduce a new metamodel language or engine solely to express checks already handled by StrictDoc. When the method is stable, extract the generic responsibilities, grammar and conformance fixtures into the framework, retaining Micro-social as a consumer and example. This PR adds no new validation rule, changes no functional artifact, and does not change CI or require a new dependency.
+Do not introduce a new metamodel language or engine solely to express checks already handled by StrictDoc. When the method is stable, extract the generic responsibilities, grammar and conformance fixtures into the framework, retaining Micro-social as a consumer and example. This PR adds the provisional destination-type rule and its verification commands without changing functional artifacts or adding dependencies. Cardinalities, status semantics, EARS and Volere acceptance criteria remain outside this check.

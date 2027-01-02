@@ -8,7 +8,9 @@
     "test:spec:native": "node --test specification/conformance/event-removal.test.ts specification/conformance/ephemeral-context-removal.test.ts && node --test specification/conformance/cel.test.ts",
     "test:traceability": ".venv/bin/python specification/test_strictdoc_traceability.py",
     "typecheck": "npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json",
-    "verify": "npm test && npm run test:spec && npm run typecheck && npm run test:traceability"
+    "verify": "npm run validate:metamodel && npm run test:metamodel && npm test && npm run test:spec && npm run typecheck && npm run test:traceability",
+    "validate:metamodel": ".venv/bin/python specification/metamodel/validate.py",
+    "test:metamodel": ".venv/bin/python specification/metamodel/test_metamodel.py"
   },
   "devDependencies": {
     "@bufbuild/cel": "^0.6.2",
