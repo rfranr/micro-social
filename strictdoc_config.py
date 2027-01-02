@@ -5,9 +5,9 @@ def create_config() -> ProjectConfig:
     return ProjectConfig(
         project_title="Micro-social specification workspace",
         project_features=["REQUIREMENT_TO_SOURCE_TRACEABILITY"],
-        grammars={"@traceability": "traceability.gra.md"},
+        grammars={"@traceability": "framework/metamodel/traceability.gra.md"},
         include_doc_paths=[
-            "/traceability.gra.md",
+            "/framework/metamodel/traceability.gra.md",
             "/docs/domain/glossary.md",
             "/docs/domain/relationships.md",
             "/requirements/scenarios.md",

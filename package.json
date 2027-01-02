@@ -9,8 +9,8 @@
     "test:traceability": ".venv/bin/python specification/test_strictdoc_traceability.py",
     "typecheck": "npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json",
     "verify": "npm run validate:metamodel && npm run test:metamodel && npm test && npm run test:spec && npm run typecheck && npm run test:traceability",
-    "validate:metamodel": ".venv/bin/python specification/metamodel/validate.py",
-    "test:metamodel": ".venv/bin/python specification/metamodel/test_metamodel.py"
+    "validate:metamodel": ".venv/bin/python -m framework.validate --project .",
+    "test:metamodel": ".venv/bin/python -m unittest discover -s framework/tests"
   },
   "devDependencies": {
     "@bufbuild/cel": "^0.6.2",
