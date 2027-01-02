@@ -14,10 +14,11 @@ IDENTIFIER = r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
 DEFINITION = re.compile(r"^\s*\*\*UID\*\*:\s*(?P<uid>" + IDENTIFIER + r")\s*\\?\s*$")
 REFERENCE = re.compile(r"@relation\(\s*(?P<uid>" + IDENTIFIER + r")(?=\s*[,\)])")
 SCOPES = {
-    "requirements": {".md"},
-    "decisions": {".md"},
-    "domain": {".ts"},
-    "specification": {".feature", ".yaml", ".yml"},
+    "model/requirements": {".md"},
+    "model/decisions": {".md"},
+    "implementation/domain": {".ts"},
+    "model/specification": {".feature", ".yaml", ".yml"},
+    "verification/conformance": {".ts"},
 }
 server = LanguageServer("traceability-lsp", "0.1.0")
 
@@ -40,10 +41,8 @@ def in_scope(root: Path, path: Path) -> bool:
         relative = path.relative_to(root)
     except ValueError:
         return False
-    if (len(relative.parts) > 2 and relative.parts[0] == "specification"
-            and relative.parts[1] == "conformance"):
-        return path.suffix == ".ts"
-    return len(relative.parts) > 1 and path.suffix in SCOPES.get(relative.parts[0], set())
+    return any(relative.is_relative_to(directory) and relative != Path(directory)
+               and path.suffix in suffixes for directory, suffixes in SCOPES.items())
 
 
 @dataclass

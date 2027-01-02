@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "files": ["capabilities.ts", "communities.ts", "subscriptions.ts", "events.ts", "social-spaces.ts", "ownership.ts", "event-removal.ts", "ephemeral-context-removal.ts", "../../verification/conformance/event-removal.cases.ts", "../../verification/conformance/ephemeral-context-removal.cases.ts", "../../verification/conformance/cel.ts", "../../verification/conformance/node.d.ts"]
+}

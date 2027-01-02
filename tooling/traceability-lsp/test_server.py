@@ -87,7 +87,7 @@ class TraceabilityTests(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory(prefix="traceability space-λ-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        for directory in ("requirements", "decisions", "specification", "domain"):
+        for directory in ("model", "implementation", "verification"):
             shutil.copytree(REPOSITORY / directory, self.root / directory,
                             ignore=shutil.ignore_patterns("__pycache__"))
         if self._testMethodName in {"test_project_configuration_launches_over_stdio",
@@ -167,11 +167,11 @@ class TraceabilityTests(unittest.TestCase):
             self.assertTrue(capabilities[name])
         for name in ("completionProvider", "renameProvider", "documentSymbolProvider"):
             self.assertFalse(capabilities.get(name))
-        conformance_sources = list((self.root / "specification" / "conformance").rglob("*.ts"))
-        sources = (list((self.root / "specification").glob("*.feature"))
-                   + list((self.root / "specification").glob("*.yaml"))
+        conformance_sources = list((self.root / "verification" / "conformance").rglob("*.ts"))
+        sources = (list((self.root / "model/specification").glob("*.feature"))
+                   + list((self.root / "model/specification").glob("*.yaml"))
                    + conformance_sources
-                   + list((self.root / "domain").rglob("*.ts")))
+                   + list((self.root / "implementation/domain").rglob("*.ts")))
         self.assertTrue(any(source.suffix == ".ts" for source in sources))
         self.assertTrue({"event-removal.cases.ts", "event-removal.test.ts",
                          "ephemeral-context-removal.cases.ts",
@@ -184,7 +184,7 @@ class TraceabilityTests(unittest.TestCase):
         for uid in ids:
             with self.subTest(uid=uid):
                 expected_definitions = []
-                for directory in ("requirements", "decisions"):
+                for directory in ("model/requirements", "model/decisions"):
                     for path in (self.root / directory).rglob("*.md"):
                         if uid in UID.findall(path.read_text()):
                             expected_definitions.append(path.as_uri())
@@ -213,13 +213,13 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_relation_queries_use_marker_positions_not_ordinary_uid_text(self):
         self.initialize()
-        source = self.root / "specification" / "relation-position-regression.feature"
+        source = self.root / "model/specification" / "relation-position-regression.feature"
         text = ("# @relation(RF-008, scope=range_start)\n"
                 "Scenario: RF-008 appears as ordinary prose between markers\n"
                 "# @relation(RF-008, scope=range_end)\n")
         source.write_text(text)
         self.open(source, text)
-        expected_definition = (self.root / "requirements" / "functional.md").as_uri()
+        expected_definition = (self.root / "model/requirements" / "functional.md").as_uri()
         marker_lines = [0, 2]
         for occurrence, line in enumerate(marker_lines):
             params = self.relation_params(source, "RF-008", text, occurrence)
@@ -232,9 +232,9 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_hyphens_cursor_boundaries_and_same_line_multiple_references(self):
         self.initialize()
-        definition = self.root / "requirements" / "new.md"
+        definition = self.root / "model/requirements" / "new.md"
         definition.write_text("## New\n**UID**: TEST-long-009-X\nExample description.\n")
-        source = self.root / "specification" / "new.yml"
+        source = self.root / "model/specification" / "new.yml"
         text = "# 😀 @relation(TEST-long-009-X, role=a) @relation(TEST-long-009-X)\n"
         self.open(source, text)
         for offset in range(len("TEST-long-009-X")):
@@ -251,7 +251,7 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_unresolved_and_non_annotation_tokens(self):
         self.initialize()
-        source = self.root / "specification" / "missing.feature"
+        source = self.root / "model/specification" / "missing.feature"
         text = "# @relation(MISSING-999, scope=range_start)\n# MISSING-999\n# @relation(MISSING-999-extra!, x)\n"
         self.open(source, text)
         params = self.params(source, "MISSING-999", text)
@@ -265,17 +265,17 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_disk_edits_added_duplicate_and_deleted_definitions(self):
         self.initialize()
-        source = self.root / "specification" / "edit.yaml"
+        source = self.root / "model/specification" / "edit.yaml"
         source.write_text("# @relation(EDIT-001)\n")
         params = self.params(source, "EDIT-001")
         self.assertEqual(self.ask("definition", params), [])
-        definition = self.root / "requirements" / "edit.md"
+        definition = self.root / "model/requirements" / "edit.md"
         definition.write_text("**UID**: EDIT-001\nBefore\n")
         self.assertEqual(len(self.ask("definition", params)), 1)
         definition.write_text("\n\n**UID**: EDIT-001\nAfter\n")
         self.assertEqual(self.ask("definition", params)[0]["range"]["start"]["line"], 2)
         self.assertIn("After", self.ask("hover", params)["contents"]["value"])
-        duplicate = self.root / "decisions" / "duplicate.md"
+        duplicate = self.root / "model/decisions" / "duplicate.md"
         duplicate.write_text("**UID**: EDIT-001\nDuplicate\n")
         self.assertEqual(len(self.ask("definition", params)), 2)
         self.assertIn("Duplicate", self.ask("hover", params)["contents"]["value"])
@@ -287,9 +287,9 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_unsaved_changes_incremental_changes_and_close_restore_disk(self):
         self.initialize()
-        definition = self.root / "requirements" / "buffer.md"
+        definition = self.root / "model/requirements" / "buffer.md"
         definition.write_text("**UID**: BUFFER-001\nDisk\n")
-        source = self.root / "specification" / "buffer.yaml"
+        source = self.root / "model/specification" / "buffer.yaml"
         source.write_text("# @relation(BUFFER-001)\n")
         self.open(definition)
         self.open(source)
@@ -314,11 +314,11 @@ class TraceabilityTests(unittest.TestCase):
 
     def test_scope_and_symlink_escape(self):
         self.initialize()
-        ignored = self.root / "domain"
+        ignored = self.root / "implementation/domain"
         ignored.mkdir(exist_ok=True)
         (ignored / "outside.md").write_text("**UID**: OUTSIDE-001\n")
-        (self.root / "specification" / "not-authoritative.md").write_text("**UID**: OUTSIDE-001\n")
-        source = self.root / "specification" / "scope.yaml"
+        (self.root / "model/specification" / "not-authoritative.md").write_text("**UID**: OUTSIDE-001\n")
+        source = self.root / "model/specification" / "scope.yaml"
         source.write_text("# @relation(OUTSIDE-001)\n")
         params = self.params(source, "OUTSIDE-001")
         self.open(ignored / "outside.md")
@@ -327,14 +327,14 @@ class TraceabilityTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as external:
             outside = Path(external) / "escape.md"
             outside.write_text("**UID**: OUTSIDE-001\n")
-            (self.root / "requirements" / "escape.md").symlink_to(outside)
+            (self.root / "model/requirements" / "escape.md").symlink_to(outside)
             self.assertEqual(self.ask("definition", params), [])
             self.open(outside)
             self.assertIsNone(self.ask("hover", self.params(outside, "OUTSIDE-001")))
 
     def test_nested_typescript_disk_and_unsaved_bidirectional_navigation(self):
         self.initialize()
-        directory = self.root / "domain" / "nested"
+        directory = self.root / "implementation/domain" / "nested"
         directory.mkdir()
         source = directory / "model.ts"
         text = "// 😀 @relation(RN-009)\nexport type Model = unknown;\n"
@@ -343,7 +343,7 @@ class TraceabilityTests(unittest.TestCase):
         definitions = self.ask("definition", params)
         self.assertEqual(len(definitions), 1)
         self.assertEqual(definitions[0]["uri"],
-                         (self.root / "requirements" / "business-rules.md").as_uri())
+                         (self.root / "model/requirements" / "business-rules.md").as_uri())
         self.assert_location(definitions[0], "RN-009")
         declaration_params = {"textDocument": {"uri": definitions[0]["uri"]},
                               "position": definitions[0]["range"]["start"]}
@@ -378,22 +378,22 @@ class TraceabilityTests(unittest.TestCase):
         self.assertEqual(set(config["glspc.server.languageId"]),
                          {"markdown", "feature", "yaml", "typescript"})
         self.initialize()
-        for path in (self.root / "specification" / "capabilities.feature",
-                     self.root / "specification" / "capabilities.yaml",
-                     self.root / "domain" / "capabilities.ts"):
+        for path in (self.root / "model/specification" / "capabilities.feature",
+                     self.root / "model/specification" / "capabilities.yaml",
+                     self.root / "implementation/domain" / "capabilities.ts"):
             uid = RELATION.search(path.read_text())[1]
             self.open(path)
             self.assertTrue(self.ask("definition", self.params(path, uid)))
 
     def test_root_uri_fallback(self):
         self.initialize("rootUri")
-        path = self.root / "specification" / "capabilities.yaml"
+        path = self.root / "model/specification" / "capabilities.yaml"
         uid = RELATION.search(path.read_text())[1]
         self.assertTrue(self.ask("definition", self.params(path, uid)))
 
     def test_no_workspace_does_not_search_cwd(self):
         self.initialize("none")
-        path = self.root / "specification" / "capabilities.feature"
+        path = self.root / "model/specification" / "capabilities.feature"
         uid = RELATION.search(path.read_text())[1]
         params = self.params(path, uid)
         self.assertEqual(self.ask("definition", params), [])

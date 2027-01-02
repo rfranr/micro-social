@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test domain/*.test.ts",
-    "test:spec": "npm run test:spec:native && .venv/bin/python specification/validate.py",
-    "test:spec:native": "node --test specification/conformance/event-removal.test.ts specification/conformance/ephemeral-context-removal.test.ts && node --test specification/conformance/cel.test.ts",
-    "test:traceability": ".venv/bin/python specification/test_strictdoc_traceability.py",
-    "typecheck": "npx --yes --package typescript@5.9.3 tsc --project domain/tsconfig.json",
+    "test": "node --test implementation/domain/*.test.ts",
+    "test:spec": "npm run test:spec:native && .venv/bin/python verification/validate.py",
+    "test:spec:native": "node --test verification/conformance/event-removal.test.ts verification/conformance/ephemeral-context-removal.test.ts && node --test verification/conformance/cel.test.ts",
+    "test:traceability": ".venv/bin/python verification/test_strictdoc_traceability.py",
+    "typecheck": "npx --yes --package typescript@5.9.3 tsc --project implementation/domain/tsconfig.json",
     "verify": "npm run validate:metamodel && npm run test:metamodel && npm test && npm run test:spec && npm run typecheck && npm run test:traceability",
     "validate:metamodel": ".venv/bin/python -m framework.validate --project .",
     "test:metamodel": ".venv/bin/python -m unittest discover -s framework/tests"

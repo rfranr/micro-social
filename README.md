@@ -8,13 +8,25 @@ Micro-social organizes temporary social interaction around events, while persist
 
 This repository contains domain analysis and bounded in-memory TypeScript implementations for capability composition, persistent thematic communities, community subscriptions, event interest/following, event incorporation, future scheduling, social-space creation, hierarchical ownership and local invitation-only access, not a complete application. The baseline records accepted human decisions separately from proposals and unresolved questions.
 
+## Repository layout
+
+| Directory | Responsibility |
+| --- | --- |
+| [framework/](framework/metamodel/README.md) | Reusable M2 grammar, rules, adapter and framework tests |
+| [model/](model/specification/README.md) | Product intent, domain model, decisions, functional requirements and DSL |
+| `implementation/` | Software implementation and colocated domain tests |
+| [verification/](verification/README.md) | Conformance and validation suites, review records and implementation evidence |
+| [tooling/](tooling/traceability-lsp/README.md) | Editor navigation tooling |
+
+These are responsibilities, not sequential phases. The project configuration and dependency manifests remain at the repository root.
+
 ## Reading order
 
-1. [Product vision](discovery/vision.md), [scope](discovery/scope.md), and [principles](discovery/design-principles.md)
-2. [Glossary](docs/domain/glossary.md), [conceptual model](docs/domain/conceptual-model.md), [relationships](docs/domain/relationships.md), [lifecycles](docs/domain/lifecycles.md), and [policies](docs/domain/policies.md)
-3. [Functional requirements](requirements/functional.md), [business rules](requirements/business-rules.md), and [candidate scenarios](requirements/scenarios.md)
-4. [Domain decision records](decisions/README.md) and [open questions](discovery/open-questions.md)
-5. [Structured specification and verification](specification/README.md)
+1. [Product vision](model/discovery/vision.md), [scope](model/discovery/scope.md), and [principles](model/discovery/design-principles.md)
+2. [Glossary](model/domain/glossary.md), [conceptual model](model/domain/conceptual-model.md), [relationships](model/domain/relationships.md), [lifecycles](model/domain/lifecycles.md), and [policies](model/domain/policies.md)
+3. [Functional requirements](model/requirements/functional.md), [business rules](model/requirements/business-rules.md), and [candidate scenarios](model/requirements/scenarios.md)
+4. [Domain decision records](model/decisions/README.md) and [open questions](model/discovery/open-questions.md)
+5. [Structured specification](model/specification/README.md) and [verification](verification/README.md)
 
 ## Engineering workflow
 
@@ -24,13 +36,13 @@ Functional definition is the starting point. Domain modeling and structured spec
 
 These are iterative, mutually informing activities, not sequential project-wide phases. Work can proceed on sufficiently understood functional scope while other questions remain open. Implementation requires sufficiently modeled behavior and agreed acceptance criteria for the scope being implemented, not completion of every question across the project. Verify conformance continuously and return to the functional definition when adding, modifying or removing functionality. The exact readiness criteria remain experimental and require human agreement.
 
-The [functional metamodel (M2)](framework/metamodel/README.md) is the authoring and review guide for artifact responsibilities, observed relation signatures, native validation and remaining conformance gaps. The [typed Markdown grammar](framework/metamodel/traceability.gra.md) remains the executable source for fields and outgoing relation roles; [complementary target-type constraints](framework/metamodel/constraints.yaml) enforce compatible document relation targets without adding product behavior. The [consumer adoption record](docs/framework-adoption.md) maps generic types to Micro-social documents and records the project inventory. Explicit implementation annotations remain in the [verification record](specification/implementation-evidence.md), pending consolidation.
+The [functional metamodel (M2)](framework/metamodel/README.md) is the authoring and review guide for artifact responsibilities, observed relation signatures, native validation and remaining conformance gaps. The [typed Markdown grammar](framework/metamodel/traceability.gra.md) remains the executable source for fields and outgoing relation roles; [complementary target-type constraints](framework/metamodel/constraints.yaml) enforce compatible document relation targets without adding product behavior. The [consumer adoption record](verification/reviews/framework-adoption.md) maps generic types to Micro-social documents and records the project inventory. Explicit implementation annotations remain in the [verification record](verification/implementation-evidence.md), pending consolidation.
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
-The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for bounded capability-composition, persistent-community, subscription, event-incorporation, scheduling, social-space, access and participation slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
+The [specification workspace](model/specification/README.md) uses Gherkin and YAML + CEL for bounded capability-composition, persistent-community, subscription, event-incorporation, scheduling, social-space, access and participation slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
 
-Detailed functional contracts, applicable decisions, scope boundaries and verification evidence are organized by DSL filename in the [specification index](specification/README.md). Authoritative requirements and business rules remain consolidated; approved decisions and unresolved questions remain in their existing records.
+Detailed functional contracts, applicable decisions and scope boundaries are organized by DSL filename in the [specification index](model/specification/README.md). Standalone verification evidence is in [verification/](verification/README.md); legacy mixed records retain their contents and anchors pending semantic consolidation. Authoritative requirements and business rules remain consolidated; approved decisions and unresolved questions remain in their existing records.
 
 ## Editor traceability (optional proof of concept)
 
@@ -46,7 +58,7 @@ Tested on Linux x86_64 with Python 3.14.4 and Node.js 24.16.0 (native TypeScript
 python3 -m venv --without-pip .venv
 curl -fsSL https://bootstrap.pypa.io/get-pip.py -o /tmp/micro-social-get-pip.py
 .venv/bin/python /tmp/micro-social-get-pip.py pip==25.3
-.venv/bin/python -m pip install -r specification/requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip check
 ```
 
@@ -64,9 +76,9 @@ Runs these commands in order, stopping immediately if any fails:
 |---|---|
 | `npm run validate:metamodel` | Check the actual StrictDoc model against declarative target-type restrictions |
 | `npm run test:metamodel` | Positive/negative model and M2 configuration fixtures, including changing only the declared rule |
-| `npm test` | All `domain/*.test.ts` tests using `node:test` |
+| `npm test` | All `implementation/domain/*.test.ts` tests using `node:test` |
 | `npm run test:spec` | Native TypeScript conformance tests and the Python Gherkin/CEL validator |
-| `npm run typecheck` | TypeScript 5.9.3 compiler with `domain/tsconfig.json` |
+| `npm run typecheck` | TypeScript 5.9.3 compiler with `implementation/domain/tsconfig.json` |
 | `npm run test:traceability` | Fresh temporary StrictDoc export; checks both directions of the document trace graph and verifies native source links, backlinks and line anchors |
 
 Expected: metamodel conformance PASS, nine framework tests, 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and one Micro-social StrictDoc HTML traceability test (typed-grammar acceptance/rejection now lives in the framework suite). Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
