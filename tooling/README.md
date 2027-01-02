@@ -5,7 +5,7 @@ These tools are interfaces to the reusable framework, not the functional model o
 | Tool | Responsibility | Status |
 | --- | --- | --- |
 | [Model CLI](model-cli/README.md) | Deterministic queries and export for humans and coding agents | Iteration 1 |
-| [Model Explorer](model-explorer/AGENTS.md) | Visual, interactive navigation of the exported graph | Planned |
+| [Model Explorer](model-explorer/README.md) | Visual, interactive navigation of the exported graph | Iteration 2 |
 | [Traceability LSP](traceability-lsp/README.md) | Editor navigation | Existing proof of concept |
 
 ## Implementation order
@@ -18,4 +18,4 @@ The current entry points are [the StrictDoc adapter](../framework/adapters/stric
 
 Dependencies point from tooling to framework. Keep generic query semantics in the framework; StrictDoc-specific extraction belongs solely in its adapter. The Explorer consumes the CLI's export rather than parsing the repository. Do not duplicate domain knowledge, introduce a parallel metamodel, or refactor the existing LSP in this experiment.
 
-The [CLI iteration 1 brief](model-cli/AGENTS.md) records its original scope. The Explorer remains planned.
+The [CLI iteration 1 brief](model-cli/AGENTS.md) and [Explorer iteration 2 brief](model-explorer/AGENTS.md) record their original scope.
