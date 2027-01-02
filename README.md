@@ -13,20 +13,16 @@ This repository contains domain analysis and bounded in-memory TypeScript implem
 | Directory | Responsibility |
 | --- | --- |
 | [framework/](framework/metamodel/README.md) | Reusable M2 grammar, rules, adapter and framework tests |
-| [model/](model/specification/README.md) | Product intent, domain model, decisions, functional requirements and DSL |
+| [model/](model/README.md) | Product intent, domain model, decisions, functional requirements and DSL |
 | `implementation/` | Software implementation and colocated domain tests |
 | [verification/](verification/README.md) | Conformance and validation suites, review records and implementation evidence |
 | [tooling/](tooling/traceability-lsp/README.md) | Editor navigation tooling |
 
 These are responsibilities, not sequential phases. The project configuration and dependency manifests remain at the repository root.
 
-## Reading order
+## Functional model
 
-1. [Product vision](model/discovery/vision.md), [scope](model/discovery/scope.md), and [principles](model/discovery/design-principles.md)
-2. [Glossary](model/domain/glossary.md), [conceptual model](model/domain/conceptual-model.md), [relationships](model/domain/relationships.md), [lifecycles](model/domain/lifecycles.md), and [policies](model/domain/policies.md)
-3. [Functional requirements](model/requirements/functional.md), [business rules](model/requirements/business-rules.md), and [candidate scenarios](model/requirements/scenarios.md)
-4. [Domain decision records](model/decisions/README.md) and [open questions](model/discovery/open-questions.md)
-5. [Structured specification](model/specification/README.md) and [verification](verification/README.md)
+[Open the functional model](model/README.md) to navigate product intent, the domain hierarchy, functional requirements, decisions and structured specifications. [Verification](verification/README.md) is a separate concern.
 
 ## Engineering workflow
 
