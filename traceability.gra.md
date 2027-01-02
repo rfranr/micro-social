@@ -101,6 +101,10 @@
 **Role**: Open issue
 **Reverse role**: Open issue for
 
+#### Relation: Parent
+
+**Role**: Concerns concept
+**Reverse role**: Concerned by
 
 ## Element: BUSINESS_RULE
 
@@ -302,3 +306,102 @@
 
 **Role**: Governing rule
 **Reverse role**: Governs
+
+## Element: DOMAIN_ENTITY
+
+**Composite**: True
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+
+## Element: ACTOR
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+
+## Element: DOMAIN_CONCEPT
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+
+## Element: DOMAIN_RELATION
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: STATUS
+
+**Type**: String
+**Human title**: Status
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: Parent
+
+**Role**: Endpoint
+**Reverse role**: Relationship
+
+#### Relation: Parent
+
+**Role**: Mediated by
+**Reverse role**: Mediates
