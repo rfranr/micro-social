@@ -24,7 +24,7 @@ Functional definition is the starting point. Domain modeling and structured spec
 
 These are iterative, mutually informing activities, not sequential project-wide phases. Work can proceed on sufficiently understood functional scope while other questions remain open. Implementation requires sufficiently modeled behavior and agreed acceptance criteria for the scope being implemented, not completion of every question across the project. Verify conformance continuously and return to the functional definition when adding, modifying or removing functionality. The exact readiness criteria remain experimental and require human agreement.
 
-The shared [typed Markdown grammar](traceability.gra.md) differentiates functional requirements, business rules, decisions, open questions, scenarios, vision principles and operation contracts. All identified nodes use an explicit type and required UID and statement. Narrative headings use SECTION. Native validation checks declared fields and outgoing relation roles, but does not check the semantic type of relation targets or forbid implementation descriptions inside unrestricted prose. Explicit implementation annotations have moved to the [verification record](specification/implementation-evidence.md), pending consolidation. No new functional obligations or fit criteria have been inferred.
+The [functional metamodel (M2)](specification/metamodel/README.md) is the authoring and review guide for artifact responsibilities, observed relation signatures, native validation and remaining conformance gaps. The [typed Markdown grammar](traceability.gra.md) remains the executable source for fields and outgoing relation roles; [complementary target-type constraints](specification/metamodel/constraints.yaml) enforce compatible document relation targets without adding product behavior. Explicit implementation annotations remain in the [verification record](specification/implementation-evidence.md), pending consolidation.
 
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
@@ -62,12 +62,14 @@ Runs these commands in order, stopping immediately if any fails:
 
 | Command | Validation |
 |---|---|
+| `npm run validate:metamodel` | Check the actual StrictDoc model against declarative target-type restrictions |
+| `npm run test:metamodel` | Positive/negative model and M2 configuration fixtures, including changing only the declared rule |
 | `npm test` | All `domain/*.test.ts` tests using `node:test` |
 | `npm run test:spec` | Native TypeScript conformance tests and the Python Gherkin/CEL validator |
 | `npm run typecheck` | TypeScript 5.9.3 compiler with `domain/tsconfig.json` |
 | `npm run test:traceability` | Fresh temporary StrictDoc export; checks both directions of the document trace graph and verifies native source links, backlinks and line anchors |
 
-Expected: 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and two StrictDoc tests (HTML traceability and typed-grammar acceptance/rejection). Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
+Expected: metamodel conformance PASS, seven metamodel tests, 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and two StrictDoc tests (HTML traceability and typed-grammar acceptance/rejection). Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
 
 ### Generate specification documentation
 

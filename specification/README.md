@@ -1,5 +1,7 @@
 # Specification workspace
 
+For artifact responsibilities, relation semantics and model validation, start with the [functional metamodel (M2)](metamodel/README.md). Run `npm run validate:metamodel` for the actual model and `npm run test:metamodel` for metamodel fixtures; both are included in `npm run verify`.
+
 Functional contracts, decisions, scope boundaries and verification evidence are organized by the existing DSL filename:
 
 - [capabilities.md](capabilities.md) · [capabilities.feature](capabilities.feature) · [capabilities.yaml](capabilities.yaml)
