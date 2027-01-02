@@ -4,9 +4,13 @@
 
 ## Capability contract review
 
+**Type**: SECTION
+
 **Status:** the bounded TypeScript domain model is provisionally approved by the human request for this iteration; the two operations are implemented and verified as recorded below. OQ-005 remains open and no additional functional semantics are adopted. Initial source review baseline: `276d314e4e4d37a8df4b502d5fb0c981a1e8f184` on `feature/specification-workspace`; implementation starts from `bd8f035`, with tests committed first as `396dbe3`. This branch follows Beyond Codegen Framework v0.2 (provisional). The existing Gherkin and CEL expressions are unchanged.
 
 ### Consistency and traceability
+
+**Type**: SECTION
 
 | Source | Domain interpretation / contract | Verification derivation |
 |---|---|---|
@@ -26,6 +30,8 @@ Findings:
 
 ### Derived acceptance tests
 
+**Type**: SECTION
+
 These acceptance derivations now have executable cases in [`capabilities.test.ts`](../domain/capabilities.test.ts). Both Gherkin scenario names are retained as Node test names. The Gherkin parser still checks syntax only; no application step implementations or test generator are added.
 
 Use the existing Platform > Community > Event > Social Space hierarchy and capability identities `chat` and `map`. Unless a row says otherwise, every initial configured set is `{chat, map}` and effective sets are derived from that snapshot. For every transition also assert all unedited configured sets and the hierarchy are unchanged.
@@ -44,6 +50,8 @@ Use the existing Platform > Community > Event > Social Space hierarchy and capab
 
 ### General properties to test
 
+**Type**: SECTION
+
 These follow algebraically from the reviewed equations and frame conditions. Executable tests check finite instances, not formal verification or exhaustive results over all hierarchies. They apply to valid finite hierarchies and admissible edits under the [operation preconditions](capabilities.md#operation-contracts).
 
 - **Exactness and path bound:** each effective set equals the intersection of root-path selections, hence is contained in every path selection and ancestor effective set. Test a blocked grandparent even when the immediate parent retains the capability locally.
@@ -58,6 +66,8 @@ The original seven CEL evaluations still cover successful suspension/restoration
 
 ### Human decisions and implementation readiness
 
+**Type**: SECTION
+
 [OQ-005](../discovery/open-questions.md) directly affects this slice:
 
 1. May a node newly select a capability ineffective at its parent? Preservation of an existing suspended selection is already accepted; acceptance/rejection of a new unavailable selection is not. The partial edit contract deliberately leaves that case undefined.
@@ -70,6 +80,8 @@ The current human request provisionally approves the bounded TypeScript model fo
 
 ### Work and verification record
 
+**Type**: SECTION
+
 - Reused the existing domain policy, identifiers, Gherkin and CEL. No dependency, framework, generator or new tooling was added; the existing validator was extended. LSP scope already includes the TypeScript tests. StrictDoc source ranges/integration remain unchanged.
 - Tests-first commit `396dbe3`: Node tests and the implementation-results CEL check failed because declaration-only functions had no runtime exports. The implementation and evidence metadata follow in a separate commit. No functional `Status` values were changed.
 - `node --test domain/capabilities.test.ts`: **passed**, 11 tests on Node.js 24.16.0. Includes the two Gherkin examples, immediate-parent restriction/restoration, other blockers, intentional local removal, empty sets, siblings, root observation, set semantics, 256 two-capability hierarchy snapshots, and 256 admissible Community-edit cases checking frames, monotonicity, idempotence and conditional round trips. Tests execute natively with Node's TypeScript support.
@@ -81,6 +93,8 @@ The current human request provisionally approves the bounded TypeScript model fo
 - Framework feedback: a per-edge postcondition is useful but easy to mistake for the edited node's full transition contract. Explicit before/after roles and the unchanged-descendant precondition expose that gap without adding another DSL. No framework change is proposed here.
 
 ## Capability composition — accepted (DD-003)
+
+**Type**: SECTION
 
 Let C(n) denote configured capabilities and E(n) effective capabilities. At the root, E(root) is the configured root catalog. For a non-root node:
 
@@ -96,6 +110,8 @@ The following state and contracts are derived; the corresponding bounded TypeScr
 
 ### Minimal domain state
 
+**Type**: SECTION
+
 [TypeScript domain model](../domain/capabilities.ts).
 
 Capability identities are abstract; chat and map are examples, not a required catalog. Order and duplicates carry no meaning. No separate suspended flag, historical selection, restoration queue or capability instance is needed: the suspended subset is `C(n) - E(n)`. Neither `local_before` in CEL nor the before-state below is persistent domain state; each is a comparison value for a transition.
@@ -103,6 +119,8 @@ Capability identities are abstract; chat and map are examples, not a required ca
 The hierarchy is an input assumption, not a hierarchy-creation contract. This slice does not settle multi-community Events or nested Events (OQ-002), catalog membership/lifecycle (RN-008 is Derived), or initialization/default selections. It does not imply that configured sets must be subsets of their parent's **current effective** set: that would contradict Suspend.
 
 ### Invariants
+
+**Type**: SECTION
 
 For every valid snapshot (RF-014, RN-009, RN-012, DD-003):
 
@@ -115,10 +133,13 @@ Configuration preservation is a **transition** invariant for nodes not being edi
 
 ### Operation contracts
 
+**Type**: SECTION
+
 These are domain transformations on valid snapshots, not APIs. All contracts assume the fixed finite single-parent hierarchy above and use set semantics. They describe capability composition only: caller authority and lifecycle eligibility are external preconditions, not decided here. Both operations enforce target existence: a nonexistent target node throws a plain `Error`, preserving the entire input state. Empty/opaque node identities are valid when present. Hierarchy validity (finite, acyclic, one root, existing parents/configured sets), authority/lifecycle eligibility and otherwise admissible edits remain caller obligations with no implemented/verified production guarantor. No full-hierarchy validation or additional rejection policy is approved; other invalid-input and concurrency outcomes remain unspecified. The two bounded operations are implemented in the linked TypeScript model; no broader application behavior is introduced.
 
 #### Inspect capability composition
 
+**Type**: CONTRACT \
 **UID**: CAP-INSPECT
 **Relations**:
 - **Type**: `Parent` \
@@ -139,6 +160,7 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 
 #### Change a local capability selection
 
+**Type**: CONTRACT \
 **UID**: CAP-CHANGE
 **Relations**:
 - **Type**: `Parent` \
@@ -171,5 +193,7 @@ These are domain transformations on valid snapshots, not APIs. All contracts ass
 The transformation defines the outcome of an admissible edit, not a total decision procedure for accepting any request. Whether owners may initially select unavailable capabilities, and what happens to ongoing use or existing data, remain [OQ-005](../discovery/open-questions.md). Those decisions must not be inferred from these equations. Root evaluation is covered; changing the root catalog is not thereby approved.
 
 ## Functional artifacts
+
+**Type**: SECTION
 
 [capabilities.feature](capabilities.feature) · [capabilities.yaml](capabilities.yaml)

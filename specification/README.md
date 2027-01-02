@@ -15,6 +15,8 @@ Functional contracts, decisions, scope boundaries and verification evidence are 
 
 ## Shared verification guide
 
+[Relocated implementation evidence](implementation-evidence.md) preserves the former explicit implementation annotations from functional requirements, rules and decisions pending consolidation against the existing detailed verification records. This evidence is not normative functional content.
+
 Authoritative requirements, business rules and open questions remain consolidated in `requirements/functional.md`, `requirements/business-rules.md` and `discovery/open-questions.md`. The functional documents link to these sources and retain historical approvals and verification evidence. StrictDoc uses the existing `@relation` markers in DSL, domain TypeScript and native conformance artifacts to generate bidirectional links. The root `strictdoc_config.py` controls the export scope.
 
 Run `npm run verify` from the repository root. It includes `npm run test:traceability`, which generates a fresh HTML export and validates native file links and source backlinks, not Markdown links. For traceability changes, also run the [LSP protocol tests](../tooling/traceability-lsp/README.md#verification) and follow the [HTML navigation checks](../README.md#generate-specification-documentation). Finish with `git diff --check`. Gherkin is syntax-checked; executable acceptance evidence and limitations are recorded with each capability.

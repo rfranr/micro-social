@@ -6,6 +6,7 @@ These are illustrative acceptance scenarios derived from the discussion, not exe
 
 ## SC-001
 
+**Type**: SCENARIO \
 **UID**: SC-001
 **Relations**:
 - **Type**: `Parent` \
@@ -22,6 +23,7 @@ Given two subscribers with no shared space, when they attempt platform social in
 
 ## SC-002
 
+**Type**: SCENARIO \
 **UID**: SC-002
 **Relations**:
 - **Type**: `Parent` \
@@ -32,6 +34,7 @@ Given a future concert, when a user joins an open pre-event social space, then i
 
 ## SC-003
 
+**Type**: SCENARIO \
 **UID**: SC-003
 **Relations**:
 - **Type**: `Parent` \
@@ -54,6 +57,7 @@ Given a festival, when two authorized creators establish distinct spaces, then e
 
 ## SC-004
 
+**Type**: SCENARIO \
 **UID**: SC-004
 **Relations**:
 - **Type**: `Parent` \
@@ -73,6 +77,7 @@ Given Map effective at all three non-root levels, when the Event disables Map, t
 
 ## SC-005
 
+**Type**: SCENARIO \
 **UID**: SC-005
 **Relations**:
 - **Type**: `Parent` \
@@ -89,6 +94,7 @@ Given Map suspended by an ancestor, when availability is restored and other cons
 
 ## SC-006
 
+**Type**: SCENARIO \
 **UID**: SC-006
 **Relations**:
 - **Type**: `Parent` \
@@ -102,6 +108,7 @@ Given owner A of an Event and owner B of one child space, when B attempts to adm
 
 ## SC-007
 
+**Type**: SCENARIO \
 **UID**: SC-007
 **Relations**:
 - **Type**: `Parent` \
@@ -115,6 +122,7 @@ Given inherited and direct space owners, when either edits local capabilities, t
 
 ## SC-008
 
+**Type**: SCENARIO \
 **UID**: SC-008
 **Relations**:
 - **Type**: `Parent` \
@@ -128,6 +136,7 @@ Given a user with no thematic subscription, when they join an eligible space, th
 
 ## SC-009
 
+**Type**: SCENARIO \
 **UID**: SC-009
 **Relations**:
 - **Type**: `Parent` \
@@ -144,6 +153,7 @@ Given a user following an event, when they choose not to join a space, then even
 
 ## SC-010
 
+**Type**: SCENARIO \
 **UID**: SC-010
 **Relations**:
 - **Type**: `Parent` \
@@ -157,6 +167,7 @@ Given a community with no events, when a new event is incorporated, then subscri
 
 ## SC-011
 
+**Type**: SCENARIO \
 **UID**: SC-011
 **Relations**:
 - **Type**: `Parent` \
@@ -170,6 +181,7 @@ Given a closed social context, when its removal lifecycle completes, then its pa
 
 ## SC-012
 
+**Type**: SCENARIO \
 **UID**: SC-012
 **Relations**:
 - **Type**: `Parent` \

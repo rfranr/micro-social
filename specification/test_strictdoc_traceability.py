@@ -163,6 +163,56 @@ class StrictDocTraceabilityTests(unittest.TestCase):
                             "Missing native backlink to the authoritative UID",
                         )
 
+    def test_typed_grammar_rejects_malformed_nodes(self):
+        grammar = (ROOT / "traceability.gra.md").read_text(encoding="utf-8")
+        valid = (
+            "# Fixture\n\n**Grammar**: @traceability\n\n"
+            "## A functional obligation\n\n"
+            "**Type**: FUNCTIONAL_REQUIREMENT \\\n"
+            "**UID**: RF-TEST \\\n"
+            "**Status**: Accepted\n\n"
+            "The system shall accept a valid request.\n"
+        )
+        cases = {
+            "valid": (valid, True),
+            "missing UID": (valid.replace("**UID**: RF-TEST \\\n", ""), False),
+            "missing status": (valid.replace("**Status**: Accepted", ""), False),
+            "untyped node": (valid.replace("**Type**: FUNCTIONAL_REQUIREMENT \\\n", ""), False),
+            "unknown field": (
+                valid.replace("**Status**: Accepted", "**Status**: Accepted \\\n**Implementation**: leaked"),
+                False,
+            ),
+            "wrong role": (
+                valid.replace(
+                    "**Status**: Accepted\n\n",
+                    "**Status**: Accepted\n**Relations**:\n"
+                    "- **Type**: `Parent` \\\n"
+                    "  **ID**: `DD-TEST` \\\n"
+                    "  **Role**: `Illustrates`\n\n",
+                ) + "\n## Decision\n\n**Type**: DOMAIN_DECISION \\\n**UID**: DD-TEST \\\n"
+                    "**Status**: Accepted\n\nDecide the contract.\n",
+                False,
+            ),
+        }
+        for name, (document, expected) in cases.items():
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                (root / "traceability.gra.md").write_text(grammar, encoding="utf-8")
+                (root / "fixture.md").write_text(document, encoding="utf-8")
+                (root / "strictdoc_config.py").write_text(
+                    'from strictdoc.core.project_config import ProjectConfig\n'
+                    'def create_config():\n'
+                    '    return ProjectConfig(grammars={"@traceability": "traceability.gra.md"})\n',
+                    encoding="utf-8",
+                )
+                result = subprocess.run(
+                    [str(Path(sys.executable).with_name("strictdoc")), "export", ".",
+                     "--output-dir", str(root / "output"), "--no-parallelization"],
+                    cwd=root, capture_output=True, text=True,
+                )
+                self.assertEqual(result.returncode == 0, expected,
+                                 result.stdout + result.stderr)
+
     def check_document_edges(self, html, page):
         definitions = {}
         forward, reverse = Counter(), Counter()

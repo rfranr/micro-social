@@ -1,7 +1,10 @@
 # Product vision
 
+**Grammar**: @traceability
+
 ## VP-001 — Event-centric social interaction
 
+**Type**: VISION_PRINCIPLE \
 **UID**: VP-001 \
 **Status**: Accepted
 
@@ -15,11 +18,15 @@ The core must remain independent of any particular thematic domain.
 
 ## Intended use cases
 
+**Type**: SECTION
+
 - Initial proof of concept: an indie music community, including concerts and potentially large festivals with multiple independent social spaces.
 - Future illustrative use case: an online film discussion community centered on scheduled screenings.
 
 These examples do not mandate particular capabilities or implementation choices.
 
 ## Engineering experiment
+
+**Type**: SECTION
 
 Explore how human intent can be progressively transformed into a traceable, verifiable specification without silently introducing new requirements. Separate validation of intent from verification of implementation.
