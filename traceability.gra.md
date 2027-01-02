@@ -40,41 +40,35 @@
 **Human title**: Statement
 **Required**: True
 
-## Element: REQUIREMENT
+## Element: FUNCTIONAL_REQUIREMENT
 
 ### Field: UID
 
 **Type**: String
-**Required**: False
-
-### Field: LEVEL
-
-**Type**: String
-**Human title**: Level
-**Required**: False
+**Required**: True
 
 ### Field: STATUS
 
 **Type**: String
 **Human title**: Status
-**Required**: False
-
-### Field: TAGS
-
-**Type**: String
-**Human title**: Tags
-**Required**: False
+**Required**: True
 
 ### Field: TITLE
 
 **Type**: String
 **Human title**: Title
-**Required**: False
+**Required**: True
 
 ### Field: STATEMENT
 
 **Type**: String
 **Human title**: Statement
+**Required**: True
+
+### Field: FIT_CRITERION
+
+**Type**: String
+**Human title**: Fit criterion
 **Required**: False
 
 ### Field: RATIONALE
@@ -83,15 +77,7 @@
 **Human title**: Rationale
 **Required**: False
 
-### Field: COMMENT
-
-**Type**: String
-**Human title**: Comment
-**Required**: False
-
 ### Relations
-
-#### Relation: Parent
 
 #### Relation: File
 
@@ -112,13 +98,126 @@
 
 #### Relation: Parent
 
-**Role**: Constrains requirement
-**Reverse role**: Constrained by
+**Role**: Open issue
+**Reverse role**: Open issue for
+
+
+## Element: BUSINESS_RULE
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: STATUS
+
+**Type**: String
+**Human title**: Status
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
 
 #### Relation: Parent
 
-**Role**: Open issue
-**Reverse role**: Open issue for
+**Role**: Decision basis
+**Reverse role**: Basis for
+
+#### Relation: Parent
+
+**Role**: Constrains requirement
+**Reverse role**: Constrained by
+
+
+## Element: DOMAIN_DECISION
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: STATUS
+
+**Type**: String
+**Human title**: Status
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
+
+
+## Element: OPEN_QUESTION
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
+
+
+## Element: SCENARIO
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
 
 #### Relation: Parent
 
@@ -127,10 +226,79 @@
 
 #### Relation: Parent
 
+**Role**: Uses observations from
+**Reverse role**: Supplies observations for
+
+
+#### Relation: Parent
+
+**Role**: Open issue
+**Reverse role**: Open issue for
+
+## Element: VISION_PRINCIPLE
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: STATUS
+
+**Type**: String
+**Human title**: Status
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
+
+
+## Element: CONTRACT
+
+### Field: UID
+
+**Type**: String
+**Required**: True
+
+### Field: TITLE
+
+**Type**: String
+**Human title**: Title
+**Required**: True
+
+### Field: STATEMENT
+
+**Type**: String
+**Human title**: Statement
+**Required**: True
+
+### Relations
+
+#### Relation: File
+
+#### Relation: Parent
+
 **Role**: Contract basis
 **Reverse role**: Specified by contract
 
 #### Relation: Parent
 
-**Role**: Uses observations from
-**Reverse role**: Supplies observations for
+**Role**: Decision basis
+**Reverse role**: Basis for
+
+#### Relation: Parent
+
+**Role**: Governing rule
+**Reverse role**: Governs

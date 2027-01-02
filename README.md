@@ -24,6 +24,8 @@ Functional definition is the starting point. Domain modeling and structured spec
 
 These are iterative, mutually informing activities, not sequential project-wide phases. Work can proceed on sufficiently understood functional scope while other questions remain open. Implementation requires sufficiently modeled behavior and agreed acceptance criteria for the scope being implemented, not completion of every question across the project. Verify conformance continuously and return to the functional definition when adding, modifying or removing functionality. The exact readiness criteria remain experimental and require human agreement.
 
+The shared [typed Markdown grammar](traceability.gra.md) differentiates functional requirements, business rules, decisions, open questions, scenarios, vision principles and operation contracts. All identified nodes use an explicit type and required UID and statement. Narrative headings use SECTION. Native validation checks declared fields and outgoing relation roles, but does not check the semantic type of relation targets or forbid implementation descriptions inside unrestricted prose. Explicit implementation annotations have moved to the [verification record](specification/implementation-evidence.md), pending consolidation. No new functional obligations or fit criteria have been inferred.
+
 Only accepted decisions are normative. Proposed rules and examples require human approval before becoming normative. Do not select architecture, technology, storage models or a DSL merely to fill a gap. Preserve identifiers when revising requirements; record changed decisions explicitly.
 
 The [specification workspace](specification/README.md) uses Gherkin and YAML + CEL for bounded capability-composition, persistent-community, subscription, event-incorporation, scheduling, social-space, access and participation slices, with StrictDoc traceability. This is specification tooling, not a selection of application architecture or runtime.
@@ -65,7 +67,7 @@ Runs these commands in order, stopping immediately if any fails:
 | `npm run typecheck` | TypeScript 5.9.3 compiler with `domain/tsconfig.json` |
 | `npm run test:traceability` | Fresh temporary StrictDoc export; checks both directions of the document trace graph and verifies native source links, backlinks and line anchors |
 
-Expected: 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and one HTML traceability regression test. Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
+Expected: 76 domain tests, 10 native specification tests, 38 Python specification tests, successful TypeScript compilation and two StrictDoc tests (HTML traceability and typed-grammar acceptance/rejection). Gherkin is syntax-checked, without application step bindings. When changing traceability, also run the [LSP protocol suite](tooling/traceability-lsp/README.md#verification).
 
 ### Generate specification documentation
 
