@@ -1,5 +1,7 @@
 # Specification workspace
 
+For artifact responsibilities, relation semantics and the limits of existing model validation, start with the [functional metamodel (M2)](metamodel/README.md).
+
 Functional contracts, decisions, scope boundaries and verification evidence are organized by the existing DSL filename:
 
 - [capabilities.md](capabilities.md) · [capabilities.feature](capabilities.feature) · [capabilities.yaml](capabilities.yaml)
