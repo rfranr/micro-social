@@ -1,6 +1,6 @@
 # Specification workspace
 
-For artifact responsibilities, relation semantics and model validation, start with the [functional metamodel (M2)](metamodel/README.md). Run `npm run validate:metamodel` for the actual model and `npm run test:metamodel` for metamodel fixtures; both are included in `npm run verify`.
+This directory owns Micro-social's structured specification, not M2. For artifact responsibilities and model validation, start with the [functional metamodel (M2)](../framework/metamodel/README.md) and [consumer adoption record](../docs/framework-adoption.md). Run `npm run validate:metamodel` for the actual model and `npm run test:metamodel` for metamodel fixtures; both are included in `npm run verify`.
 
 Functional contracts, decisions, scope boundaries and verification evidence are organized by the existing DSL filename:
 
