@@ -22,12 +22,12 @@ Once installed, normal editing needs **no terminal commands, manual server start
 
 ## Source conventions and behavior
 
-- Definitions: standalone `**UID**: RN-009` lines, with an optional trailing Markdown backslash, in `requirements/**/*.md` and `decisions/**/*.md`.
-- References: the first identifier in `@relation(RN-009, ...)` or `@relation(RN-009)` in Gherkin and YAML under `specification/`, and TypeScript under `domain/` and `specification/conformance/`. Start and end annotations are separate reference locations. StrictDoc uses the same markers but applies its own export allowlist and renders recognized start/end pairs as ranges, so its HTML links are not a count of LSP reference locations.
+- Definitions: standalone `**UID**: RN-009` lines, with an optional trailing Markdown backslash, in `model/requirements/**/*.md` and `model/decisions/**/*.md`.
+- References: the first identifier in `@relation(RN-009, ...)` or `@relation(RN-009)` in Gherkin and YAML under `model/specification/`, and TypeScript under `implementation/domain/` and `verification/conformance/`. Start and end annotations are separate reference locations. StrictDoc uses the same markers but applies its own export allowlist and renders recognized start/end pairs as ranges, so its HTML links are not a count of LSP reference locations.
 - IDs are case-sensitive alphanumeric segments separated by hyphens, with no fixed prefix, number or length. Only these marked occurrences are selectable; headings, prose IDs and other annotation arguments are not links.
 - Definition returns all matching declarations. References returns every matching annotation, adding declarations only when LSP `includeDeclaration` is true. Unresolved annotations still have references, return an empty definition list, and show an explicit unresolved hover. Ordinary text returns no hover.
 - Hover shows the declaration's source-relative path and its text up to the next Markdown heading or UID line, including status and description. Plain text avoids interpreting source Markdown as active links. Duplicate declarations are all returned/shown; no arbitrary winner is chosen.
-- The first `initialize.workspaceFolders` folder is the root, with `rootUri` as fallback. No root means no search; cwd is never used as a fallback. Only `requirements/`, `decisions/`, `domain/` and `specification/` are searched, with the file-type restrictions above. Resolved paths outside the allowed scope, including escaping symlinks, are excluded.
+- The first `initialize.workspaceFolders` folder is the root, with `rootUri` as fallback. No root means no search; cwd is never used as a fallback. Only `model/requirements/`, `model/decisions/`, `implementation/domain/` and `model/specification/` plus `verification/conformance/` are searched, with the file-type restrictions above. Resolved paths outside the allowed scope, including escaping symlinks, are excluded.
 - Each request rescans sources. Open synchronized buffers override disk, including new unsaved files; closing a buffer restores disk truth. Unopened disk edits, additions and deletions appear on the next request. Positions use pygls's negotiated encoding (VS Code's default is UTF-16).
 
 ## Generic client review
@@ -50,7 +50,7 @@ This is a focused source/package review, not a comprehensive security audit or a
 tooling/traceability-lsp/.venv/bin/python -m unittest discover -s tooling/traceability-lsp -v
 ```
 
-**Protocol-level results:** eleven passing black-box tests launch real pygls subprocesses and exchange framed JSON-RPC over stdio, including initialization and clean shutdown. Temporary copies of existing micro-social artifacts resolve requirement UIDs bidirectionally from Gherkin, YAML, domain TypeScript and TypeScript under `specification/conformance/`. The all-artifact regression includes the shared RF-007/RF-008 case files and native CEL conformance tests, checking exact ranges, authoritative definitions, hover contents and reverse navigation from declarations. Ordinary UID prose between relation markers is explicitly covered. Additional cases cover:
+**Protocol-level results:** eleven passing black-box tests launch real pygls subprocesses and exchange framed JSON-RPC over stdio, including initialization and clean shutdown. Temporary copies of existing micro-social artifacts resolve requirement UIDs bidirectionally from Gherkin, YAML, domain TypeScript and TypeScript under `verification/conformance/`. The all-artifact regression includes the shared RF-007/RF-008 case files and native CEL conformance tests, checking exact ranges, authoritative definitions, hover contents and reverse navigation from declarations. Ordinary UID prose between relation markers is explicitly covered. Additional cases cover:
 
 - Every cursor position in a multi-hyphen ID, same-line repeated references, a preceding emoji (UTF-16), and Unicode/spaces in workspace paths.
 - Unknown IDs, malformed/non-annotation tokens, identifier-end cursor boundaries and duplicate definitions.
@@ -64,11 +64,11 @@ Run `npm run test:traceability` separately to check the native StrictDoc HTML gr
 
 Manual editor acceptance check after one-time installation:
 
-1. Open the root in the matching Linux/WSL extension host; open `specification/capabilities.feature`. Confirm automatic startup in Generic LSP Client output without running a terminal command.
-2. Go to Definition on `RN-009`: land on its UID in `requirements/business-rules.md`. Hover should show its status and rule text.
+1. Open the root in the matching Linux/WSL extension host; open `model/specification/capabilities.feature`. Confirm automatic startup in Generic LSP Client output without running a terminal command.
+2. Go to Definition on `RN-009`: land on its UID in `model/requirements/business-rules.md`. Hover should show its status and rule text.
 3. Find All References from the UID: check that Gherkin, YAML and TypeScript annotations appear (the declaration may also appear, depending on client context). Check `DD-003` resolves to its decision document.
 4. In disposable unsaved buffers, edit a UID/reference and insert lines above it. Repeat navigation and hover; undo changes afterward. Check an unresolved annotation returns no definition.
 
 ## Limits
 
-This is a synchronous, linear rescan for a small workspace, not a large-repository index. Matching is deliberately textual, not a Markdown/Gherkin/YAML/TypeScript parser; matching annotations in examples/code fences or strings are not distinguished. TypeScript sources are in scope under `domain/` and `specification/conformance/`. No diagnostics, validation, rename, completion, cancellation-specific handling, dependency links from prose, cross-workspace search, dynamic multi-root management, or feature-to-feature links. Duplicate declarations are visible but not diagnosed. Only UTF-16 was exercised by the tests. Native Windows and real editor behavior remain unverified. StrictDoc remains the separate authoritative validation/export workflow.
+This is a synchronous, linear rescan for a small workspace, not a large-repository index. Matching is deliberately textual, not a Markdown/Gherkin/YAML/TypeScript parser; matching annotations in examples/code fences or strings are not distinguished. TypeScript sources are in scope under `implementation/domain/` and `verification/conformance/`. No diagnostics, validation, rename, completion, cancellation-specific handling, dependency links from prose, cross-workspace search, dynamic multi-root management, or feature-to-feature links. Duplicate declarations are visible but not diagnosed. Only UTF-16 was exercised by the tests. Native Windows and real editor behavior remain unverified. StrictDoc remains the separate authoritative validation/export workflow.
